@@ -20,7 +20,7 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/admins")) return "Admins";
   if (pathname.startsWith("/admin/classes/sections/")) return "Manage section";
   if (pathname.startsWith("/admin/classes")) return "Classes";
-  if (pathname.startsWith("/admin/subjects")) return "Subjects";
+  if (pathname.startsWith("/admin/subjects")) return "Courses";
   if (pathname.startsWith("/admin/vehicles/")) return "Edit vehicle";
   if (pathname.startsWith("/admin/vehicles")) return "Vehicles";
   if (pathname.startsWith("/admin/attendance/teachers/history"))
@@ -35,7 +35,7 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/staff")) return "Support staff";
   if (pathname.startsWith("/admin/scholarships")) return "Scholarships";
   if (pathname.startsWith("/admin/fines")) return "Fines";
-  if (pathname.startsWith("/admin/fees/structures")) return "Fee structures";
+  if (pathname.startsWith("/admin/fees/structures")) return "Tuition fees";
   if (pathname.startsWith("/admin/fees/generate")) return "Generate fees";
   if (pathname.startsWith("/admin/fees/collection")) return "Fee collection";
   if (pathname.startsWith("/admin/fees/reports")) return "Fee reports";
@@ -45,10 +45,11 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/maintenance")) return "Maintenance";
   if (pathname.startsWith("/admin/admissions/")) return "Review admission";
   if (pathname.startsWith("/admin/admissions")) return "Admissions";
-  if (pathname.startsWith("/admin/settings")) return "Site settings";
-  if (pathname.startsWith("/admin/profile")) return "Profile";
+  if (pathname.startsWith("/admin/settings")) return "Settings";
+  if (pathname.startsWith("/admin/profile")) return "My profile";
   return "Admin";
 }
+
 
 export function AdminShell({
   userName,
