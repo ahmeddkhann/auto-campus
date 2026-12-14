@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { upsertPrincipal } from "@/actions/staff";
+import { AvatarField } from "@/components/forms/avatar-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
   buttonPrimaryClassName,
@@ -21,7 +22,7 @@ export function PrincipalForm({
     email?: string;
     qualification?: string;
     salary?: number;
-    avatar_url?: string;
+    avatar_display_url?: string | null;
   };
 }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
@@ -93,15 +94,10 @@ export function PrincipalForm({
             className={fieldClassName}
           />
         </div>
-        <div>
-          <label htmlFor="avatar_url" className={labelClassName}>
-            Avatar URL
-          </label>
-          <input
-            id="avatar_url"
-            name="avatar_url"
-            defaultValue={defaults?.avatar_url ?? ""}
-            className={fieldClassName}
+        <div className="sm:col-span-2">
+          <AvatarField
+            name={defaults?.full_name ?? ""}
+            currentUrl={defaults?.avatar_display_url}
           />
         </div>
       </div>

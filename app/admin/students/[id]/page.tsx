@@ -134,7 +134,7 @@ export default async function StudentDetailPage({
             </span>{" "}
             {subjects.length
               ? subjects
-                  .map((s: { name?: string; code?: string | null }) =>
+                  .map((s?: { name?: string; code?: string | null }) =>
                     s?.code ? `${s.name} (${s.code})` : s?.name
                   )
                   .join(", ")

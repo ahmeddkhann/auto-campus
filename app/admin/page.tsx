@@ -1,10 +1,11 @@
 import Link from "next/link";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import type { Database } from "@/lib/types/database";
 
 export const instant = false;
 
-async function count(table: string) {
+async function count(table: keyof Database["public"]["Tables"]) {
   const admin = createSupabaseAdmin();
   const { count } = await admin
     .from(table)

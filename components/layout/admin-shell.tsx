@@ -53,9 +53,11 @@ function titleFromPath(pathname: string) {
 
 export function AdminShell({
   userName,
+  avatarUrl,
   children,
 }: {
   userName: string;
+  avatarUrl: string | null;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -68,6 +70,7 @@ export function AdminShell({
         <AdminHeader
           title={titleFromPath(pathname)}
           userName={userName}
+          avatarUrl={avatarUrl}
           onMenuClick={() => setOpen(true)}
         />
         <main className="flex-1 p-4 sm:p-6">{children}</main>

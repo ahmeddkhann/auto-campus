@@ -6,6 +6,7 @@ import {
   verifySession,
 } from "@/lib/dal/auth";
 import { listActiveHeadSections } from "@/lib/dal/teacher-panel";
+import { getAvatarUrl } from "@/lib/storage/avatars";
 
 export const instant = false;
 
@@ -30,6 +31,7 @@ export default async function TeacherLayout({
   return (
     <TeacherShell
       userName={profile.full_name || profile.email}
+      avatarUrl={await getAvatarUrl(profile.avatar_url)}
       showAttendanceNav={headSections.length > 0}
     >
       {children}

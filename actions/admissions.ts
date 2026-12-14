@@ -6,12 +6,22 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/dal/auth";
 import { syncStudentSubjectsFromSection } from "@/lib/dal/sections";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { contentMatchesType } from "@/lib/utils/file-type";
 import type { ActionState } from "@/lib/utils/action-state";
 import {
   approveAdmissionSchema,
+  checkAdmissionDocuments,
   rejectAdmissionSchema,
   submitAdmissionSchema,
+  type AdmissionDocument,
 } from "@/validations/admission";
+
+const DOCUMENTS_BUCKET = "documents";
+
+function safeFileName(name: string) {
+  const cleaned = name.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(-80);
+  return cleaned || "document";
+}
 
 export async function submitAdmission(
   _prev: ActionState,
@@ -36,8 +46,20 @@ export async function submitAdmission(
     };
   }
 
+  // Browsers send an empty File when no document is chosen.
+  const files = formData
+    .getAll("documents")
+    .filter((f): f is File => f instanceof File && f.size > 0);
+  const fileError = checkAdmissionDocuments(files);
+  if (fileError) return { error: fileError };
+  for (const file of files) {
+    if (!(await contentMatchesType(file))) {
+      return { error: `"${file.name}" does not look like a valid ${file.type} file.` };
+    }
+  }
+
   const admin = createSupabaseAdmin();
-  const { error } = await admin.from("admissions").insert({
+  const { data: created, error } = await admin.from("admissions").insert({
     student_name: parsed.data.student_name,
     father_name: parsed.data.father_name || null,
     mother_name: parsed.data.mother_name || null,
@@ -49,9 +71,50 @@ export async function submitAdmission(
     class_id: parsed.data.class_id,
     previous_school: parsed.data.previous_school || null,
     status: "pending",
-  });
+  }).select("id").single();
 
-  if (error) return { error: error.message };
+  if (error || !created) {
+    return { error: error?.message ?? "Could not submit application." };
+  }
+
+  if (files.length > 0) {
+    const documents: AdmissionDocument[] = [];
+    let uploadError: string | null = null;
+
+    for (const [index, file] of files.entries()) {
+      const path = `admissions/${created.id}/${index + 1}-${safeFileName(file.name)}`;
+      const { error: putError } = await admin.storage
+        .from(DOCUMENTS_BUCKET)
+        .upload(path, file, { contentType: file.type });
+      if (putError) {
+        uploadError = putError.message;
+        break;
+      }
+      documents.push({ path, name: file.name, type: file.type, size: file.size });
+    }
+
+    if (!uploadError) {
+      const { error: docsError } = await admin
+        .from("admissions")
+        .update({ documents })
+        .eq("id", created.id);
+      if (docsError) uploadError = docsError.message;
+    }
+
+    if (uploadError) {
+      // Roll back so a half-saved application is never left behind.
+      if (documents.length > 0) {
+        await admin.storage
+          .from(DOCUMENTS_BUCKET)
+          .remove(documents.map((d) => d.path));
+      }
+      await admin.from("admissions").delete().eq("id", created.id);
+      console.error("Admission document upload failed:", uploadError);
+      return {
+        error: "Could not upload your documents. Please try again.",
+      };
+    }
+  }
 
   return {
     success:

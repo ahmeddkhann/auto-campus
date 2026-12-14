@@ -1,6 +1,6 @@
 # Auto Campus — Progress Tracker
 
-> Last updated: Nov 24, 2026
+> Last updated: Dec 15, 2026
 
 ---
 
@@ -10,17 +10,33 @@
 | ----- | ------------------------ | -------------- | -------- |
 | 1     | Foundation & Database    | ✅ Complete    | 100%     |
 | 2     | Authentication           | ✅ Complete    | 100%     |
-| 3     | Admin Panel              | 🟡 In Progress | 85%      |
+| 3     | Admin Panel              | ✅ Complete    | 100%     |
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
-| 5     | Admission System         | 🟡 In Progress | 60%      |
+| 5     | Admission System         | ✅ Complete    | 100%     |
 | 6     | Customizable Website     | 🔲 Not Started | 0%       |
 | 7     | AI Integration           | 🔲 Not Started | 0%       |
 
-**Overall Progress**: ~70% — Teacher panel complete (dashboard, classes, students, tests, exams, head attendance, own attendance, profile, salary). Website theming, AI, and avatar upload still pending.
+**Overall Progress**: ~70% — Admin and teacher panels complete. Remaining: customizable website (Phase 6), AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)), plus automated tests and error/not-found pages.
 
 ---
 
 ## Changelog
+
+### Dec 15, 2026
+- ✅ Docs synced with the code: Phase 3 checklist ticked (all modules were already built), Phase 5 checklist reflects what exists, unbuilt deliverables unticked in `plan.md`
+- ✅ Phase 7 now points to `AI_Features.md` (agentic AI scope from Dec 3) instead of the old chatbot + content recommendations plan
+- ✅ Fixed lint error in admin sidebar (state was reset inside an effect)
+- ✅ Removed unused root `globals.css` (duplicate of `app/globals.css`)
+- ✅ Admission document upload: server action checks count, size, type and file content, uploads to `documents/admissions/{admission_id}/`, stores references in `admissions.documents`, and rolls back the application if an upload fails
+- ✅ Admin admission detail shows uploaded documents via signed links
+- ✅ `serverActions.bodySizeLimit` raised to `16mb` (default 1 MB) for the uploads
+- ⏳ End-to-end upload against the live Supabase project still to be tested
+- ✅ Verified `changes_schema.sql` is applied on the live project (read-only check)
+- ✅ Generated Supabase types (`lib/types/database.ts`, `npm run gen:types`); all three Supabase clients are now typed
+- ✅ Fixed: admissions and fee collection pages crashed on an unknown `?status=` value; unknown values are now ignored
+- ✅ Local `node_modules` reinstalled (`npm ci`): it still had Next.js 16.4.3 although `package.json`/lockfile pin 16.4.6
+- ✅ Avatar upload: photo picker on admin/teacher profile and principal pages, stored in the private `avatars` bucket (path in `avatar_url`, signed URLs for display), shown in the admin and teacher headers (initials fallback)
+- ✅ shadcn/ui dropped from the plan; the app keeps its plain Tailwind components
 
 ### Nov 24, 2026
 - ✅ Vehicle-based transport fees: `vehicles` table, `students.vehicle_id`, vehicle-linked `student_fees`
@@ -138,7 +154,7 @@
 **Status**: ✅ Complete
 
 - [x] Install core dependencies (Supabase, Zod, etc.)
-- [ ] Initialize shadcn/ui (deferred — using Tailwind forms for now)
+- [x] ~~Initialize shadcn/ui~~ — dropped Dec 15, 2026; the app uses plain Tailwind components
 - [x] Create folder structure (`lib/`, `components/`, route groups)
 - [x] Set up Supabase clients (browser, server, admin)
 - [x] Create `.env.local` with environment variables
@@ -146,8 +162,8 @@
 - [x] Set up Row-Level Security (RLS) policies
 - [x] Seed default data (classes, site_settings, ai_settings)
 - [x] Attendance + financial tables present in live schema dump
-- [ ] Generate TypeScript types from Supabase schema
-- [ ] Apply `supabase_migration/changes_schema.sql` (`students.email`) manually
+- [x] Generate TypeScript types from Supabase schema (`lib/types/database.ts`, regenerate with `npm run gen:types`)
+- [x] Apply `supabase_migration/changes_schema.sql` manually (verified Dec 15, 2026: all columns, tables and the `documents` bucket exist)
 
 ---
 
@@ -168,7 +184,7 @@
 ---
 
 ## Phase 3: Admin Panel
-**Status**: 🟡 In Progress
+**Status**: ✅ Complete
 
 - [x] Build dashboard layout (sidebar + header)
 - [x] Admin dashboard page with stats cards
@@ -178,29 +194,31 @@
 - [x] Teacher management (add/edit/delete; assign via section page; class/subject filters)
 - [x] Student management (add/edit/delete; auto subjects from section; class/subject filters; status)
 - [x] Site settings page
-- [x] Profile page (personal details + optional password; avatar URL field)
+- [x] Profile page (personal details + optional password + photo)
 - [x] Section management (subjects + teachers + head teachers)
 - [x] Head teacher management (permanent + temporary 1d/3d/7d/15d/30d on section page)
-- [ ] Student detail page (marks history)
-- [ ] Teacher assignment matrix (dedicated view)
-- [ ] Teacher attendance page:
-  - [ ] Mark daily teacher attendance (bulk)
-  - [ ] View teacher attendance history
-  - [ ] Attendance reports/summaries
-- [ ] Fee management:
-  - [ ] Fee structures CRUD (per class, tuition/transport, per year)
-  - [ ] Student fee record generation
-  - [ ] Fee collection with partial payment support
-  - [ ] Fee reports (collected vs outstanding)
-- [ ] Student fines management (impose, view, mark paid)
-- [ ] Scholarship management (grant, view, deactivate)
-- [ ] Salary management:
-  - [ ] View/edit base salaries for all staff types
-  - [ ] Process monthly salary payments with optional bonuses
-  - [ ] Salary payment history
-- [ ] Support staff management (CRUD, non-login)
-- [ ] Principal management (profile, salary)
-- [ ] Maintenance costs tracking (record, view history, monthly summary)
+- [x] Student detail page (marks history)
+- [x] Teacher assignment matrix (dedicated view)
+- [x] Teacher attendance page:
+  - [x] Mark daily teacher attendance (bulk)
+  - [x] View teacher attendance history
+  - [x] Attendance reports/summaries
+- [x] Fee management:
+  - [x] Fee structures CRUD (per class, tuition-only; transport fees come from vehicles)
+  - [x] Vehicles CRUD (transport fee per vehicle)
+  - [x] Student fee record generation
+  - [x] Fee collection with partial payment support
+  - [x] Fee reports (collected vs outstanding)
+- [x] Student fines management (impose, view, mark paid)
+- [x] Scholarship management (grant, view, deactivate)
+- [x] Salary management:
+  - [x] View/edit base salaries for all staff types
+  - [x] Process monthly salary payments with optional bonuses
+  - [x] Salary payment history
+- [x] Support staff management (CRUD, non-login)
+- [x] Principal management (profile, salary)
+- [x] Maintenance costs tracking (record, view history, monthly summary)
+- [x] Avatar upload (admin/teacher profile + principal; shown in the panel headers)
 
 ---
 
@@ -226,14 +244,14 @@
 ---
 
 ## Phase 5: Admission System
-**Status**: 🔲 Not Started
+**Status**: ✅ Complete
 
-- [ ] Public admission form with validation
-- [ ] Document upload to Supabase Storage
-- [ ] Admin admission review list (filter by status)
-- [ ] Admission detail view with documents
-- [ ] Approve flow (auto-create student record)
-- [ ] Reject flow (with optional reason)
+- [x] Public admission form with validation
+- [x] Document upload to Supabase Storage (up to 3 files, JPG/PNG/WebP/PDF, 5 MB each)
+- [x] Admin admission review list (filter by status and class)
+- [x] Admission detail view with documents (1-hour signed download links)
+- [x] Approve flow (auto-create student record)
+- [x] Reject flow (with optional reason)
 
 ---
 
@@ -253,12 +271,16 @@
 ## Phase 7: AI Integration
 **Status**: 🔲 Not Started
 
-- [ ] AI settings panel (global toggle + individual toggles)
-- [ ] Webhook URL configuration
-- [ ] n8n webhook send/receive Route Handlers
-- [ ] Chatbot floating widget
-- [ ] AI content recommendations on website editor
-- [ ] Test webhook connectivity button
+Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Decide these first: AI provider (n8n vs direct model calls), parent verification method, new tables.
+
+- [ ] Shared basics: AI settings panel (global + per-feature toggles) and PDF generation
+- [ ] AI financial report (admin)
+- [ ] AI lists and reports (admin)
+- [ ] AI test generator (teacher)
+- [ ] Paper generator from uploaded documents (teacher)
+- [ ] AI admission review (admin)
+- [ ] Admin agent chatbot with confirm-before-act
+- [ ] Public parent chatbot (after parent verification)
 
 ---
 
@@ -277,7 +299,9 @@
 | Oct 28, 2026 | Use `proxy.ts` instead of `middleware.ts`              | Next.js 16 convention for route protection                  |
 | Oct 28, 2026 | Custom OTP via Nodemailer instead of Supabase Auth OTP | Requirement specifies Gmail SMTP delivery                   |
 | Oct 28, 2026 | Students cannot log in (Phase 1)                       | Explicitly deferred per requirements                        |
-| Oct 28, 2026 | Use shadcn/ui for component library                    | Customizable, accessible, pairs well with Tailwind CSS 4    |
+| Oct 28, 2026 | ~~Use shadcn/ui for component library~~ (reversed Dec 15, 2026) | Customizable, accessible, pairs well with Tailwind CSS 4    |
+| Dec 15, 2026 | Drop shadcn/ui; keep plain Tailwind components           | Whole app was already built without it; adding it now means rework for no new features |
+| Dec 15, 2026 | `avatar_url` stores a storage path, not a URL            | `avatars` bucket is private; signed URLs are made at render time |
 | Oct 28, 2026 | Site theming via CSS custom properties                 | No rebuild needed — instant theme changes from database      |
 | Oct 28, 2026 | `otp_codes` has RLS enabled with no policies           | Intentional — managed exclusively via service-role key       |
 | Oct 28, 2026 | SECURITY DEFINER helpers callable by `authenticated`   | Required for RLS policy evaluation; anon access revoked      |

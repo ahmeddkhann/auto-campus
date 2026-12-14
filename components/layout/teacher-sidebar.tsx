@@ -130,7 +130,7 @@ export function TeacherSidebar({
             aria-hidden="true"
           />
           <div>
-            <p className="text-sm font-semibold">Auto Campus</p>
+            <p className="text-sm font-semibold">Autocampus</p>
             <p className="text-xs text-zinc-500">Teacher panel</p>
           </div>
         </div>

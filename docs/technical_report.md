@@ -58,7 +58,6 @@ School
 | React              | 19.3.0   | UI library                              |
 | TypeScript         | ^5       | Type safety                             |
 | Tailwind CSS       | ^4       | Utility-first styling                   |
-| shadcn/ui          | Latest   | Component library (to be installed)     |
 | Zod                | Latest   | Schema validation                       |
 | React Hook Form    | Latest   | Form management                         |
 | Lucide React       | Latest   | Icon library                            |
@@ -895,7 +894,7 @@ lib/
     └── index.ts
 
 components/
-├── ui/                          # shadcn/ui components
+├── ui/                          # Shared UI primitives (plain Tailwind)
 ├── layout/
 │   ├── sidebar.tsx
 │   ├── header.tsx
@@ -1152,6 +1151,10 @@ documents/admissions/{admission_id}/{filename}
 ```
 
 ### 8.4 Client-Side Upload Pattern
+
+> **Avatars are uploaded on the server too** (`lib/storage/avatars.ts`), because the app uses its own JWT session rather than Supabase Auth, so the browser has no Supabase session for the bucket's RLS. Profile photos go to `avatars/{profile_id}/{timestamp}.{ext}` and the principal's to `avatars/principal/{timestamp}.{ext}` (JPG, PNG or WebP, max 2 MB, content checked). `avatar_url` columns store the **storage path**, not a URL; pages turn it into a 6-hour signed URL with `getAvatarUrl()`. Older rows holding a full `https://` URL are still shown as-is. The previous photo is deleted after the new one is saved.
+
+> **Admission documents are the exception:** they are uploaded by the `submitAdmission` server action with the service-role client, not from the browser. The action checks count (max 3), size (max 5 MB each), declared type and the file's first bytes before uploading to `admissions/{admission_id}/{n}-{filename}`, and stores `{ path, name, type, size }` objects in `admissions.documents`. Admins view them through 1-hour signed URLs. This needs `experimental.serverActions.bodySizeLimit: "16mb"` in `next.config.ts`. The anon INSERT policy on `documents/admissions/*` is no longer used by the app.
 
 ```typescript
 // Upload avatar (browser client)

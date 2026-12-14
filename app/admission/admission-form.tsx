@@ -10,6 +10,11 @@ import {
   labelClassName,
 } from "@/components/ui/field";
 import type { ActionState } from "@/lib/utils/action-state";
+import {
+  ADMISSION_DOC_ACCEPT,
+  ADMISSION_DOC_MAX_FILES,
+  checkAdmissionDocuments,
+} from "@/validations/admission";
 
 export function PublicAdmissionForm({
   classes,
@@ -129,6 +134,32 @@ export function PublicAdmissionForm({
             rows={3}
             className={fieldClassName}
           />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="documents" className={labelClassName}>
+            Documents (optional)
+          </label>
+          <input
+            id="documents"
+            name="documents"
+            type="file"
+            multiple
+            accept={ADMISSION_DOC_ACCEPT}
+            aria-describedby="documents-hint"
+            onChange={(e) => {
+              const input = e.currentTarget;
+              const message = checkAdmissionDocuments(
+                Array.from(input.files ?? [])
+              );
+              input.setCustomValidity(message ?? "");
+              if (message) input.reportValidity();
+            }}
+            className={fieldClassName}
+          />
+          <p id="documents-hint" className="mt-1 text-xs text-zinc-500">
+            Birth certificate, previous report card, etc. Up to{" "}
+            {ADMISSION_DOC_MAX_FILES} files, JPG, PNG, WebP or PDF, 5 MB each.
+          </p>
         </div>
       </div>
       <button

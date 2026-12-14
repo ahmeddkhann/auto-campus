@@ -19,5 +19,5 @@ export async function getSiteSettings() {
 
 export async function getSchoolName() {
   const settings = await getSiteSettings();
-  return settings?.school_name ?? "Auto Campus";
+  return settings?.school_name ?? "Autocampus";
 }

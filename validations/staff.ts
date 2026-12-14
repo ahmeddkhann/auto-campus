@@ -17,5 +17,4 @@ export const principalSchema = z.object({
   email: z.string().email().optional().or(z.literal("")),
   qualification: z.string().max(200).optional().or(z.literal("")),
   salary: z.coerce.number().min(0).default(0),
-  avatar_url: z.string().url().optional().or(z.literal("")),
 });

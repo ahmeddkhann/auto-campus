@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getSession } from "@/lib/auth/session";
+import { prepareAvatarChange } from "@/lib/storage/avatars";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/utils/action-state";
 import { profileUpdateSchema } from "@/validations/profile";
@@ -19,7 +20,6 @@ async function updateOwnProfile(
   const parsed = profileUpdateSchema.safeParse({
     full_name: formData.get("full_name"),
     phone: formData.get("phone") || "",
-    avatar_url: formData.get("avatar_url") || "",
     password: formData.get("password") || "",
   });
 
@@ -28,19 +28,34 @@ async function updateOwnProfile(
   }
 
   const admin = createSupabaseAdmin();
+  const { data: current } = await admin
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", session.sub)
+    .maybeSingle();
+
+  const avatar = await prepareAvatarChange(
+    formData,
+    session.sub,
+    current?.avatar_url
+  );
+  if ("error" in avatar) return { error: avatar.error };
+
   const { error } = await admin
     .from("profiles")
     .update({
       full_name: parsed.data.full_name,
       phone: parsed.data.phone || null,
-      avatar_url: parsed.data.avatar_url || null,
+      ...(avatar.value !== undefined && { avatar_url: avatar.value }),
       updated_at: new Date().toISOString(),
     })
     .eq("id", session.sub);
 
   if (error) {
+    await avatar.rollback();
     return { error: error.message };
   }
+  await avatar.commit();
 
   if (parsed.data.password) {
     const { error: passwordError } = await admin.auth.admin.updateUserById(

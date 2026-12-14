@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { cardClassName } from "@/components/ui/field";
-import { getAdmission } from "@/lib/dal/admissions";
+import {
+  getAdmission,
+  getAdmissionDocumentLinks,
+} from "@/lib/dal/admissions";
 import { listClassesWithSections } from "@/lib/dal/classes";
 
 import { ReviewActions } from "./review-actions";
@@ -21,6 +24,8 @@ export default async function AdmissionDetailPage({
   ]);
 
   if (!admission) notFound();
+
+  const documents = await getAdmissionDocumentLinks(admission.documents);
 
   const classRow = Array.isArray(admission.classes)
     ? admission.classes[0]
@@ -93,6 +98,43 @@ export default async function AdmissionDetailPage({
             </div>
           ) : null}
         </dl>
+      </div>
+
+      <div className={cardClassName}>
+        <h3 className="mb-3 text-sm font-semibold">Documents</h3>
+        {documents.length === 0 ? (
+          <p className="text-sm text-zinc-500">No documents uploaded.</p>
+        ) : (
+          <ul className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+            {documents.map((doc) => (
+              <li
+                key={doc.name + doc.size}
+                className="flex items-center justify-between gap-3 py-2"
+              >
+                <span className="truncate">
+                  {doc.name}
+                  <span className="ml-2 text-xs text-zinc-500">
+                    {(doc.size / 1024 / 1024).toFixed(1)} MB
+                  </span>
+                </span>
+                {doc.url ? (
+                  <a
+                    href={doc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 font-medium text-blue-600"
+                  >
+                    Open
+                  </a>
+                ) : (
+                  <span className="shrink-0 text-xs text-zinc-500">
+                    Unavailable
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {admission.status === "pending" ? (

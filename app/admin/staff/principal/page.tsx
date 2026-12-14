@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { getPrincipal } from "@/lib/dal/staff";
+import { getAvatarUrl } from "@/lib/storage/avatars";
 
 import { PrincipalForm } from "./principal-form";
 
@@ -24,7 +25,7 @@ export default async function PrincipalPage() {
           email: principal?.email ?? "",
           qualification: principal?.qualification ?? "",
           salary: Number(principal?.salary ?? 0),
-          avatar_url: principal?.avatar_url ?? "",
+          avatar_display_url: await getAvatarUrl(principal?.avatar_url),
         }}
       />
     </div>

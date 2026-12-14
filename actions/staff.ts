@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/lib/dal/auth";
+import { prepareAvatarChange } from "@/lib/storage/avatars";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/utils/action-state";
 import {
@@ -94,7 +95,6 @@ export async function upsertPrincipal(
     email: formData.get("email") || "",
     qualification: formData.get("qualification") || "",
     salary: formData.get("salary") || 0,
-    avatar_url: formData.get("avatar_url") || "",
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid principal data." };
@@ -103,9 +103,17 @@ export async function upsertPrincipal(
   const admin = createSupabaseAdmin();
   const { data: existing } = await admin
     .from("principal")
-    .select("id")
+    .select("id, avatar_url")
+    .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
+
+  const avatar = await prepareAvatarChange(
+    formData,
+    "principal",
+    existing?.avatar_url
+  );
+  if ("error" in avatar) return { error: avatar.error };
 
   const payload = {
     full_name: parsed.data.full_name,
@@ -113,7 +121,7 @@ export async function upsertPrincipal(
     email: parsed.data.email || null,
     qualification: parsed.data.qualification || null,
     salary: parsed.data.salary,
-    avatar_url: parsed.data.avatar_url || null,
+    ...(avatar.value !== undefined && { avatar_url: avatar.value }),
     updated_at: new Date().toISOString(),
   };
 
@@ -122,11 +130,18 @@ export async function upsertPrincipal(
       .from("principal")
       .update(payload)
       .eq("id", existing.id);
-    if (error) return { error: error.message };
+    if (error) {
+      await avatar.rollback();
+      return { error: error.message };
+    }
   } else {
     const { error } = await admin.from("principal").insert(payload);
-    if (error) return { error: error.message };
+    if (error) {
+      await avatar.rollback();
+      return { error: error.message };
+    }
   }
+  await avatar.commit();
 
   revalidatePath("/admin/staff/principal");
   revalidatePath("/admin/salaries");

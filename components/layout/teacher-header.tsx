@@ -3,14 +3,17 @@
 import { Menu } from "lucide-react";
 
 import { logout } from "@/actions/auth";
+import { Avatar } from "@/components/ui/avatar";
 
 export function TeacherHeader({
   title,
   userName,
+  avatarUrl,
   onMenuClick,
 }: {
   title: string;
   userName: string;
+  avatarUrl: string | null;
   onMenuClick: () => void;
 }) {
   return (
@@ -31,6 +34,7 @@ export function TeacherHeader({
       </div>
 
       <div className="flex items-center gap-3">
+        <Avatar name={userName} src={avatarUrl} />
         <p className="hidden text-sm text-zinc-600 dark:text-zinc-300 sm:block">
           {userName}
         </p>

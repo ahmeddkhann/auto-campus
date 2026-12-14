@@ -17,7 +17,7 @@ export default function SignupPage() {
         Create admin account
       </h1>
       <p className="mb-6 text-center text-sm text-zinc-500">
-        Set up an administrator login for Auto Campus.
+        Set up an administrator login for Autocampus.
       </p>
 
       {state?.error && (

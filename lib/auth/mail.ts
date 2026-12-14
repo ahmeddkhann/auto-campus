@@ -51,7 +51,7 @@ function appUrl() {
 
 export const otpEmailTemplate = (
   otpCode: string,
-  appName: string = "Auto Campus"
+  appName: string = "Autocampus"
 ) => {
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -80,7 +80,7 @@ export async function sendOTPEmail(
   await getTransporter().sendMail({
     from,
     to: email,
-    subject: "Your Auto Campus OTP Code",
+    subject: "Your Autocampus OTP Code",
     html: otpEmailTemplate(otpCode),
   });
 }

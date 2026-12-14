@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { verifySession } from "@/lib/dal/auth";
+import { getAvatarUrl } from "@/lib/storage/avatars";
 
 import { TeacherProfileForm } from "./profile-form";
 
@@ -24,7 +25,7 @@ export default async function TeacherProfilePage() {
           full_name: profile.full_name ?? "",
           email: profile.email ?? "",
           phone: profile.phone ?? "",
-          avatar_url: profile.avatar_url ?? "",
+          avatar_display_url: await getAvatarUrl(profile.avatar_url),
         }}
       />
     </div>

@@ -14,7 +14,7 @@ export default async function AdminSettingsPage() {
       </p>
       <SiteSettingsForm
         defaults={{
-          school_name: settings?.school_name ?? "Auto Campus",
+          school_name: settings?.school_name ?? "Autocampus",
           tagline: settings?.tagline ?? "",
           logo_url: settings?.logo_url ?? "",
           hero_image_url: settings?.hero_image_url ?? "",

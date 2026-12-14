@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
+    serverActions: {
+      // Admission form uploads up to 3 × 5 MB documents (+ multipart overhead).
+      bodySizeLimit: "16mb",
+    },
   },
   cacheComponents: true,
   partialPrefetching: true,

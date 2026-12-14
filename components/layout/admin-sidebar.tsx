@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 
 import {
@@ -57,11 +57,9 @@ export function AdminSidebar({
 }) {
   const pathname = usePathname();
   const pathModuleId = primaryModuleForPath(pathname);
-  const [forceMain, setForceMain] = useState(false);
-
-  useEffect(() => {
-    setForceMain(false);
-  }, [pathname]);
+  // "Back" shows the main menu only on the page where it was clicked.
+  const [mainMenuPath, setMainMenuPath] = useState<string | null>(null);
+  const forceMain = mainMenuPath === pathname;
 
   const openModuleId: AdminModuleId | null =
     forceMain || !pathModuleId ? null : pathModuleId;
@@ -86,7 +84,7 @@ export function AdminSidebar({
         <div className="flex h-16 items-center gap-2 border-b border-zinc-200 px-5 dark:border-zinc-800">
           <GraduationCap className="h-6 w-6 text-blue-600" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold">Auto Campus</p>
+            <p className="text-sm font-semibold">Autocampus</p>
             <p className="text-xs text-zinc-500">
               {openModule ? openModule.label : "Admin panel"}
             </p>
@@ -98,7 +96,7 @@ export function AdminSidebar({
             <>
               <button
                 type="button"
-                onClick={() => setForceMain(true)}
+                onClick={() => setMainMenuPath(pathname)}
                 className="mb-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />

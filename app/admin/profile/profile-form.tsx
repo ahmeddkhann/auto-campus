@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 
 import { updateAdminProfile } from "@/actions/profile";
+import { AvatarField } from "@/components/forms/avatar-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
   buttonPrimaryClassName,
@@ -19,7 +20,7 @@ export function ProfileForm({
     full_name: string;
     email: string;
     phone: string;
-    avatar_url: string;
+    avatar_display_url: string | null;
   };
 }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
@@ -68,17 +69,10 @@ export function ProfileForm({
         />
       </div>
 
-      <div>
-        <label htmlFor="avatar_url" className={labelClassName}>
-          Avatar URL
-        </label>
-        <input
-          id="avatar_url"
-          name="avatar_url"
-          defaultValue={defaults.avatar_url}
-          className={fieldClassName}
-        />
-      </div>
+      <AvatarField
+        name={defaults.full_name}
+        currentUrl={defaults.avatar_display_url}
+      />
 
       <div>
         <label htmlFor="password" className={labelClassName}>

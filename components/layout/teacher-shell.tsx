@@ -28,10 +28,12 @@ function titleFromPath(pathname: string) {
 
 export function TeacherShell({
   userName,
+  avatarUrl,
   showAttendanceNav,
   children,
 }: {
   userName: string;
+  avatarUrl: string | null;
   showAttendanceNav: boolean;
   children: React.ReactNode;
 }) {
@@ -49,6 +51,7 @@ export function TeacherShell({
         <TeacherHeader
           title={titleFromPath(pathname)}
           userName={userName}
+          avatarUrl={avatarUrl}
           onMenuClick={() => setOpen(true)}
         />
         <main className="flex-1 p-4 sm:p-6">{children}</main>

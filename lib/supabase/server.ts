@@ -5,6 +5,7 @@ import {
   getSupabasePublishableKey,
   getSupabaseUrl,
 } from "@/lib/supabase/env";
+import type { Database } from "@/lib/types/database";
 
 /**
  * Creates a Supabase client bound to the current request's cookies.
@@ -13,7 +14,7 @@ import {
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return createServerClient(
+  return createServerClient<Database>(
     getSupabaseUrl()!,
     getSupabasePublishableKey()!,
     {

@@ -1,6 +1,11 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { Constants, type Enums } from "@/lib/types/database";
+
+function isFeeStatus(v: string): v is Enums<"fee_status"> {
+  return (Constants.public.Enums.fee_status as readonly string[]).includes(v);
+}
 
 export async function listFeeStructures(academicYear?: string) {
   const admin = createSupabaseAdmin();
@@ -47,7 +52,8 @@ export async function listStudentFees({
     )
     .order("created_at", { ascending: false });
 
-  if (status) query = query.eq("status", status);
+  // Unknown values (e.g. a hand-edited URL) are ignored instead of erroring.
+  if (status && isFeeStatus(status)) query = query.eq("status", status);
   if (month) query = query.eq("month", month);
   if (year) query = query.eq("year", year);
 

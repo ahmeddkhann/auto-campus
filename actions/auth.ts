@@ -239,7 +239,7 @@ export async function signup(
   // blocks account creation.
   try {
     await sendAdminNotification({
-      subject: "New Auto Campus admin account created",
+      subject: "New Autocampus admin account created",
       html: `
         <p>A new administrator account was created.</p>
         <ul>

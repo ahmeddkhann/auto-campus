@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AdminShell } from "@/components/layout/admin-shell";
 import { verifySession } from "@/lib/dal/auth";
+import { getAvatarUrl } from "@/lib/storage/avatars";
 
 // Auth-gated shell reads the session cookie at request time.
 export const instant = false;
@@ -18,7 +19,10 @@ export default async function AdminLayout({
   }
 
   return (
-    <AdminShell userName={profile.full_name || profile.email}>
+    <AdminShell
+      userName={profile.full_name || profile.email}
+      avatarUrl={await getAvatarUrl(profile.avatar_url)}
+    >
       {children}
     </AdminShell>
   );

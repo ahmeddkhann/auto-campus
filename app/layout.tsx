@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Auto Campus — School Management System",
+  title: "Autocampus — School Management System",
   description:
     "A comprehensive school management system for admissions, classes, attendance, assessments, and more.",
 };

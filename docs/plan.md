@@ -26,7 +26,6 @@ Core:
   - server-only                  → Ensure server-only modules
 
 UI:
-  - shadcn/ui (init)             → Component library setup
   - lucide-react                 → Icons
   - sonner                       → Toast notifications
   - @tanstack/react-table        → Data tables
@@ -56,7 +55,7 @@ lib/
 ├── utils/
 ├── types/
 components/
-├── ui/           → shadcn/ui components
+├── ui/           → shared UI primitives (plain Tailwind)
 ├── layout/
 ├── forms/
 ├── tables/
@@ -471,16 +470,18 @@ Theme injection via CSS variables:
 
 ### 6.4 Deliverables
 
-- [x] Admin website customization panel
-- [x] Live preview of changes
-- [x] Dynamic public website rendering from database
-- [x] Theme system with CSS custom properties
-- [x] Responsive public pages
+- [ ] Admin website customization panel
+- [ ] Live preview of changes
+- [ ] Dynamic public website rendering from database
+- [ ] Theme system with CSS custom properties
+- [ ] Responsive public pages
 
 ---
 
 ## Phase 7: AI Integration (n8n Webhooks)
 **Duration**: 2–3 days
+
+> **Superseded (Dec 3, 2026):** the AI scope is now defined in [`AI_Features.md`](./AI_Features.md) (7 agentic features, shared building blocks, open decisions and build order). The sections below are the original plan, kept for reference.
 
 ### 7.1 AI Settings Panel (Admin)
 
@@ -518,11 +519,11 @@ Theme injection via CSS variables:
 
 ### 7.5 Deliverables
 
-- [x] AI settings panel with toggles
-- [x] n8n webhook integration (send/receive)
-- [x] Chatbot widget
-- [x] AI content recommendations
-- [x] Global on/off functionality
+- [ ] AI settings panel with toggles
+- [ ] n8n webhook integration (send/receive)
+- [ ] Chatbot widget
+- [ ] AI content recommendations
+- [ ] Global on/off functionality
 
 ---
 
@@ -609,11 +610,10 @@ Theme injection via CSS variables:
 When ready to begin, the first actions will be:
 
 1. Install all core dependencies
-2. Initialize shadcn/ui
-3. Create the folder structure
-4. Set up Supabase clients
-5. Write and apply the database migration
-6. Seed default data
-7. Generate TypeScript types
+2. Create the folder structure
+3. Set up Supabase clients
+4. Write and apply the database migration
+5. Seed default data
+6. Generate TypeScript types
 
 Simply say **"Let's start Phase 1"** to begin implementation.
