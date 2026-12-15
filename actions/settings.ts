@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 import { requireAdmin } from "@/lib/dal/auth";
+import { SITE_SETTINGS_TAG } from "@/lib/dal/settings";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/utils/action-state";
 import { siteSettingsSchema } from "@/validations/settings";
@@ -65,6 +66,7 @@ export async function updateSiteSettings(
     if (error) return { error: error.message };
   }
 
+  updateTag(SITE_SETTINGS_TAG);
   revalidatePath("/admin/settings");
   return { success: "Site settings saved." };
 }

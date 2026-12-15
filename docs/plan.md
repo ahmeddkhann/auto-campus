@@ -421,6 +421,8 @@ Execute migrations in order:
 ## Phase 6: Customizable Public Website
 **Duration**: 3–4 days
 
+> **Detailed plan (Dec 15, 2026):** see [`phase6_plan.md`](./phase6_plan.md). Where the two differ, that file wins.
+
 ### 6.1 Website Customization Panel (Admin)
 
 - **Branding**: School name, tagline, logo upload

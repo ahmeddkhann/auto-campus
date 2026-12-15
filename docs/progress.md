@@ -13,7 +13,7 @@
 | 3     | Admin Panel              | ✅ Complete    | 100%     |
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
-| 6     | Customizable Website     | 🔲 Not Started | 0%       |
+| 6     | Customizable Website     | 🟡 In Progress | 15%      |
 | 7     | AI Integration           | 🔲 Not Started | 0%       |
 
 **Overall Progress**: ~70% — Admin and teacher panels complete. Remaining: customizable website (Phase 6), AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)), plus automated tests and error/not-found pages.
@@ -23,6 +23,10 @@
 ## Changelog
 
 ### Dec 15, 2026
+- ✅ Phase 6 planned in [`phase6_plan.md`](./phase6_plan.md)
+- ✅ Phase 6 step 1: home, about and admission moved to `app/(public)/` with a shared navbar and footer; name, logo, tagline, about text, contact details and page titles come from `site_settings` (cached, cleared when an admin saves)
+- ✅ Saved site settings reset to "Autocampus", `#1a56db`, `#7e3af2` (were "Auto Campus", `#1d283f`, `#878093`)
+- ⏳ Saving settings in the admin panel and seeing the public site update still to be tested while signed in
 - ✅ Docs synced with the code: Phase 3 checklist ticked (all modules were already built), Phase 5 checklist reflects what exists, unbuilt deliverables unticked in `plan.md`
 - ✅ Phase 7 now points to `AI_Features.md` (agentic AI scope from Dec 3) instead of the old chatbot + content recommendations plan
 - ✅ Fixed lint error in admin sidebar (state was reset inside an effect)
@@ -256,8 +260,9 @@
 ---
 
 ## Phase 6: Customizable Website
-**Status**: 🔲 Not Started
+**Status**: 🟡 In Progress — steps in [`phase6_plan.md`](./phase6_plan.md)
 
+- [x] Public pages read the saved settings (step 1)
 - [ ] Website customization panel (branding, colors, content)
 - [ ] Color theme picker with live preview
 - [ ] Logo and hero image upload

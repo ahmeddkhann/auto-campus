@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GraduationCap, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+
+import { SiteLogo } from "@/components/website/site-logo";
 
 const navItems = [
   { label: "Features", href: "/#features" },
@@ -10,26 +12,30 @@ const navItems = [
   { label: "About", href: "/about" },
 ];
 
-export function Navbar() {
+export function Navbar({
+  name,
+  logoUrl,
+}: {
+  name: string;
+  logoUrl: string | null;
+}) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <nav className="sticky top-0 z-50 border-b border-zinc-200/70 bg-white/80 backdrop-blur-md dark:border-zinc-800/70 dark:bg-zinc-950/80">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5"
+          className="flex min-w-0 items-center gap-2.5"
           onClick={() => setIsMenuOpen(false)}
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#1a56db] to-[#7e3af2] text-white shadow-sm shadow-blue-600/30">
-            <GraduationCap className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
-            Autocampus
+          <SiteLogo logoUrl={logoUrl} />
+          <span className="truncate text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
+            {name}
           </span>
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden shrink-0 items-center gap-8 md:flex">
           {navItems.map((item) => (
             <Link
               key={item.label}

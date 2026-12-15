@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+
+import { SiteLogo } from "@/components/website/site-logo";
+import type { PublicSite } from "@/lib/dal/settings";
+
+const linkClassName = "hover:text-zinc-900 dark:hover:text-white";
+
+export function Footer({ site }: { site: PublicSite }) {
+  const { name, logoUrl, contactEmail, contactPhone, address } = site;
+  const hasContact = contactEmail || contactPhone || address;
+
+  return (
+    <footer className="border-t border-zinc-200 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+        {hasContact ? (
+          <address className="mb-8 flex flex-col gap-4 border-b border-zinc-200 pb-8 not-italic md:flex-row md:flex-wrap md:gap-x-10 dark:border-zinc-800">
+            {contactEmail ? (
+              <a
+                href={`mailto:${contactEmail}`}
+                className={`flex items-start gap-2 ${linkClassName}`}
+              >
+                <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-words">{contactEmail}</span>
+              </a>
+            ) : null}
+            {contactPhone ? (
+              <a
+                href={`tel:${contactPhone.replace(/[^+\d]/g, "")}`}
+                className={`flex items-start gap-2 ${linkClassName}`}
+              >
+                <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                {contactPhone}
+              </a>
+            ) : null}
+            {address ? (
+              <div className="flex max-w-md items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="whitespace-pre-line break-words">{address}</p>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-1 inline-block underline underline-offset-2 ${linkClassName}`}
+                  >
+                    Open in Google Maps
+                  </a>
+                </div>
+              </div>
+            ) : null}
+          </address>
+        ) : null}
+
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+          <div className="flex min-w-0 max-w-full items-center gap-2.5 font-medium text-zinc-700 dark:text-zinc-300">
+            <SiteLogo logoUrl={logoUrl} />
+            <span className="min-w-0 break-words">{name}</span>
+          </div>
+          <nav aria-label="Footer" className="flex shrink-0 gap-6">
+            <Link href="/admission" className={linkClassName}>
+              Admission
+            </Link>
+            <Link href="/about" className={linkClassName}>
+              About
+            </Link>
+            <Link href="/login" className={linkClassName}>
+              Sign in
+            </Link>
+          </nav>
+        </div>
+      </div>
+    </footer>
+  );
+}
