@@ -472,11 +472,11 @@ Theme injection via CSS variables:
 
 ### 6.4 Deliverables
 
-- [ ] Admin website customization panel
-- [ ] Live preview of changes
-- [ ] Dynamic public website rendering from database
-- [ ] Theme system with CSS custom properties
-- [ ] Responsive public pages
+- [x] Admin website customization panel
+- [x] Live preview of changes
+- [x] Dynamic public website rendering from database
+- [x] Theme system with CSS custom properties
+- [x] Responsive public pages
 
 ---
 

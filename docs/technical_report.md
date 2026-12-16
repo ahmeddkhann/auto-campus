@@ -333,8 +333,8 @@ School transport vehicles. Monthly fee is billed to assigned students on generat
 | contact_phone   | text  | NULLABLE    | Contact phone displayed on site       |
 | address         | text  | NULLABLE    | School address                        |
 | social_links    | jsonb | DEFAULT '{}' | Social media links                   |
-| custom_sections | jsonb | DEFAULT '[]' | Additional custom content blocks     |
-| meta_data       | jsonb | DEFAULT '{}' | SEO and miscellaneous metadata       |
+| custom_sections | jsonb | DEFAULT '[]' | Up to 10 of `{ id, title, text, imageUrl, layout }` |
+| meta_data       | jsonb | DEFAULT '{}' | `hero_text`, `show_features`, `show_roles`, `show_admissions` |
 | updated_at      | timestamptz | DEFAULT now() | Last update time               |
 
 #### `ai_settings` (Singleton)
@@ -953,7 +953,7 @@ The public-facing website is fully customizable through the admin panel:
 - **Custom Sections**: Admin can add/remove/reorder content blocks via JSON-driven UI
 - **Live Preview**: Changes preview in real-time before publishing
 
-**Implementation**: CSS custom properties injected at the root layout level based on `site_settings`, allowing full theme customization without rebuilds.
+**Implementation**: admins edit everything at `/admin/website`. `lib/website/content.ts` turns the `site_settings` row into one `SiteContent` object, which the public pages, the editor and its preview all share. `components/website/site-frame.tsx` sets the brand colours as CSS custom properties on the public pages only (`lib/utils/site-theme.ts` adjusts them so text stays readable). The public read is cached under the `site-settings` tag and `saveWebsite` clears it, so a save is live at once without a rebuild.
 
 ### 7.2 Admission System
 
@@ -1153,6 +1153,8 @@ documents/admissions/{admission_id}/{filename}
 ### 8.4 Client-Side Upload Pattern
 
 > **Avatars are uploaded on the server too** (`lib/storage/avatars.ts`), because the app uses its own JWT session rather than Supabase Auth, so the browser has no Supabase session for the bucket's RLS. Profile photos go to `avatars/{profile_id}/{timestamp}.{ext}` and the principal's to `avatars/principal/{timestamp}.{ext}` (JPG, PNG or WebP, max 2 MB, content checked). `avatar_url` columns store the **storage path**, not a URL; pages turn it into a 6-hour signed URL with `getAvatarUrl()`. Older rows holding a full `https://` URL are still shown as-is. The previous photo is deleted after the new one is saved.
+
+> **Website images** (`lib/storage/site-images.ts`) are uploaded on the server as well, to `school-assets/{logo|hero|section}/{uuid}.{ext}` (JPG, PNG or WebP; logo 2 MB, others 5 MB; content checked). The public URL is stored. Images no longer used are deleted after saving.
 
 > **Admission documents are the exception:** they are uploaded by the `submitAdmission` server action with the service-role client, not from the browser. The action checks count (max 3), size (max 5 MB each), declared type and the file's first bytes before uploading to `admissions/{admission_id}/{n}-{filename}`, and stores `{ path, name, type, size }` objects in `admissions.documents`. Admins view them through 1-hour signed URLs. This needs `experimental.serverActions.bodySizeLimit: "16mb"` in `next.config.ts`. The anon INSERT policy on `documents/admissions/*` is no longer used by the app.
 

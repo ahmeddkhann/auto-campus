@@ -1,6 +1,6 @@
 # Phase 6 Plan: Customizable Website
 
-> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 to 5 done) · Expands Phase 6 of [`plan.md`](./plan.md)
+> Created: Dec 15, 2026 · Status: ✅ Complete (Dec 16, 2026) · Expands Phase 6 of [`plan.md`](./plan.md)
 
 ## Goal
 
@@ -86,7 +86,7 @@ Each step works on its own and gets its own commit.
 - Add a laptop/phone width switch and an "unsaved changes" warning.
 - **Done when:** typing or picking a colour updates the preview immediately, and the saved site matches it.
 
-### Step 6: Check and document
+### Step 6: Check and document ✅
 
 - Automated tests for colour validation, text contrast and section data.
 - Screenshots at 390px, 768px and 1440px, in light and dark mode, with both empty and full settings.
@@ -111,4 +111,5 @@ Each step works on its own and gets its own commit.
 | Testing a save changes the live website settings | Ask before any live save, and restore the old values afterwards |
 | The build now reads settings from Supabase | The build environment needs the Supabase keys; missing values fall back to defaults |
 | Hosting on several servers can leave old pages cached on some of them | Fine on a single server. Needs a shared cache otherwise; check when hosting is chosen |
+| The "unsaved changes" warning does not cover the browser Back button inside the app | Browsers do not allow a page to block it. Closing, reloading and in-app links are covered |
 | An image is picked but never saved | It stays unused in storage. Harmless; clean up later if it grows |

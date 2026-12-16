@@ -13,10 +13,10 @@
 | 3     | Admin Panel              | ✅ Complete    | 100%     |
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
-| 6     | Customizable Website     | 🟡 In Progress | 85%      |
+| 6     | Customizable Website     | ✅ Complete    | 100%     |
 | 7     | AI Integration           | 🔲 Not Started | 0%       |
 
-**Overall Progress**: ~70% — Admin and teacher panels complete. Remaining: customizable website (Phase 6), AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)), plus automated tests and error/not-found pages.
+**Overall Progress**: ~85% — Phases 1 to 6 complete. Remaining: AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)).
 
 ---
 
@@ -27,6 +27,9 @@
 - ✅ Phase 6 step 3: `/admin/website` replaces `/admin/settings` (old address redirects); logo and main image upload to `school-assets`, replaced images are deleted after saving; editable intro text and social links
 - ✅ Phase 6 step 4: up to 10 custom home page sections (add, reorder, remove) and on/off switches for Features, Made for everyone and the Admissions band
 - ✅ Phase 6 step 5: live preview beside the form (Edit/Preview tabs on small screens), laptop/phone widths, Home/About pages, unsaved-changes warning
+- ✅ Phase 6 step 6: automated tests (`npm test`) for colours, text contrast, saved data and image rules; "page not found" and error pages for the public site, admin and teacher panels; only admins can save or upload (checked as teacher and signed out)
+- ✅ Saving, uploading and the public site updating at once tested in a browser against a fake Supabase server
+- ⏳ First save and image upload on the live Supabase project still to be tried while signed in
 - ✅ Accent colour kept as the saved `#a0240e`
 - ✅ Fixed the hidden hero glow and the dark-mode date picker icon on the public pages
 
@@ -34,7 +37,6 @@
 - ✅ Phase 6 planned in [`phase6_plan.md`](./phase6_plan.md)
 - ✅ Phase 6 step 1: home, about and admission moved to `app/(public)/` with a shared navbar and footer; name, logo, tagline, about text, contact details and page titles come from `site_settings` (cached, cleared when an admin saves)
 - ✅ Saved site settings reset to "Autocampus", `#1a56db`, `#7e3af2` (were "Auto Campus", `#1d283f`, `#878093`)
-- ⏳ Saving settings in the admin panel and seeing the public site update still to be tested while signed in
 - ✅ Docs synced with the code: Phase 3 checklist ticked (all modules were already built), Phase 5 checklist reflects what exists, unbuilt deliverables unticked in `plan.md`
 - ✅ Phase 7 now points to `AI_Features.md` (agentic AI scope from Dec 3) instead of the old chatbot + content recommendations plan
 - ✅ Fixed lint error in admin sidebar (state was reset inside an effect)
@@ -268,7 +270,7 @@
 ---
 
 ## Phase 6: Customizable Website
-**Status**: 🟡 In Progress — steps in [`phase6_plan.md`](./phase6_plan.md)
+**Status**: ✅ Complete — steps in [`phase6_plan.md`](./phase6_plan.md)
 
 - [x] Public pages read the saved settings (step 1)
 - [x] Website customization panel (branding, colors, content) (step 3)
@@ -277,7 +279,8 @@
 - [x] Custom sections builder (add/remove/reorder blocks) (step 4)
 - [x] Dynamic public homepage rendering from `site_settings` (steps 1 to 4)
 - [x] CSS custom properties injection for theming (step 2)
-- [ ] Responsive public pages (home, about, admission)
+- [x] Responsive public pages (home, about, admission)
+- [x] Automated tests, error and not-found pages (step 6)
 
 ---
 

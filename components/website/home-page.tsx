@@ -299,7 +299,7 @@ export function HomePage({ site }: { site: SiteContent }) {
                   className="rounded-2xl border border-zinc-200 p-6 sm:p-7 dark:border-zinc-800"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <h3 className="text-lg font-semibold">{title}</h3>
