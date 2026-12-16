@@ -6,8 +6,8 @@ import { Menu, X } from "lucide-react";
 
 import { SiteLogo } from "@/components/website/site-logo";
 
-const navItems = [
-  { label: "Features", href: "/#features" },
+const featuresItem = { label: "Features", href: "/#features" };
+const pageItems = [
   { label: "Admission", href: "/admission" },
   { label: "About", href: "/about" },
 ];
@@ -15,10 +15,13 @@ const navItems = [
 export function Navbar({
   name,
   logoUrl,
+  showFeatures,
 }: {
   name: string;
   logoUrl: string;
+  showFeatures: boolean;
 }) {
+  const navItems = showFeatures ? [featuresItem, ...pageItems] : pageItems;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (

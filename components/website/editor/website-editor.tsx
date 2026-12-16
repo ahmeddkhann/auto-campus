@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { saveWebsite } from "@/actions/website";
 import { ColorField, Group, TextField } from "@/components/website/editor/fields";
 import { ImageField } from "@/components/website/editor/image-field";
+import { SectionsField } from "@/components/website/editor/sections-field";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
   buttonPrimaryClassName,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/field";
 import type { ActionState } from "@/lib/utils/action-state";
 import {
+  BUILT_IN_SECTIONS,
   DEFAULT_HERO_TEXT,
   SOCIAL_PLATFORMS,
   defaultAboutText,
@@ -127,6 +129,43 @@ export function WebsiteEditor({ initial }: { initial: SiteContent }) {
           hint="Replaces the sample dashboard picture."
           value={draft.heroImageUrl}
           onChange={(heroImageUrl) => update({ heroImageUrl })}
+        />
+      </Group>
+
+      <Group
+        title="Home page sections"
+        hint="Switch off the built-in sections you do not need. The admission form stays open either way."
+      >
+        {BUILT_IN_SECTIONS.map(({ key, label }) => (
+          <label key={key} className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={draft.show[key]}
+              onChange={(e) =>
+                update({
+                  show: { ...draft.show, [key]: e.currentTarget.checked },
+                })
+              }
+              className="h-4 w-4 accent-blue-600"
+            />
+            {label}
+          </label>
+        ))}
+      </Group>
+
+      <Group
+        title="Your own sections"
+        hint="Shown on the home page in this order, above the admissions band."
+      >
+        <SectionsField
+          sections={draft.sections}
+          onChange={(change) => {
+            setDraft((current) => ({
+              ...current,
+              sections: change(current.sections),
+            }));
+            setState(null);
+          }}
         />
       </Group>
 

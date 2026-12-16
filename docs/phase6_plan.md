@@ -1,6 +1,6 @@
 # Phase 6 Plan: Customizable Website
 
-> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 to 3 done) · Expands Phase 6 of [`plan.md`](./plan.md)
+> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 to 4 done) · Expands Phase 6 of [`plan.md`](./plan.md)
 
 ## Goal
 
@@ -73,7 +73,7 @@ Each step works on its own and gets its own commit.
 - Social links: Facebook, Instagram, YouTube, X and WhatsApp, `https://` only.
 - **Done when:** an admin can change everything above without typing an image URL.
 
-### Step 4: Page sections
+### Step 4: Page sections ✅
 
 - Custom sections with a title, text, optional image and one of three layouts: text only, image left, image right. Up to 10.
 - Add, remove, and reorder with up/down buttons, which also work on phones and with a keyboard.

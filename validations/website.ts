@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { HEX_COLOR } from "@/lib/utils/site-theme";
 import {
+  MAX_SECTIONS,
+  SECTION_LAYOUTS,
   SOCIAL_PLATFORMS,
   type SiteContent,
   type SocialLinks,
@@ -14,6 +16,7 @@ export const SITE_IMAGE_ACCEPT = SITE_IMAGE_TYPES.join(",");
 export const SITE_IMAGE_KINDS = {
   logo: { label: "Logo", maxMb: 2 },
   hero: { label: "Main image", maxMb: 5 },
+  section: { label: "Section image", maxMb: 5 },
 } as const;
 export type SiteImageKind = keyof typeof SITE_IMAGE_KINDS;
 
@@ -87,4 +90,23 @@ export const siteContentSchema: z.ZodType<SiteContent> = z.object({
       SOCIAL_PLATFORMS.map(({ key, label }) => [key, socialLink(label)])
     )
   ) as unknown as z.ZodType<SocialLinks>,
+  show: z.object({
+    features: z.boolean(),
+    roles: z.boolean(),
+    admissions: z.boolean(),
+  }),
+  sections: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        title: optionalText("Section title", 120).min(
+          1,
+          "Every section needs a title."
+        ),
+        text: optionalText("Section text", 3000),
+        imageUrl: imageUrl("Section image"),
+        layout: z.enum(SECTION_LAYOUTS.map(({ key }) => key)),
+      })
+    )
+    .max(MAX_SECTIONS, `You can add up to ${MAX_SECTIONS} sections.`),
 });

@@ -8,6 +8,7 @@ import { removeSiteImages, uploadSiteImage } from "@/lib/storage/site-images";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ActionState } from "@/lib/utils/action-state";
 import {
+  BUILT_IN_SECTIONS,
   jsonObject,
   siteContentFromRow,
   siteImageUrls,
@@ -39,9 +40,13 @@ export async function saveWebsite(content: SiteContent): Promise<ActionState> {
     contact_phone: site.contactPhone || null,
     address: site.address || null,
     social_links: site.socialLinks,
+    custom_sections: site.sections,
     meta_data: {
       ...jsonObject(existing?.meta_data),
       hero_text: site.heroText,
+      ...Object.fromEntries(
+        BUILT_IN_SECTIONS.map(({ key, metaKey }) => [metaKey, site.show[key]])
+      ),
     },
     updated_at: new Date().toISOString(),
   };

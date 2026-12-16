@@ -23,7 +23,41 @@ export type SiteContent = {
   contactPhone: string;
   address: string;
   socialLinks: SocialLinks;
+  show: Record<BuiltInSection, boolean>;
+  sections: CustomSection[];
 };
+
+export const SECTION_LAYOUTS = [
+  { key: "text", label: "Text only" },
+  { key: "image-left", label: "Image on the left" },
+  { key: "image-right", label: "Image on the right" },
+] as const;
+
+export type SectionLayout = (typeof SECTION_LAYOUTS)[number]["key"];
+
+/** A block the admin adds to the home page, kept in `custom_sections`. */
+export type CustomSection = {
+  id: string;
+  title: string;
+  text: string;
+  imageUrl: string;
+  layout: SectionLayout;
+};
+
+export const MAX_SECTIONS = 10;
+
+/** Built-in home page parts that can be switched off, kept in `meta_data`. */
+export const BUILT_IN_SECTIONS = [
+  { key: "features", label: "Features", metaKey: "show_features" },
+  { key: "roles", label: "Made for everyone at school", metaKey: "show_roles" },
+  {
+    key: "admissions",
+    label: "Admissions are open",
+    metaKey: "show_admissions",
+  },
+] as const;
+
+export type BuiltInSection = (typeof BUILT_IN_SECTIONS)[number]["key"];
 
 export const SOCIAL_PLATFORMS = [
   { key: "facebook", label: "Facebook", example: "https://facebook.com/yourschool" },
@@ -60,6 +94,23 @@ export function jsonObject(value: Json | undefined): Record<string, Json | undef
     : {};
 }
 
+function customSections(value: Json | undefined): CustomSection[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, MAX_SECTIONS).flatMap((item, index) => {
+    const saved = jsonObject(item);
+    const title = text(saved.title);
+    if (!title) return [];
+    return {
+      id: text(saved.id) || `section-${index}`,
+      title,
+      text: text(saved.text),
+      imageUrl: text(saved.imageUrl),
+      layout:
+        SECTION_LAYOUTS.find(({ key }) => key === saved.layout)?.key ?? "text",
+    };
+  });
+}
+
 /** Reads a saved row. Anything missing or malformed becomes its default. */
 export function siteContentFromRow(row: SettingsRow | null): SiteContent {
   const meta = jsonObject(row?.meta_data);
@@ -86,10 +137,18 @@ export function siteContentFromRow(row: SettingsRow | null): SiteContent {
         return [key, /^https:\/\//i.test(url) ? url : ""];
       })
     ) as SocialLinks,
+    show: Object.fromEntries(
+      BUILT_IN_SECTIONS.map(({ key, metaKey }) => [key, meta[metaKey] !== false])
+    ) as SiteContent["show"],
+    sections: customSections(row?.custom_sections),
   };
 }
 
 /** Every image the content uses, to find the ones a save leaves unused. */
 export function siteImageUrls(content: SiteContent): string[] {
-  return [content.logoUrl, content.heroImageUrl].filter(Boolean);
+  return [
+    content.logoUrl,
+    content.heroImageUrl,
+    ...content.sections.map((section) => section.imageUrl),
+  ].filter(Boolean);
 }

@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { CustomSectionBlock } from "@/components/website/custom-section";
 import { DEFAULT_HERO_TEXT, type SiteContent } from "@/lib/website/content";
 
 const features = [
@@ -167,7 +168,7 @@ function DashboardPreview() {
 
 /** The public home page. Also drawn by the editor preview, so no server code. */
 export function HomePage({ site }: { site: SiteContent }) {
-  const { name, tagline, heroText, heroImageUrl } = site;
+  const { name, tagline, heroText, heroImageUrl, show } = site;
 
   return (
     <>
@@ -239,134 +240,144 @@ export function HomePage({ site }: { site: SiteContent }) {
       </section>
 
       {/* Features */}
-      <section
-        id="features"
-        className="scroll-mt-20 border-t border-zinc-100 bg-zinc-50/70 py-20 sm:py-24 dark:border-zinc-900 dark:bg-zinc-900/40"
-      >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
-              Features
-            </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Everything your school runs on
-            </h2>
-            <p className="mt-4 text-zinc-600 dark:text-zinc-400">
-              Built around how schools actually work: classes and sections,
-              head teachers, monthly fees and real paperwork.
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, text }) => (
-              <div
-                key={title}
-                className="rounded-2xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900"
-              >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 text-brand-text">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-                  {text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Roles */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Made for everyone at school
-            </h2>
-            <p className="mt-4 text-zinc-600 dark:text-zinc-400">
-              Each person sees what they need, and nothing they should not.
-            </p>
-          </div>
-
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {roles.map(({ icon: Icon, title, points }) => (
-              <div
-                key={title}
-                className="rounded-2xl border border-zinc-200 p-6 sm:p-7 dark:border-zinc-800"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-lg font-semibold">{title}</h3>
-                </div>
-                <ul className="mt-5 space-y-3">
-                  {points.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-400"
-                    >
-                      <CircleCheck
-                        className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent"
-                        aria-hidden="true"
-                      />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Admission CTA */}
-      <section className="px-5 pb-20 sm:px-8 sm:pb-24">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-linear-to-br/srgb from-brand-from to-brand-to px-6 py-12 text-brand-on ring-1 ring-inset ring-black/10 dark:ring-white/15 sm:px-12 sm:py-16">
-          <div
-            aria-hidden="true"
-            className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-shade/10 blur-2xl"
-          />
-          <div className="relative grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
-            <div className="text-center lg:text-left">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Admissions are open
-              </h2>
-              <p className="mt-4">
-                Apply online in a few minutes. No forms to print, no queues
-                at the office.
+      {show.features ? (
+        <section
+          id="features"
+          className="scroll-mt-20 border-t border-zinc-100 bg-zinc-50/70 py-20 sm:py-24 dark:border-zinc-900 dark:bg-zinc-900/40"
+        >
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-sm font-semibold uppercase tracking-wider text-brand-accent">
+                Features
               </p>
-              <Link
-                href="/admission"
-                className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-on px-7 py-3.5 font-medium text-brand-from transition hover:opacity-90 sm:w-auto"
-              >
-                Start your application
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+                Everything your school runs on
+              </h2>
+              <p className="mt-4 text-zinc-600 dark:text-zinc-400">
+                Built around how schools actually work: classes and sections,
+                head teachers, monthly fees and real paperwork.
+              </p>
             </div>
 
-            <ol className="grid gap-4 sm:grid-cols-3">
-              {steps.map(({ icon: Icon, title, text }, index) => (
-                <li
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, text }) => (
+                <div
                   key={title}
-                  className="rounded-2xl bg-brand-shade/10 p-5 ring-1 ring-brand-on/20"
+                  className="rounded-2xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/5 dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  <div className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-primary/10 to-brand-secondary/10 text-brand-text">
                     <Icon className="h-5 w-5" aria-hidden="true" />
-                    <span className="text-xs font-semibold">
-                      Step {index + 1}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-semibold">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed">
+                  </span>
+                  <h3 className="mt-5 font-semibold">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                     {text}
                   </p>
-                </li>
+                </div>
               ))}
-            </ol>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
+
+      {/* Roles */}
+      {show.roles ? (
+        <section className="py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                Made for everyone at school
+              </h2>
+              <p className="mt-4 text-zinc-600 dark:text-zinc-400">
+                Each person sees what they need, and nothing they should not.
+              </p>
+            </div>
+
+            <div className="mt-14 grid gap-5 md:grid-cols-3">
+              {roles.map(({ icon: Icon, title, points }) => (
+                <div
+                  key={title}
+                  className="rounded-2xl border border-zinc-200 p-6 sm:p-7 dark:border-zinc-800"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="text-lg font-semibold">{title}</h3>
+                  </div>
+                  <ul className="mt-5 space-y-3">
+                    {points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-sm text-zinc-600 dark:text-zinc-400"
+                      >
+                        <CircleCheck
+                          className="mt-0.5 h-4 w-4 shrink-0 text-brand-accent"
+                          aria-hidden="true"
+                        />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {site.sections.map((section) => (
+        <CustomSectionBlock key={section.id} section={section} />
+      ))}
+
+      {/* Admission CTA */}
+      {show.admissions ? (
+        <section className="px-5 py-10 sm:px-8 sm:py-12">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-linear-to-br/srgb from-brand-from to-brand-to px-6 py-12 text-brand-on ring-1 ring-inset ring-black/10 dark:ring-white/15 sm:px-12 sm:py-16">
+            <div
+              aria-hidden="true"
+              className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-shade/10 blur-2xl"
+            />
+            <div className="relative grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+              <div className="text-center lg:text-left">
+                <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                  Admissions are open
+                </h2>
+                <p className="mt-4">
+                  Apply online in a few minutes. No forms to print, no queues
+                  at the office.
+                </p>
+                <Link
+                  href="/admission"
+                  className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-on px-7 py-3.5 font-medium text-brand-from transition hover:opacity-90 sm:w-auto"
+                >
+                  Start your application
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <ol className="grid gap-4 sm:grid-cols-3">
+                {steps.map(({ icon: Icon, title, text }, index) => (
+                  <li
+                    key={title}
+                    className="rounded-2xl bg-brand-shade/10 p-5 ring-1 ring-brand-on/20"
+                  >
+                    <div className="flex items-center justify-between">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                      <span className="text-xs font-semibold">
+                        Step {index + 1}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-semibold">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed">
+                      {text}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }
