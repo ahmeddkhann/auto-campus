@@ -1,6 +1,6 @@
 # Phase 6 Plan: Customizable Website
 
-> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 to 4 done) · Expands Phase 6 of [`plan.md`](./plan.md)
+> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 to 5 done) · Expands Phase 6 of [`plan.md`](./plan.md)
 
 ## Goal
 
@@ -80,7 +80,7 @@ Each step works on its own and gets its own commit.
 - On/off switches for Features, Made for everyone, and the Admissions band (saved in `meta_data`). The Admissions switch hides the band only; the form stays open.
 - **Done when:** sections appear on the home page in the saved order.
 
-### Step 5: Live preview
+### Step 5: Live preview ✅
 
 - Show the preview beside the form on laptop, and behind an Edit/Preview tab on mobile.
 - Add a laptop/phone width switch and an "unsaved changes" warning.

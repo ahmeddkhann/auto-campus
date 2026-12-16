@@ -13,7 +13,7 @@
 | 3     | Admin Panel              | ✅ Complete    | 100%     |
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
-| 6     | Customizable Website     | 🟡 In Progress | 70%      |
+| 6     | Customizable Website     | 🟡 In Progress | 85%      |
 | 7     | AI Integration           | 🔲 Not Started | 0%       |
 
 **Overall Progress**: ~70% — Admin and teacher panels complete. Remaining: customizable website (Phase 6), AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)), plus automated tests and error/not-found pages.
@@ -26,6 +26,7 @@
 - ✅ Phase 6 step 2: the public pages use the saved primary, secondary and accent colours (`lib/utils/site-theme.ts`); only `#rrggbb` is accepted; text and button colours adjust so any palette stays readable in light and dark mode
 - ✅ Phase 6 step 3: `/admin/website` replaces `/admin/settings` (old address redirects); logo and main image upload to `school-assets`, replaced images are deleted after saving; editable intro text and social links
 - ✅ Phase 6 step 4: up to 10 custom home page sections (add, reorder, remove) and on/off switches for Features, Made for everyone and the Admissions band
+- ✅ Phase 6 step 5: live preview beside the form (Edit/Preview tabs on small screens), laptop/phone widths, Home/About pages, unsaved-changes warning
 - ✅ Accent colour kept as the saved `#a0240e`
 - ✅ Fixed the hidden hero glow and the dark-mode date picker icon on the public pages
 
@@ -271,7 +272,7 @@
 
 - [x] Public pages read the saved settings (step 1)
 - [x] Website customization panel (branding, colors, content) (step 3)
-- [ ] Color theme picker with live preview
+- [x] Color theme picker with live preview (step 5)
 - [x] Logo and hero image upload (step 3)
 - [x] Custom sections builder (add/remove/reorder blocks) (step 4)
 - [x] Dynamic public homepage rendering from `site_settings` (steps 1 to 4)
