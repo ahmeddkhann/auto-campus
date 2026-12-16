@@ -1,6 +1,6 @@
 # Auto Campus — Progress Tracker
 
-> Last updated: Dec 15, 2026
+> Last updated: Dec 16, 2026
 
 ---
 
@@ -13,7 +13,7 @@
 | 3     | Admin Panel              | ✅ Complete    | 100%     |
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
-| 6     | Customizable Website     | 🟡 In Progress | 15%      |
+| 6     | Customizable Website     | 🟡 In Progress | 30%      |
 | 7     | AI Integration           | 🔲 Not Started | 0%       |
 
 **Overall Progress**: ~70% — Admin and teacher panels complete. Remaining: customizable website (Phase 6), AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)), plus automated tests and error/not-found pages.
@@ -21,6 +21,11 @@
 ---
 
 ## Changelog
+
+### Dec 16, 2026
+- ✅ Phase 6 step 2: the public pages use the saved primary, secondary and accent colours (`lib/utils/site-theme.ts`); only `#rrggbb` is accepted; text and button colours adjust so any palette stays readable in light and dark mode
+- ✅ Accent colour kept as the saved `#a0240e`
+- ✅ Fixed the hidden hero glow and the dark-mode date picker icon on the public pages
 
 ### Dec 15, 2026
 - ✅ Phase 6 planned in [`phase6_plan.md`](./phase6_plan.md)
@@ -268,7 +273,7 @@
 - [ ] Logo and hero image upload
 - [ ] Custom sections builder (add/remove/reorder blocks)
 - [ ] Dynamic public homepage rendering from `site_settings`
-- [ ] CSS custom properties injection for theming
+- [x] CSS custom properties injection for theming (step 2)
 - [ ] Responsive public pages (home, about, admission)
 
 ---

@@ -3,11 +3,30 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --focus: var(--color-blue-600);
+}
+
+/* Public website only. The --brand-*-light/-dark values come from lib/utils/site-theme.ts. */
+.site-theme {
+  --brand-text: var(--brand-text-light);
+  --brand-text-2: var(--brand-text-2-light);
+  --brand-accent: var(--brand-accent-light);
+  --focus: var(--brand-text);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-focus: var(--focus);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+  --color-brand-on: var(--brand-on);
+  --color-brand-shade: var(--brand-shade);
+  --color-brand-text: var(--brand-text);
+  --color-brand-text-2: var(--brand-text-2);
+  --color-brand-accent: var(--brand-accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -16,6 +35,12 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+  }
+
+  .site-theme {
+    --brand-text: var(--brand-text-dark);
+    --brand-text-2: var(--brand-text-2-dark);
+    --brand-accent: var(--brand-accent-dark);
   }
 }
 

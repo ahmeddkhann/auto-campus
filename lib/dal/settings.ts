@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { DEFAULT_COLORS, type SiteColors } from "@/lib/utils/site-theme";
 
 /** Cleared by every action that writes `site_settings`. */
 export const SITE_SETTINGS_TAG = "site-settings";
@@ -36,6 +37,7 @@ export type PublicSite = {
   contactEmail: string | null;
   contactPhone: string | null;
   address: string | null;
+  colors: SiteColors;
 };
 
 /**
@@ -58,5 +60,10 @@ export async function getPublicSite(): Promise<PublicSite> {
     contactEmail: text(settings?.contact_email),
     contactPhone: text(settings?.contact_phone),
     address: text(settings?.address),
+    colors: {
+      primary: settings?.primary_color ?? DEFAULT_COLORS.primary,
+      secondary: settings?.secondary_color ?? DEFAULT_COLORS.secondary,
+      accent: settings?.accent_color ?? DEFAULT_COLORS.accent,
+    },
   };
 }

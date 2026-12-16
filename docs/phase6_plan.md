@@ -1,6 +1,6 @@
 # Phase 6 Plan: Customizable Website
 
-> Created: Dec 15, 2026 · Status: 🟡 In progress (step 1 done) · Expands Phase 6 of [`plan.md`](./plan.md)
+> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 and 2 done) · Expands Phase 6 of [`plan.md`](./plan.md)
 
 ## Goal
 
@@ -58,7 +58,7 @@ Each step works on its own and gets its own commit.
 - Set the browser title and description from the settings.
 - **Done when:** the name, tagline, about text and contact details on all three pages come from the database.
 
-### Step 2: Colour theme
+### Step 2: Colour theme ✅
 
 - Accept only `#rrggbb` colours, checked on the server.
 - Replace the fixed blue and purple with the primary, secondary and accent variables.

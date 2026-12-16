@@ -1,4 +1,5 @@
 import { getSiteSettings } from "@/lib/dal/settings";
+import { DEFAULT_COLORS } from "@/lib/utils/site-theme";
 
 import { SiteSettingsForm } from "./settings-form";
 
@@ -18,9 +19,9 @@ export default async function AdminSettingsPage() {
           tagline: settings?.tagline ?? "",
           logo_url: settings?.logo_url ?? "",
           hero_image_url: settings?.hero_image_url ?? "",
-          primary_color: settings?.primary_color ?? "#1a56db",
-          secondary_color: settings?.secondary_color ?? "#7e3af2",
-          accent_color: settings?.accent_color ?? "#0e9f6e",
+          primary_color: settings?.primary_color ?? DEFAULT_COLORS.primary,
+          secondary_color: settings?.secondary_color ?? DEFAULT_COLORS.secondary,
+          accent_color: settings?.accent_color ?? DEFAULT_COLORS.accent,
           about_text: settings?.about_text ?? "",
           contact_email: settings?.contact_email ?? "",
           contact_phone: settings?.contact_phone ?? "",

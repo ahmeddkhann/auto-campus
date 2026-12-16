@@ -13,7 +13,7 @@ export function SiteLogo({ logoUrl }: { logoUrl: string | null }) {
     );
   }
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1a56db] to-[#7e3af2] text-white shadow-sm shadow-blue-600/30">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br/srgb from-brand-from to-brand-to text-brand-on ring-1 ring-inset ring-black/10 dark:ring-white/15">
       <GraduationCap className="h-5 w-5" aria-hidden="true" />
     </span>
   );

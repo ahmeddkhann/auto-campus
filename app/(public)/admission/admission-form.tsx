@@ -5,7 +5,6 @@ import { useActionState } from "react";
 import { submitAdmission } from "@/actions/admissions";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
-  buttonPrimaryClassName,
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
@@ -165,7 +164,7 @@ export function PublicAdmissionForm({
       <button
         type="submit"
         disabled={pending || classes.length === 0}
-        className={buttonPrimaryClassName}
+        className="rounded-lg bg-linear-to-r/srgb from-brand-from to-brand-to px-4 py-2 text-sm font-semibold text-brand-on ring-1 ring-inset ring-black/10 dark:ring-white/15 transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-text disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Submitting..." : "Submit application"}
       </button>
