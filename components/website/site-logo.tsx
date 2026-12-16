@@ -1,7 +1,7 @@
 import { GraduationCap } from "lucide-react";
 
 /** School logo, or the default cap icon when none is set. Decorative: the name sits beside it. */
-export function SiteLogo({ logoUrl }: { logoUrl: string | null }) {
+export function SiteLogo({ logoUrl }: { logoUrl: string }) {
   if (logoUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- admin-set URL on any host

@@ -6,9 +6,9 @@ import {
   ClipboardCheck,
   CreditCard,
   FileText,
+  Globe,
   GraduationCap,
   LayoutDashboard,
-  Settings,
   Shield,
   UserCircle,
   UserCog,
@@ -34,7 +34,7 @@ export type AdminModuleId =
   | "courses"
   | "management"
   | "finance"
-  | "settings"
+  | "website"
   | "profiles";
 
 export type AdminModule = {
@@ -246,16 +246,16 @@ export const adminModules: AdminModule[] = [
     ],
   },
   {
-    id: "settings",
-    label: "Settings",
-    icon: Settings,
-    href: "/admin/settings",
+    id: "website",
+    label: "Website",
+    icon: Globe,
+    href: "/admin/website",
     links: [
       {
-        href: "/admin/settings",
-        label: "Site settings",
-        icon: Settings,
-        matchPrefix: "/admin/settings",
+        href: "/admin/website",
+        label: "Website editor",
+        icon: Globe,
+        matchPrefix: "/admin/website",
       },
     ],
   },
@@ -313,7 +313,7 @@ export function primaryModuleForPath(pathname: string): AdminModuleId | null {
 
   if (pathname.startsWith("/admin/subjects")) return "courses";
 
-  if (pathname.startsWith("/admin/settings")) return "settings";
+  if (pathname.startsWith("/admin/website")) return "website";
   if (pathname.startsWith("/admin/profile")) return "profiles";
   if (pathname.startsWith("/admin/admins")) return "profiles";
 

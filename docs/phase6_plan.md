@@ -1,6 +1,6 @@
 # Phase 6 Plan: Customizable Website
 
-> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 and 2 done) · Expands Phase 6 of [`plan.md`](./plan.md)
+> Created: Dec 15, 2026 · Status: 🟡 In progress (steps 1 to 3 done) · Expands Phase 6 of [`plan.md`](./plan.md)
 
 ## Goal
 
@@ -65,7 +65,7 @@ Each step works on its own and gets its own commit.
 - Pick black or white button text automatically, and lighten brand-coloured text in dark mode.
 - **Done when:** a very light, a very dark and the default palette are all readable in light and dark mode.
 
-### Step 3: Website editor with image upload
+### Step 3: Website editor with image upload ✅
 
 - Build `/admin/website` with groups for Branding, Colours, Hero, About, Contact and Social links. Redirect `/admin/settings` and update the sidebar.
 - Upload the logo (2 MB) and hero image (5 MB) as JPG, PNG or WebP, with the same content check as avatars. SVG stays out because it can carry scripts.

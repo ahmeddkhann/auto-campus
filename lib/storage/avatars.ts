@@ -1,16 +1,11 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import { contentMatchesType } from "@/lib/utils/file-type";
+import { IMAGE_EXTENSIONS, contentMatchesType } from "@/lib/utils/file-type";
 import { checkAvatarFile } from "@/validations/avatar";
 
 const BUCKET = "avatars";
 const SIGNED_URL_SECONDS = 6 * 60 * 60;
-const EXTENSIONS: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 
 /**
  * `avatar_url` columns hold a storage path in the private `avatars` bucket
@@ -37,7 +32,7 @@ export async function uploadAvatar(
     return { error: "That file does not look like a valid image." };
   }
 
-  const path = `${folder}/${Date.now()}.${EXTENSIONS[file.type]}`;
+  const path = `${folder}/${Date.now()}.${IMAGE_EXTENSIONS[file.type]}`;
   const { error } = await createSupabaseAdmin()
     .storage.from(BUCKET)
     .upload(path, file, { contentType: file.type });

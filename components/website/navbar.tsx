@@ -17,7 +17,7 @@ export function Navbar({
   logoUrl,
 }: {
   name: string;
-  logoUrl: string | null;
+  logoUrl: string;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 

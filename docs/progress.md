@@ -13,7 +13,7 @@
 | 3     | Admin Panel              | ✅ Complete    | 100%     |
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
-| 6     | Customizable Website     | 🟡 In Progress | 30%      |
+| 6     | Customizable Website     | 🟡 In Progress | 50%      |
 | 7     | AI Integration           | 🔲 Not Started | 0%       |
 
 **Overall Progress**: ~70% — Admin and teacher panels complete. Remaining: customizable website (Phase 6), AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)), plus automated tests and error/not-found pages.
@@ -24,6 +24,7 @@
 
 ### Dec 16, 2026
 - ✅ Phase 6 step 2: the public pages use the saved primary, secondary and accent colours (`lib/utils/site-theme.ts`); only `#rrggbb` is accepted; text and button colours adjust so any palette stays readable in light and dark mode
+- ✅ Phase 6 step 3: `/admin/website` replaces `/admin/settings` (old address redirects); logo and main image upload to `school-assets`, replaced images are deleted after saving; editable intro text and social links
 - ✅ Accent colour kept as the saved `#a0240e`
 - ✅ Fixed the hidden hero glow and the dark-mode date picker icon on the public pages
 
@@ -268,9 +269,9 @@
 **Status**: 🟡 In Progress — steps in [`phase6_plan.md`](./phase6_plan.md)
 
 - [x] Public pages read the saved settings (step 1)
-- [ ] Website customization panel (branding, colors, content)
+- [x] Website customization panel (branding, colors, content) (step 3)
 - [ ] Color theme picker with live preview
-- [ ] Logo and hero image upload
+- [x] Logo and hero image upload (step 3)
 - [ ] Custom sections builder (add/remove/reorder blocks)
 - [ ] Dynamic public homepage rendering from `site_settings`
 - [x] CSS custom properties injection for theming (step 2)

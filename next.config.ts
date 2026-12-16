@@ -10,6 +10,16 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "16mb",
     },
   },
+  async redirects() {
+    // The website editor replaced the old settings page.
+    return [
+      {
+        source: "/admin/settings",
+        destination: "/admin/website",
+        permanent: false,
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

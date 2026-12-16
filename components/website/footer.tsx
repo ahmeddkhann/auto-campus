@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 import { SiteLogo } from "@/components/website/site-logo";
-import type { PublicSite } from "@/lib/dal/settings";
+import { SOCIAL_PLATFORMS, type SiteContent } from "@/lib/website/content";
 
 const linkClassName = "hover:text-zinc-900 dark:hover:text-white";
 
-export function Footer({ site }: { site: PublicSite }) {
+export function Footer({ site }: { site: SiteContent }) {
   const { name, logoUrl, contactEmail, contactPhone, address } = site;
+  const socials = SOCIAL_PLATFORMS.filter(({ key }) => site.socialLinks[key]);
   const hasContact = contactEmail || contactPhone || address;
 
   return (
@@ -57,6 +58,25 @@ export function Footer({ site }: { site: PublicSite }) {
             <SiteLogo logoUrl={logoUrl} />
             <span className="min-w-0 break-words">{name}</span>
           </div>
+          {socials.length > 0 ? (
+            <ul
+              aria-label="Social media"
+              className="flex flex-wrap justify-center gap-x-5 gap-y-2"
+            >
+              {socials.map(({ key, label }) => (
+                <li key={key}>
+                  <a
+                    href={site.socialLinks[key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={linkClassName}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <nav aria-label="Footer" className="flex shrink-0 gap-6">
             <Link href="/admission" className={linkClassName}>
               Admission

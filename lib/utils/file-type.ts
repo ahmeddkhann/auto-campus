@@ -1,5 +1,11 @@
 import "server-only";
 
+export const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
 /** True when the file's first bytes match its declared type (stops renamed files). */
 export async function contentMatchesType(file: File): Promise<boolean> {
   const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
