@@ -1,98 +1,52 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { requireAdmin } from "@/lib/dal/auth";
-import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { adminActor } from "@/lib/dal/auth";
+import * as maintenance from "@/lib/services/maintenance";
 import type { ActionState } from "@/lib/utils/action-state";
-import {
-  createMaintenanceSchema,
-  updateMaintenanceSchema,
-} from "@/validations/maintenance";
+import { finishButton, finishForm } from "@/lib/utils/form-action";
 
-export async function createMaintenanceCost(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  await requireAdmin();
-
-  const parsed = createMaintenanceSchema.safeParse({
+function readCostForm(formData: FormData) {
+  return {
     title: formData.get("title"),
     description: formData.get("description") || undefined,
     amount: formData.get("amount"),
     month: formData.get("month"),
     year: formData.get("year"),
     category: formData.get("category") || undefined,
-  });
+  };
+}
 
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid expense data." };
-  }
-
-  const admin = createSupabaseAdmin();
-  const { error } = await admin.from("maintenance_costs").insert({
-    title: parsed.data.title,
-    description: parsed.data.description || null,
-    amount: parsed.data.amount,
-    month: parsed.data.month,
-    year: parsed.data.year,
-    category: parsed.data.category || null,
-  });
-
-  if (error) return { error: error.message };
-
-  revalidatePath("/admin/maintenance");
-  return { success: "Expense recorded." };
+export async function createMaintenanceCost(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
+    await maintenance.createMaintenanceCost(
+      await adminActor(),
+      readCostForm(formData)
+    )
+  );
 }
 
 export async function updateMaintenanceCost(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  await requireAdmin();
-
-  const parsed = updateMaintenanceSchema.safeParse({
-    id: formData.get("id"),
-    title: formData.get("title"),
-    description: formData.get("description") || undefined,
-    amount: formData.get("amount"),
-    month: formData.get("month"),
-    year: formData.get("year"),
-    category: formData.get("category") || undefined,
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid expense data." };
-  }
-
-  const admin = createSupabaseAdmin();
-  const { error } = await admin
-    .from("maintenance_costs")
-    .update({
-      title: parsed.data.title,
-      description: parsed.data.description || null,
-      amount: parsed.data.amount,
-      month: parsed.data.month,
-      year: parsed.data.year,
-      category: parsed.data.category || null,
-      updated_at: new Date().toISOString(),
+  return finishForm(
+    await maintenance.updateMaintenanceCost(await adminActor(), {
+      id: formData.get("id"),
+      ...readCostForm(formData),
     })
-    .eq("id", parsed.data.id);
-
-  if (error) return { error: error.message };
-
-  revalidatePath("/admin/maintenance");
-  return { success: "Expense updated." };
+  );
 }
 
 export async function deleteMaintenanceCost(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") ?? "");
+  const actor = await adminActor();
+  const id = formData.get("id");
   if (!id) return;
 
-  const admin = createSupabaseAdmin();
-  await admin.from("maintenance_costs").delete().eq("id", id);
-  revalidatePath("/admin/maintenance");
+  finishButton(await maintenance.deleteMaintenanceCost(actor, { id }));
   redirect("/admin/maintenance");
 }
