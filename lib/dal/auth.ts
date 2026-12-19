@@ -1,6 +1,8 @@
 import "server-only";
 
 import { getSession } from "@/lib/auth/session";
+import { getTeacherIdByProfile } from "@/lib/dal/teachers";
+import type { Actor } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
 /**
@@ -59,24 +61,22 @@ export async function requireTeacher() {
   return session;
 }
 
+/** The signed-in admin, as the person asking for a service. */
+export async function adminActor(): Promise<Actor> {
+  const session = await requireAdmin();
+  return { role: "admin", userId: session.sub };
+}
+
+/** The signed-in teacher, as the person asking for a service. */
+export async function teacherActor(): Promise<Actor> {
+  const session = await requireTeacher();
+  return { role: "teacher", userId: session.sub };
+}
+
 /**
  * Gets the `teachers.id` for the currently authenticated user.
  */
 export async function getTeacherIdForAuth(): Promise<string | null> {
   const session = await getSession();
-  if (!session) return null;
-
-  const admin = createSupabaseAdmin();
-  const { data, error } = await admin
-    .from("teachers")
-    .select("id")
-    .eq("profile_id", session.sub)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Error getting teacher ID for auth:", error);
-    return null;
-  }
-
-  return data?.id ?? null;
+  return session ? getTeacherIdByProfile(session.sub) : null;
 }

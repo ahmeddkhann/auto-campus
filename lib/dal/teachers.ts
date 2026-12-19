@@ -95,3 +95,22 @@ export async function getTeacherById(id: string) {
 
   return data;
 }
+
+/** Gets the `teachers.id` for a `profiles.id`. */
+export async function getTeacherIdByProfile(
+  profileId: string
+): Promise<string | null> {
+  const admin = createSupabaseAdmin();
+  const { data, error } = await admin
+    .from("teachers")
+    .select("id")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error getting teacher ID:", error);
+    return null;
+  }
+
+  return data?.id ?? null;
+}

@@ -15,10 +15,16 @@ function isStoragePath(value: string | null | undefined): value is string {
   return !!value && !/^https?:\/\//i.test(value);
 }
 
-/** Reads the `avatar` file from a form. Returns null when none was chosen. */
-export function getAvatarFile(formData: FormData): File | null {
+/** A photo to set, or `remove` to clear the current one. */
+export type AvatarChange = { file: File | null; remove: boolean };
+
+/** Reads the AvatarField of a form. */
+export function readAvatarChange(formData: FormData): AvatarChange {
   const file = formData.get("avatar");
-  return file instanceof File && file.size > 0 ? file : null;
+  return {
+    file: file instanceof File && file.size > 0 ? file : null,
+    remove: formData.get("remove_avatar") === "on",
+  };
 }
 
 /** Validates and uploads an avatar under `folder`. Returns the storage path. */
@@ -69,13 +75,13 @@ export async function getAvatarUrl(
 }
 
 /**
- * Works out the new `avatar_url` from a form with an AvatarField.
+ * Works out the new `avatar_url` for a photo change.
  * - `value: undefined` means "leave the column unchanged".
  * - Call `commit()` after the row is saved (removes the old photo) or
  *   `rollback()` if saving failed (removes the just-uploaded photo).
  */
 export async function prepareAvatarChange(
-  formData: FormData,
+  change: AvatarChange,
   folder: string,
   current: string | null | undefined
 ): Promise<
@@ -87,10 +93,9 @@ export async function prepareAvatarChange(
     }
 > {
   const noop = async () => {};
-  const file = getAvatarFile(formData);
 
-  if (file) {
-    const uploaded = await uploadAvatar(folder, file);
+  if (change.file) {
+    const uploaded = await uploadAvatar(folder, change.file);
     if ("error" in uploaded) return uploaded;
     return {
       value: uploaded.path,
@@ -99,7 +104,7 @@ export async function prepareAvatarChange(
     };
   }
 
-  if (formData.get("remove_avatar") === "on" && current) {
+  if (change.remove && current) {
     return { value: null, commit: () => removeAvatar(current), rollback: noop };
   }
 
