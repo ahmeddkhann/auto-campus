@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
+import { hasAdmin } from "@/lib/dal/users";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -207,6 +208,19 @@ export async function signup(
   const { email, password, fullName } = validated.data;
   const emailLower = email.toLowerCase();
   const admin = createSupabaseAdmin();
+
+  // The page is hidden too, but this can be called without opening it.
+  try {
+    if (await hasAdmin()) {
+      return {
+        error:
+          "This school already has an admin. Please ask them to add you under Admins.",
+      };
+    }
+  } catch (error) {
+    console.error("Could not check for an admin:", error);
+    return { error: "The account could not be created. Please try again." };
+  }
 
   // Step 1: Create the Supabase Auth user.
   const { data: authData, error: authError } = await admin.auth.admin.createUser({

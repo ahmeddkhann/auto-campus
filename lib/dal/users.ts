@@ -2,6 +2,17 @@ import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
+/** Throws when it cannot tell, so that a failure never opens the signup page. */
+export async function hasAdmin() {
+  const { data, error } = await createSupabaseAdmin()
+    .from("profiles")
+    .select("id")
+    .eq("role", "admin")
+    .limit(1);
+  if (error) throw error;
+  return data.length > 0;
+}
+
 export async function listAdmins(search?: string) {
   const admin = createSupabaseAdmin();
   let query = admin

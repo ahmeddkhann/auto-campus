@@ -23,6 +23,7 @@
 ## Changelog
 
 ### Dec 20, 2026
+- ✅ `/signup` only works while there is no admin; later admins are added under Admin → Admins
 - ✅ Website: every home page section can be edited, hidden, moved and added in `/admin/website`, and is saved in `site_settings`; public pages, admission form and parent chat in English and Urdu; a click in the preview opens that part
 - ✅ Raw database and form errors replaced by plain messages; simpler wording in all panels; Delete asks first and says why it was refused; forms keep what was typed when a save is refused
 - ✅ Changes asked for by n8n wait 24 hours and the admin is emailed
@@ -212,7 +213,7 @@
 - [x] Logout functionality
 - [x] Set up `proxy.ts` for route protection
 - [x] Create Data Access Layer (`verifySession`, `getUser`, `requireAdmin`)
-- [x] Public signup CTA removed from landing (bootstrap `/signup` route retained)
+- [x] Public signup CTA removed from landing (`/signup` only makes the first admin)
 
 ---
 
