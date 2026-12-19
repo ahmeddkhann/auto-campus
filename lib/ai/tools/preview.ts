@@ -39,6 +39,9 @@ const LABELS: Record<string, string> = {
   above_percent: "Above (%)",
   min_left: "Amount left, at least",
   marks_from: "Marks from",
+  min_age: "Youngest age",
+  max_age: "Oldest age",
+  capacity: "Places",
   overdue: "Only past the due date",
 };
 

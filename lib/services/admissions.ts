@@ -135,6 +135,22 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     return fail("Selected section must belong to the applied class.");
   }
 
+  // Claimed before the student is created, so two clicks cannot make two.
+  const { data: claimed, error: claimError } = await admin
+    .from("admissions")
+    .update({
+      status: "approved",
+      reviewed_by: actor.userId,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id");
+  if (claimError) return fail(claimError.message);
+  if (claimed.length === 0) {
+    return fail("Only pending applications can be approved.");
+  }
+
   const { data: student, error: studentError } = await admin
     .from("students")
     .insert({
@@ -153,6 +169,13 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     .select("id")
     .single();
   if (studentError || !student) {
+    const { error: undoError } = await admin
+      .from("admissions")
+      .update({ status: "pending", reviewed_by: null, reviewed_at: null })
+      .eq("id", id);
+    if (undoError) {
+      console.error("Reopening an admission failed:", undoError.message);
+    }
     return fail(studentError?.message ?? "Could not create student.");
   }
 
@@ -160,20 +183,6 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     await syncStudentSubjectsFromSection(student.id, section_id);
   } catch (syncError) {
     console.error(syncError);
-  }
-
-  const { error: updateError } = await admin
-    .from("admissions")
-    .update({
-      status: "approved",
-      reviewed_by: actor.userId,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq("id", id);
-  if (updateError) {
-    return fail(
-      `Student created but admission status update failed: ${updateError.message}`
-    );
   }
 
   return done(
@@ -202,7 +211,7 @@ export async function rejectAdmission(actor: Actor, input: unknown) {
     return fail("Only pending applications can be rejected.");
   }
 
-  const { error } = await admin
+  const { data: rejected, error } = await admin
     .from("admissions")
     .update({
       status: "rejected",
@@ -210,8 +219,13 @@ export async function rejectAdmission(actor: Actor, input: unknown) {
       reviewed_by: actor.userId,
       reviewed_at: new Date().toISOString(),
     })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id");
   if (error) return fail(error.message);
+  if (rejected.length === 0) {
+    return fail("Only pending applications can be rejected.");
+  }
 
   return done("Application rejected.", [
     "/admin/admissions",

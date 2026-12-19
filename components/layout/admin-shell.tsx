@@ -43,6 +43,7 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/salaries/payments")) return "Salary payments";
   if (pathname.startsWith("/admin/salaries")) return "Salaries";
   if (pathname.startsWith("/admin/maintenance")) return "Maintenance";
+  if (pathname === "/admin/admissions/review") return "Review with AI";
   if (pathname.startsWith("/admin/admissions/")) return "Review admission";
   if (pathname.startsWith("/admin/admissions")) return "Admissions";
   if (pathname.startsWith("/admin/reports/lists")) return "Lists and reports";

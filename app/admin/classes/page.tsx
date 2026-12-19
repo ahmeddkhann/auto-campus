@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/field";
 import { listClassesWithSections } from "@/lib/dal/classes";
 
+import { AdmissionRulesForm } from "./admission-rules-form";
 import { CreateSectionForm } from "./create-section-form";
 
 export const instant = false;
@@ -35,6 +36,9 @@ export default async function AdminClassesPage() {
                 <h2 className="text-lg font-semibold">{item.name}</h2>
                 <p className="text-sm text-zinc-500">
                   {sections.length} section{sections.length === 1 ? "" : "s"}
+                  {item.min_age || item.max_age
+                    ? ` · ages ${item.min_age ?? "any"} to ${item.max_age ?? "any"}`
+                    : ""}
                 </p>
               </div>
 
@@ -49,6 +53,11 @@ export default async function AdminClassesPage() {
                     >
                       <span className="text-sm font-medium">
                         Section {section.name}
+                        {section.capacity ? (
+                          <span className="ml-2 font-normal text-zinc-500">
+                            {section.capacity} places
+                          </span>
+                        ) : null}
                       </span>
                       <div className="flex gap-2">
                         <Link
@@ -71,6 +80,14 @@ export default async function AdminClassesPage() {
                   ))}
                 </ul>
               )}
+              <AdmissionRulesForm
+                // Starts again from the saved values after each save.
+                key={JSON.stringify([item.min_age, item.max_age, sections.map((s) => s.capacity)])}
+                classId={item.id}
+                minAge={item.min_age}
+                maxAge={item.max_age}
+                sections={sections.map(({ id, name, capacity }) => ({ id, name, capacity }))}
+              />
             </section>
           );
         })}

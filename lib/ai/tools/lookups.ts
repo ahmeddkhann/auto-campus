@@ -320,7 +320,9 @@ export const LOOKUP_TOOLS: ReadTool[] = [
       return (await listClassesWithSections()).map((row) => ({
         id: row.id,
         class: row.name,
-        sections: row.sections.map(({ id, name }) => ({ id, name })),
+        min_age: row.min_age,
+        max_age: row.max_age,
+        sections: row.sections.map(({ id, name, capacity }) => ({ id, name, capacity })),
       }));
     },
   }),

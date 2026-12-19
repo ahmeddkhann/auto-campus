@@ -10,7 +10,11 @@ import {
   type Actor,
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import { sectionSchema, sectionUpdateSchema } from "@/validations/class";
+import {
+  admissionRulesSchema,
+  sectionSchema,
+  sectionUpdateSchema,
+} from "@/validations/class";
 
 const PAGES = ["/admin/classes"];
 
@@ -59,4 +63,38 @@ export async function deleteSection(actor: Actor, input: { id: unknown }) {
   if (error) return fail(error.message, PAGES);
 
   return done("Section deleted.", PAGES);
+}
+
+/** Saves the ages a class is for, and how many students fit in its sections. */
+export async function saveAdmissionRules(actor: Actor, input: unknown) {
+  requireRole(actor, "admin");
+  const parsed = admissionRulesSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error, "Invalid admission rules.");
+  const { class_id, sections = [], ...ages } = parsed.data;
+
+  const supabase = createSupabaseAdmin();
+  if (Object.values(ages).some((age) => age !== undefined)) {
+    const { data, error } = await supabase
+      .from("classes")
+      .update(ages)
+      .eq("id", class_id)
+      .select("id");
+    if (error) {
+      return fail(
+        error.message.includes("classes_age_range_check")
+          ? "The youngest age is above the oldest."
+          : error.message
+      );
+    }
+    if (data.length === 0) return fail("Class not found.");
+  }
+  for (const { section_id, capacity } of sections) {
+    const { error } = await supabase
+      .from("sections")
+      .update({ capacity })
+      .eq("id", section_id)
+      .eq("class_id", class_id);
+    if (error) return fail(error.message, PAGES);
+  }
+  return done("Admission rules saved.", PAGES);
 }

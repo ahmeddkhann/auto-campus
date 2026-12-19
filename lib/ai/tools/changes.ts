@@ -51,7 +51,11 @@ import {
   submitAdmissionSchema,
 } from "@/validations/admission";
 import { attendanceStatusSchema } from "@/validations/attendance";
-import { sectionSchema, sectionUpdateSchema } from "@/validations/class";
+import {
+  admissionRulesSchema,
+  sectionSchema,
+  sectionUpdateSchema,
+} from "@/validations/class";
 import { bulkExamMarksSchema, createExamSchema } from "@/validations/exam";
 import {
   feePaymentSchema,
@@ -352,6 +356,15 @@ export const CHANGE_TOOLS: ChangeTool[] = [
     record: "section",
     fields: sectionUpdateSchema.omit({ id: true }),
     saved: columns("name"),
+  }),
+  change({
+    name: "set_admission_rules",
+    group: "classes",
+    title: "Set admission rules",
+    description:
+      "Sets the ages a class is for and the places in its sections. Null removes a rule. What is left out stays as it is.",
+    service: classes.saveAdmissionRules,
+    input: z.object(admissionRulesSchema.shape),
   }),
   act({
     name: "delete_section",

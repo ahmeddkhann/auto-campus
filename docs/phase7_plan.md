@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 5 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 6 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -223,13 +223,14 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** marks add up to the chosen total, a teacher cannot reach another teacher's sections or papers, and a document containing hidden instructions does not change the result.
 - **Result:** Teacher → Papers. The teacher sets how many questions of each type and the marks for each; the app gives the marks, so the total is always right (`lib/papers/`). "Weak students" are those below 50% in the teacher's own tests and exams, and the AI gets only the topics. The page offers only the file types the chosen model can read. Once a paper is saved as a test, its total cannot change. Admins have no screen for papers or study material.
 
-### Step 6: Admission review (feature 6)
+### Step 6: Admission review (feature 6) ✅
 
 - Add age ranges to classes and capacity to sections.
 - The admin writes the rules. The AI suggests approve, reject or needs a human look, with a reason for each applicant.
 - The AI receives age, class applied for, previous school and which documents are attached. It does not receive name, gender or the documents themselves, because a birth certificate can show religion. Rules based on such traits are refused.
 - The app suggests a section and roll number. The admin changes what they like, then confirms.
 - **Done when:** nothing changes before Confirm, and approving creates the same student record as today's approve button.
+- **Result:** Admissions → Review with AI. Ages and places are set under Classes. The app itself checks the ages of the class and the free places, whatever the AI says, and sends only the kind of each document because a file name can hold the child's name. Confirm uses the same tools and functions as the buttons, and every decision is in the action log. Two approvals at the same moment can no longer make two students.
 
 ### Step 7: Admin chat (feature 4)
 

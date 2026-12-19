@@ -22,6 +22,8 @@ export const WITHOUT_TOOL: Record<string, string> = {
   "ai-actions.cancelAction": "Only a person may cancel.",
   "reports.summariseFinances": "Already uses the AI. Tools get the figures themselves.",
   "reports.createList": "Already uses the AI, with the report_ tools.",
+  "admission-review.reviewApplications": "Already uses the AI, with the admin's rules.",
+  "admission-review.applyDecisions": "Uses approve_admission and reject_admission.",
   "papers.generatePaper": "Already uses the AI, and takes a file.",
   "papers.findWeakTopics": "Reads only. get_weak_topics offers the same.",
   "accounts.createAccount": "A helper of createTeacher and createAdmin.",

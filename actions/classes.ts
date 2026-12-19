@@ -34,3 +34,22 @@ export async function deleteSection(formData: FormData): Promise<void> {
     await classes.deleteSection(await adminActor(), { id: formData.get("id") })
   );
 }
+
+export async function saveAdmissionRules(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const number = (name: string) =>
+    formData.get(name) ? Number(formData.get(name)) : null;
+  return finishForm(
+    await classes.saveAdmissionRules(await adminActor(), {
+      class_id: formData.get("class_id"),
+      min_age: number("min_age"),
+      max_age: number("max_age"),
+      sections: formData.getAll("section_id").map((id) => ({
+        section_id: id,
+        capacity: number(`capacity_${id}`),
+      })),
+    })
+  );
+}

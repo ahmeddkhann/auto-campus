@@ -6,7 +6,9 @@ export async function listClassesWithSections() {
   const admin = createSupabaseAdmin();
   const { data, error } = await admin
     .from("classes")
-    .select("id, name, sort_order, sections(id, name, created_at)")
+    .select(
+      "id, name, sort_order, min_age, max_age, sections(id, name, capacity, created_at)"
+    )
     .order("sort_order", { ascending: true });
 
   if (error) {
