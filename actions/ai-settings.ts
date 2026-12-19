@@ -54,3 +54,14 @@ export async function testProvider(
     ? { success: result.message, tests: result.data }
     : { error: result.error };
 }
+
+export async function createN8nKey(): Promise<
+  (ActionState & { key?: string }) | null
+> {
+  const result = await ai.createN8nKey(await adminActor());
+  return { ...finishForm(result), ...(result.ok && { key: result.data.key }) };
+}
+
+export async function removeN8nKey(): Promise<ActionState> {
+  return finishForm(await ai.removeN8nKey(await adminActor()));
+}

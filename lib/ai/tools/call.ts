@@ -52,7 +52,8 @@ export async function callTool(
     const prepared = await tool.prepare(caller, raw as Record<string, unknown>);
     if ("error" in prepared) return { ok: false, error: prepared.error };
     const actionId = await proposeAction(
-      caller,
+      // Nobody in particular asked, so any admin may confirm it.
+      source === "webhook" ? null : caller,
       source,
       tool,
       prepared.input,

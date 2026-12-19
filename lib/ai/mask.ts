@@ -75,6 +75,13 @@ export class Mask {
       : value;
   }
 
+  /** Replaces the values it already knows inside a text, longest first. */
+  hideText(text: string) {
+    return Object.entries(this.names)
+      .sort(([, a], [, b]) => b.length - a.length)
+      .reduce((hidden, [label, value]) => hidden.replaceAll(value, label), text);
+  }
+
   /** Puts the real values back, also inside lists and objects. */
   reveal(value: unknown): unknown {
     if (typeof value === "string") return unmask(value, this.names);

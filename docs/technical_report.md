@@ -343,11 +343,12 @@ School transport vehicles. Monthly fee is billed to assigned students on generat
 | --------------- | ------- | ----------------- | ---------------------------------- |
 | id              | uuid    | PK                | Single row                         |
 | enabled         | boolean | DEFAULT false     | Global AI on/off toggle            |
-| chatbot_enabled | boolean | DEFAULT false     | Chatbot feature toggle             |
-| recommendations_enabled | boolean | DEFAULT false | AI text recommendations toggle |
-| n8n_webhook_url | text    | NULLABLE          | Base n8n webhook URL               |
-| chatbot_webhook | text    | NULLABLE          | Chatbot-specific webhook URL       |
-| recommendations_webhook | text | NULLABLE     | Recommendations webhook URL        |
+| chatbot_enabled | boolean | DEFAULT false     | Parent chat on the website         |
+| admin_chat_enabled | boolean | DEFAULT false  | Admin chat                         |
+| whatsapp_enabled | boolean | DEFAULT false    | WhatsApp answers through n8n       |
+| provider        | text    | NULLABLE          | `claude`, `openai`, `grok`, `deepseek` or `openrouter` |
+| model_level     | text    | DEFAULT 'medium'  | `basic`, `medium` or `good`        |
+| daily_limit_staff, daily_limit_visitor, daily_limit_total | integer | DEFAULT 200, 30, 1000 | AI requests per 24 hours |
 | updated_at      | timestamptz | DEFAULT now() | Last update time                   |
 
 #### `otp_codes`
@@ -811,9 +812,12 @@ app/
 │   │   ├── login/route.ts
 │   │   ├── verify-otp/route.ts
 │   │   └── logout/route.ts
+│   ├── admin-chat/route.ts      # Admin chat
+│   ├── parent-chat/route.ts     # Public website chat
+│   ├── mcp/route.ts             # MCP server for n8n
 │   ├── webhooks/
-│   │   ├── n8n/route.ts         # Receive n8n webhook responses
-│   │   └── chatbot/route.ts     # Chatbot webhook endpoint
+│   │   ├── whatsapp/route.ts    # WhatsApp messages from n8n
+│   │   └── tools/route.ts       # Approved tools for n8n
 │   └── upload/
 │       └── route.ts             # File upload handler
 │
@@ -935,8 +939,10 @@ components/
 │   ├── content-editor.tsx
 │   └── preview-panel.tsx
 └── ai/
-    ├── chatbot-widget.tsx
-    └── ai-toggle.tsx
+    ├── chat-widget.tsx          # Button and window of both chats
+    ├── chat-panel.tsx           # Messages and previews
+    ├── parent-chat.tsx          # Website chat with the guardian check
+    └── action-card.tsx          # Preview with Confirm
 ```
 
 ---
@@ -983,27 +989,32 @@ The public-facing website is fully customizable through the admin panel:
 - **Subject Reassignment**: Add/remove subjects for individual students
 - All transfers maintain audit trail via `updated_at` timestamps
 
-### 7.5 AI Integration (n8n Webhooks)
+### 7.5 AI Integration
+
+Planned and recorded in [`phase7_plan.md`](./phase7_plan.md).
 
 ```
-Admin Panel → Enable AI → Configure Webhook URLs
-    ↓
-Feature Request (e.g., chatbot message)
-    ↓
-Next.js Route Handler → POST to n8n Webhook URL
-    ↓
-n8n processes (AI model, data enrichment, etc.)
-    ↓
-n8n sends response back → Route Handler receives
-    ↓
-Display result to user
+Manual screens ──────────────┐
+                             ├─→ Shared functions (lib/services) → Database
+AI tools (lib/ai/tools, MCP) ┘
+    ↑
+Admin chat · Parent chat · WhatsApp and webhooks through n8n
 ```
 
-**Features**:
-- **Chatbot**: Floating widget that sends messages to n8n, receives AI responses
-- **Content Recommendations**: AI-suggested text for website sections
-- **Global Toggle**: Admin can enable/disable all AI features with one switch
-- **Individual Toggles**: Granular control per AI feature
+- **One function per piece of work.** Screens and AI tools call the same one, with the same checks. A test fails when a shared function has neither a tool nor a written reason to have none.
+- **Provider**: the admin picks Claude, OpenAI, Grok, DeepSeek or OpenRouter, a model (Basic, Medium or Good) and saves the key, which is stored encrypted.
+- **Switches**: all AI, parent chat, admin chat, WhatsApp. Everything works by hand when AI is off.
+- **Changes**: a tool only prepares a change. It runs once, after a person presses Confirm within 15 minutes, and is logged in `ai_actions`.
+- **Personal details**: the AI gets labels such as "Student 1"; the app puts the names back.
+- **Parents**: proven by a code to the confirmed guardian email (website) or by the confirmed guardian phone (WhatsApp). The server decides which student is visible, never the AI.
+
+| Address | Used by | Protected by |
+| ------- | ------- | ------------ |
+| `/api/admin-chat` | Admin chat | Admin session |
+| `/api/parent-chat` | Website chat | Daily limits; a parent session for a child's records |
+| `/api/webhooks/whatsapp` | n8n, see [`n8n/setup.md`](./n8n/setup.md) | n8n key |
+| `/api/webhooks/tools` | n8n, approved tools only | n8n key |
+| `/api/mcp` | MCP clients such as n8n | n8n key |
 
 ### 7.6 Attendance System
 
@@ -1216,12 +1227,16 @@ SUPABASE_SERVICE_ROLE_KEY=<service_role_key>
 # Session
 SESSION_SECRET=<generated_secret>
 
-# Email (Gmail SMTP)
-GMAIL_USER=<gmail_address>
-GMAIL_APP_PASSWORD=<app_password>
+# Unlocks the AI provider keys saved in the admin panel
+AI_KEYS_SECRET=<generated_secret>
 
-# n8n Webhooks
-N8N_BASE_WEBHOOK_URL=<n8n_webhook_url>
+# Email (SMTP)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=<gmail_address>
+SMTP_PASS=<app_password>
+SMTP_FROM=<sender>
 
 # App
 NEXT_PUBLIC_APP_URL=http://localhost:3000

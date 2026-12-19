@@ -84,3 +84,16 @@ export async function getStudentById(id: string) {
 
   return data;
 }
+
+/** The active students whose confirmed guardian has this number. */
+export async function listChildrenOfPhone(phone: string) {
+  const { data, error } = await createSupabaseAdmin()
+    .from("students")
+    .select("id, full_name")
+    .eq("guardian_phone", phone)
+    .not("guardian_phone_confirmed_at", "is", null)
+    .eq("status", "active")
+    .order("full_name");
+  if (error) throw error;
+  return data;
+}

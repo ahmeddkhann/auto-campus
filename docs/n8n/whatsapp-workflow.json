@@ -1,0 +1,173 @@
+{
+  "name": "Autocampus: WhatsApp answers",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {
+          "messageStatusUpdates": []
+        }
+      },
+      "id": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f0001",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f00aa"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "messages",
+        "include": "selectedOtherFields",
+        "fieldsToInclude": "metadata",
+        "options": {
+          "destinationFieldName": "message"
+        }
+      },
+      "id": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f0002",
+      "name": "Each message",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-SCHOOL-SITE/api/webhooks/whatsapp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message_id: $json.message.id, phone: $json.message.from, type: $json.message.type, message: $json.message.text ? $json.message.text.body : '' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f0003",
+      "name": "Ask Autocampus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f0006",
+              "leftValue": "={{ $json.reply }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f0004",
+      "name": "Is there a reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "phoneNumberId": "={{ $('Each message').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('Each message').item.json.message.from }}",
+        "messageType": "text",
+        "textBody": "={{ $json.reply }}",
+        "additionalFields": {}
+      },
+      "id": "7d0c1b52-0f0e-4a6c-9a51-1f2f5a3f0005",
+      "name": "Send the reply",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        960,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Each message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each message": {
+      "main": [
+        [
+          {
+            "node": "Ask Autocampus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Autocampus": {
+      "main": [
+        [
+          {
+            "node": "Is there a reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is there a reply?": {
+      "main": [
+        [
+          {
+            "node": "Send the reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

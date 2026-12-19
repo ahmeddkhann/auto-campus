@@ -6,12 +6,14 @@ import { hasKeysSecret } from "@/lib/ai/keys";
 import { AI_FEATURES, type AiFeature } from "@/lib/ai/open";
 import {
   getAiSettings,
+  getN8nKey,
   getUsageThisMonth,
   listSavedKeys,
   listSharedRollNumbers,
 } from "@/lib/dal/ai";
 
 import { AiSettingsForm } from "./ai-settings-form";
+import { N8nCard } from "./n8n-card";
 
 export const instant = false;
 // Testing three models can take up to a minute.
@@ -22,11 +24,12 @@ const usd = (value: number) =>
 
 export default async function AiSettingsPage() {
   await connection(); // "This month" depends on when the page is opened.
-  const [settings, keys, usage, sharedRolls] = await Promise.all([
+  const [settings, keys, usage, sharedRolls, n8nKey] = await Promise.all([
     getAiSettings(),
     listSavedKeys(),
     getUsageThisMonth(),
     listSharedRollNumbers(),
+    getN8nKey(),
   ]);
 
   return (
@@ -47,6 +50,19 @@ export default async function AiSettingsPage() {
       ) : null}
 
       <AiSettingsForm settings={settings} savedKeys={keys} />
+
+      <N8nCard
+        lastFour={n8nKey?.last_four}
+        lastUsed={
+          n8nKey?.last_used_at
+            ? new Date(n8nKey.last_used_at).toLocaleString("en-GB", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })
+            : undefined
+        }
+        site={process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}
+      />
 
       <section className={cardClassName} aria-labelledby="ai-usage">
         <h2 id="ai-usage" className="text-base font-semibold">

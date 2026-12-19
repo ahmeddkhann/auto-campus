@@ -17,6 +17,8 @@ export const WITHOUT_TOOL: Record<string, string> = {
   "ai-settings.saveProviderKey": "The AI must not see or change API keys.",
   "ai-settings.removeProviderKey": "The AI must not see or change API keys.",
   "ai-settings.testProvider": "Part of the AI settings.",
+  "ai-settings.createN8nKey": "The AI must not see or change keys.",
+  "ai-settings.removeN8nKey": "The AI must not see or change keys.",
   "ai-actions.proposeAction": "Saves what a tool wants to do.",
   "ai-actions.confirmAction": "Only a person may confirm.",
   "ai-actions.cancelAction": "Only a person may cancel.",

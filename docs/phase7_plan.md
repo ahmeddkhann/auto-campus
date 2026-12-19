@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 8 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: ✅ Built; needs a provider key, n8n and a live test · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -249,19 +249,22 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** attempts to see another student, guess codes or change data all fail.
 - **Result:** "Ask us" in the corner of every public page, in the school's colours, only while the parent chat is switched on. The roll number is looked up after the reply was sent, so neither the words nor the time show whether a student exists. At most 3 codes per student and 10 per visitor an hour. A guardian stays signed in for an hour, for that one student, and a changed guardian email ends it at once. AI settings lists roll numbers that several students share.
 
-### Step 9: WhatsApp and n8n webhooks
+### Step 9: WhatsApp and n8n webhooks ✅
 
 - Create and replace n8n's secret key in AI settings.
 - Build the WhatsApp message address and the tool webhook, then add the tools you send us.
 - Provide a ready n8n workflow to import, with setup notes.
 - **Done when:** a real WhatsApp message gets the right answer, and a wrong key, unknown number, repeated message or tool that is not allowed gives nothing away.
+- **Result:** The key is made under AI settings, shown once, and only its hash is kept. [`n8n/whatsapp-workflow.json`](./n8n/whatsapp-workflow.json) can be imported into n8n; the steps are in [`n8n/setup.md`](./n8n/setup.md). The tool webhook works but allows no tool yet. Tested with made-up messages in Meta's format, **not yet with a real WhatsApp number or a running n8n**.
+- **To decide with the tool list:** a change asked for by n8n waits 15 minutes for an admin, and nobody is told about it. That may be too short.
 
-### Step 10: Check and document
+### Step 10: Check and document ✅
 
 - Automated tests for totals, the number check, permissions, Confirm, lockout and webhooks.
 - Screens checked at 390px, 768px and 1440px, in light and dark mode.
 - Run the migration on the live project with your approval, then switch features on one at a time.
 - Update `progress.md`, `plan.md` and `technical_report.md`.
+- **Result:** All automated tests, the type check, lint and the production build pass. The Phase 7 pages were viewed with made-up data at the three widths in both modes. **Still open:** the main migration is on the live project, but `supabase_migration/phase7_fee_reminders.sql` has to be run, and no real AI provider has been tried yet.
 
 ## Left out on purpose
 

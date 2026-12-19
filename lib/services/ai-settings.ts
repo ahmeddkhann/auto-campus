@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
+
 import {
   LEVEL_LABELS,
   MODEL_LEVELS,
@@ -7,6 +9,7 @@ import {
   type ProviderId,
 } from "@/lib/ai/catalogue";
 import { decryptKey, encryptKey, hasKeysSecret } from "@/lib/ai/keys";
+import { hashKey, N8N_KEY } from "@/lib/ai/integration-key";
 import { testModel } from "@/lib/ai/test-model";
 import { getAiSettings, getEncryptedKey, listSavedKeys } from "@/lib/dal/ai";
 import {
@@ -168,4 +171,39 @@ export async function testProvider(actor: Actor, input: { provider: unknown }) {
     [],
     tests
   );
+}
+
+/**
+ * Makes a new secret key for n8n. It is shown once and only its hash is kept.
+ * The old key stops working at the same moment.
+ */
+export async function createN8nKey(actor: Actor) {
+  requireRole(actor, "admin");
+  const key = `autocampus_${randomBytes(32).toString("hex")}`;
+  const { error } = await createSupabaseAdmin().from("integration_keys").upsert({
+    name: N8N_KEY,
+    key_hash: hashKey(key),
+    last_four: key.slice(-4),
+    created_by: actor.userId,
+    created_at: new Date().toISOString(),
+    last_used_at: null,
+  });
+  if (error) {
+    console.error("Saving the n8n key failed:", error.message);
+    return fail("Could not create the key. Please try again.");
+  }
+  return done("The new key is ready. Copy it now, it is not shown again.", ["/admin/ai"], { key });
+}
+
+export async function removeN8nKey(actor: Actor) {
+  requireRole(actor, "admin");
+  const { error } = await createSupabaseAdmin()
+    .from("integration_keys")
+    .delete()
+    .eq("name", N8N_KEY);
+  if (error) {
+    console.error("Removing the n8n key failed:", error.message);
+    return fail("Could not remove the key. Please try again.");
+  }
+  return done("The key is removed. n8n can no longer reach this app.", ["/admin/ai"]);
 }

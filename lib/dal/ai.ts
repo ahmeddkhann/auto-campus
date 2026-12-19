@@ -8,6 +8,7 @@ import {
   type ModelLevel,
   type ProviderId,
 } from "@/lib/ai/catalogue";
+import { N8N_KEY } from "@/lib/ai/integration-key";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { allRows } from "@/lib/supabase/all-rows";
 
@@ -134,6 +135,17 @@ export async function getOwnActions(userId: string, ids: string[]) {
     .select("id, tool, preview, status, result, error, expires_at")
     .eq("requested_by", userId)
     .in("id", ids);
+  if (error) throw error;
+  return data;
+}
+
+/** What may be shown of n8n's key. The key itself is never stored. */
+export async function getN8nKey() {
+  const { data, error } = await createSupabaseAdmin()
+    .from("integration_keys")
+    .select("last_four, created_at, last_used_at")
+    .eq("name", N8N_KEY)
+    .maybeSingle();
   if (error) throw error;
   return data;
 }
