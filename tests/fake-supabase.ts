@@ -1,0 +1,139 @@
+/**
+ * A small in-memory Supabase. It answers the requests the real client sends, so
+ * tests run the real code without touching a real project.
+ *
+ * Rows are returned whole, so a seeded row carries its joined data itself, for
+ * example `{ id, sections: { class_id } }`.
+ */
+type Row = Record<string, unknown>;
+type Failure = { message: string; code?: string };
+
+export type FakeRequest = { method: string; path: string; body?: unknown };
+
+const URL_BASE = "http://supabase.test";
+
+export function uuid(n: number) {
+  return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+}
+
+export function fakeSupabase(
+  seed: Record<string, Row[]> = {},
+  options: {
+    /** Columns that must be unique together, per table. */
+    unique?: Record<string, string[]>;
+    /** Return a failure to make a request fail. `n` counts from 0. */
+    failWhen?: (request: FakeRequest, n: number) => Failure | undefined;
+  } = {}
+) {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = URL_BASE;
+  process.env.SUPABASE_SECRET_KEY = "test-key";
+  process.env.SMTP_HOST = "smtp.test";
+  process.env.SMTP_FROM = "school@example.com";
+
+  const tables: Record<string, Row[]> = structuredClone(seed);
+  const requests: FakeRequest[] = [];
+  let nextId = 900_000;
+
+  const json = (body: unknown, status = 200) =>
+    new Response(body === undefined ? null : JSON.stringify(body), {
+      status,
+      headers: { "content-type": "application/json" },
+    });
+
+  function matches(row: Row, params: URLSearchParams) {
+    return [...params].every(([column, rule]) => {
+      if (["select", "order", "limit", "offset", "columns"].includes(column)) {
+        return true;
+      }
+      const value = String(row[column]);
+      if (rule.startsWith("eq.")) return value === rule.slice(3);
+      if (rule.startsWith("in.(")) {
+        return rule.slice(4, -1).replaceAll('"', "").split(",").includes(value);
+      }
+      throw new Error(`fake-supabase does not know the filter ${column}=${rule}`);
+    });
+  }
+
+  function rest(request: Request, url: URL, body: unknown) {
+    const table = url.pathname.slice("/rest/v1/".length);
+    const rows = (tables[table] ??= []);
+    const found = rows.filter((row) => matches(row, url.searchParams));
+    let result = found;
+
+    if (request.method === "POST") {
+      const unique = options.unique?.[table];
+      const added = ([] as Row[]).concat(body as Row | Row[]);
+      for (const row of added) {
+        if (
+          unique &&
+          rows.some((old) => unique.every((column) => old[column] === row[column]))
+        ) {
+          return json(
+            { message: "duplicate key value violates unique constraint", code: "23505" },
+            409
+          );
+        }
+      }
+      result = added.map((row) => ({ id: uuid(nextId++), ...row }));
+      rows.push(...result);
+    } else if (request.method === "PATCH") {
+      for (const row of found) Object.assign(row, body);
+    } else if (request.method === "DELETE") {
+      tables[table] = rows.filter((row) => !found.includes(row));
+    }
+
+    if (
+      request.method !== "GET" &&
+      !request.headers.get("prefer")?.includes("return=representation")
+    ) {
+      return json(undefined, request.method === "POST" ? 201 : 204);
+    }
+    const limit = url.searchParams.get("limit");
+    if (limit) result = result.slice(0, Number(limit));
+    if (!request.headers.get("accept")?.includes("vnd.pgrst.object")) {
+      return json(result);
+    }
+    return result.length === 1
+      ? json(result[0])
+      : json(
+          {
+            message: "JSON object requested, multiple (or no) rows returned",
+            code: "PGRST116",
+            details: `The result contains ${result.length} rows`,
+          },
+          406
+        );
+  }
+
+  globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    if (url.origin !== URL_BASE) throw new Error(`Unexpected request: ${url}`);
+
+    const isJson = request.headers.get("content-type")?.includes("json");
+    const text = isJson ? await request.text() : "";
+    const body = text ? JSON.parse(text) : undefined;
+    const entry: FakeRequest = {
+      method: request.method,
+      path: decodeURIComponent(url.pathname + url.search),
+      ...(body !== undefined && { body }),
+    };
+    const failure = options.failWhen?.(entry, requests.length);
+    requests.push(entry);
+    if (failure) return json(failure, 400);
+
+    if (url.pathname.startsWith("/rest/v1/")) return rest(request, url, body);
+    if (url.pathname === "/auth/v1/admin/users") {
+      return json({ id: uuid(nextId++), email: body.email });
+    }
+    if (url.pathname.startsWith("/auth/v1/admin/users/")) {
+      return json({ id: url.pathname.split("/").at(-1) });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/")) {
+      return json({ Key: url.pathname, Id: uuid(nextId++) });
+    }
+    throw new Error(`fake-supabase does not know ${entry.method} ${entry.path}`);
+  };
+
+  return { tables, requests };
+}
