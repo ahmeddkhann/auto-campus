@@ -3,7 +3,7 @@
 import { adminActor } from "@/lib/dal/auth";
 import * as sections from "@/lib/services/sections";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 function readSubjectIds(formData: FormData) {
   return formData.getAll("subject_ids").map(String).filter(Boolean);
@@ -35,9 +35,10 @@ export async function assignTeacherToSection(
 }
 
 export async function removeTeacherFromSection(
+  _prev: ActionState,
   formData: FormData
-): Promise<void> {
-  finishButton(
+): Promise<ActionState> {
+  return finishForm(
     await sections.removeTeacherFromSection(await adminActor(), {
       section_id: formData.get("section_id"),
       teacher_id: formData.get("teacher_id"),
@@ -70,8 +71,11 @@ export async function appointTemporaryHeadTeacher(
   );
 }
 
-export async function removeHeadTeacher(formData: FormData): Promise<void> {
-  finishButton(
+export async function removeHeadTeacher(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await sections.removeHeadTeacher(await adminActor(), {
       id: formData.get("id"),
     })

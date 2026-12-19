@@ -42,7 +42,7 @@ export default async function AdminDashboardPage() {
       <div>
         <h2 className="text-xl font-semibold">Overview</h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Manage people, classes, and school settings from the sidebar.
+          Pick what you want to do from the menu.
         </p>
       </div>
 

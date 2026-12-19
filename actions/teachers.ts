@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { adminActor } from "@/lib/dal/auth";
 import * as teachers from "@/lib/services/teachers";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 export async function createTeacher(
   _prev: ActionState,
@@ -42,8 +42,11 @@ export async function updateTeacher(
   );
 }
 
-export async function deleteTeacher(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteTeacher(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await teachers.deleteTeacher(await adminActor(), { id: formData.get("id") })
   );
 }

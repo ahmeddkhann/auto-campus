@@ -33,8 +33,8 @@ export default async function FeeCollectionPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Collect payments against generated student fee records. Partial
-          payments are supported.
+          Enter the fees that students pay. A student can also pay a part now and the rest
+          later.
         </p>
         <Link
           href="/admin/fees/structures"

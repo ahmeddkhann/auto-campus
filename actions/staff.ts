@@ -6,7 +6,7 @@ import { adminActor } from "@/lib/dal/auth";
 import * as staff from "@/lib/services/staff";
 import { readAvatarChange } from "@/lib/storage/avatars";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 function readStaffForm(formData: FormData) {
   return {
@@ -42,8 +42,11 @@ export async function updateSupportStaff(
   );
 }
 
-export async function deleteSupportStaff(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteSupportStaff(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await staff.deleteSupportStaff(await adminActor(), {
       id: formData.get("id"),
     })

@@ -17,8 +17,8 @@ export default async function TeacherAssignmentsPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Full assignment matrix for every teacher. Manage assignments from
-          Classes → section Manage.
+          See which classes and subjects each teacher has. To change them, open Classes
+          and press Manage on a section.
         </p>
         <Link
           href="/admin/teachers"

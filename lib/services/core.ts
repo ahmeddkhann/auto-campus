@@ -2,6 +2,8 @@ import "server-only";
 
 import type { ZodError } from "zod";
 
+import { plainIssue } from "@/lib/utils/plain-messages";
+
 /**
  * Shared functions: the one place where the app's work is done.
  *
@@ -35,13 +37,14 @@ export function fail(error: string, changed: ChangedPage[] = []) {
 }
 
 export function invalid(error: ZodError, fallback: string) {
-  return fail(error.issues[0]?.message ?? fallback);
+  const [issue] = error.issues;
+  return fail(issue ? plainIssue(issue) : fallback);
 }
 
 export function requireRole(actor: Actor, role: Actor["role"]) {
   if (actor.role === role) return;
   const error = new Error(
-    role === "admin" ? "Admin access required" : "Teacher access required"
+    role === "admin" ? "Only an admin can do this." : "Only a teacher can do this."
   );
   error.name = "ForbiddenError";
   throw error;

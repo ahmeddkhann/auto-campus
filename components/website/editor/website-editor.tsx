@@ -48,7 +48,7 @@ export function WebsiteEditor({ initial }: { initial: SiteContent }) {
   function save() {
     const parsed = siteContentSchema.safeParse(draft);
     if (!parsed.success) {
-      setState({ error: parsed.error.issues[0]?.message ?? "Invalid settings." });
+      setState({ error: parsed.error.issues[0]?.message ?? "Please check what you filled in." });
       return;
     }
     startSaving(async () => {

@@ -22,7 +22,7 @@ export default async function TeacherExamsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Create exams for assigned sections and enter per-subject marks.
+          Exams of your classes. Press Enter marks to fill in the results.
         </p>
         <PageActions href="/teacher/exams/new" label="Create exam" tone="teacher" />
       </div>

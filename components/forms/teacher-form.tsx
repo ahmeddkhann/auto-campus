@@ -131,8 +131,7 @@ export function TeacherForm({
       </div>
 
       <p className="text-sm text-zinc-500">
-        Assign this teacher to sections and subjects from Classes → section
-        management.
+        To give this teacher a class, open Classes and press Manage on a section.
       </p>
 
       <button type="submit" disabled={pending} className={buttonPrimaryClassName}>

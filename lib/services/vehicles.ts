@@ -13,6 +13,7 @@ import {
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { vehicleSchema, vehicleUpdateSchema } from "@/validations/vehicle";
+import { plainError } from "@/lib/utils/plain-messages";
 
 function toVehicleRow(data: z.output<typeof vehicleSchema>) {
   return {
@@ -28,7 +29,7 @@ function saveError(error: { message: string; code?: string }) {
   return fail(
     isDuplicate(error)
       ? "A vehicle with that registration already exists."
-      : error.message
+      : plainError(error)
   );
 }
 
@@ -76,7 +77,7 @@ export async function deleteVehicle(actor: Actor, input: { id: unknown }) {
     .from("vehicles")
     .delete()
     .eq("id", id);
-  if (error) return fail(error.message, pages);
+  if (error) return fail(plainError(error), pages);
 
   return done("Vehicle deleted.", pages);
 }

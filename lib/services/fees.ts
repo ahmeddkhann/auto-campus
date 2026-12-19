@@ -21,6 +21,7 @@ import {
   feeStructureUpdateSchema,
   generateFeesSchema,
 } from "@/validations/fee";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const STRUCTURE_PAGES = ["/admin/fees/structures"];
 const FEE_PAGES = ["/admin/fees/collection", "/admin/fees/reports"];
@@ -29,7 +30,7 @@ const REMINDER_PAGES = ["/admin/fees/reminders"];
 export async function createFeeStructure(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
   const parsed = feeStructureSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error, "Invalid structure.");
+  if (!parsed.success) return invalid(parsed.error, "Please check the fee details.");
 
   const { error } = await createSupabaseAdmin()
     .from("fee_structures")
@@ -37,18 +38,18 @@ export async function createFeeStructure(actor: Actor, input: unknown) {
   if (error) {
     return fail(
       isDuplicate(error)
-        ? "A structure for that class/type/year already exists."
-        : error.message
+        ? "This class already has a fee for that year."
+        : plainError(error)
     );
   }
 
-  return done("Fee structure created.", STRUCTURE_PAGES);
+  return done("Fee added.", STRUCTURE_PAGES);
 }
 
 export async function updateFeeStructure(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
   const parsed = feeStructureUpdateSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error, "Invalid structure.");
+  if (!parsed.success) return invalid(parsed.error, "Please check the fee details.");
 
   const { error } = await createSupabaseAdmin()
     .from("fee_structures")
@@ -60,21 +61,21 @@ export async function updateFeeStructure(actor: Actor, input: unknown) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", parsed.data.id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
-  return done("Fee structure updated.", STRUCTURE_PAGES);
+  return done("Fee saved.", STRUCTURE_PAGES);
 }
 
 export async function deleteFeeStructure(actor: Actor, input: { id: unknown }) {
   requireRole(actor, "admin");
   const id = rowId(input);
-  if (!id) return fail("Fee structure not found.");
+  if (!id) return fail("This fee could not be found. Please refresh the page.");
 
   const { error } = await createSupabaseAdmin()
     .from("fee_structures")
     .delete()
     .eq("id", id);
-  if (error) return fail(error.message, STRUCTURE_PAGES);
+  if (error) return fail(plainError(error), STRUCTURE_PAGES);
 
   return done("Fee structure deleted.", STRUCTURE_PAGES);
 }
@@ -97,12 +98,12 @@ export async function generateStudentFees(actor: Actor, input: unknown) {
     .eq("fee_type", "tuition");
   if (class_id) structureQuery = structureQuery.eq("class_id", class_id);
   const { data: structures, error: structureError } = await structureQuery;
-  if (structureError) return fail(structureError.message);
+  if (structureError) return fail(plainError(structureError));
   if (!structures?.length) {
     return fail(
       class_id
-        ? "This class has no tuition fee for that academic year."
-        : "No tuition fee structures found for that academic year."
+        ? "This class has no tuition fee for that school year."
+        : "No tuition fees are set for that school year. Please set them under Tuition fees first."
     );
   }
 
@@ -127,7 +128,7 @@ export async function generateStudentFees(actor: Actor, input: unknown) {
         .range(from, to)
     ),
   ]).catch((error: Error) => error);
-  if (loaded instanceof Error) return fail(loaded.message);
+  if (loaded instanceof Error) return fail(plainError(loaded));
   const [students, scholarships] = loaded;
 
   const scholarshipByStudent = new Map(
@@ -187,7 +188,7 @@ export async function generateStudentFees(actor: Actor, input: unknown) {
       const { error } = await admin.from("student_fees").insert(fee);
       if (!error) created += 1;
       else if (isDuplicate(error)) skipped += 1;
-      else return fail(error.message);
+      else return fail(plainError(error));
     }
   }
 
@@ -218,7 +219,7 @@ export async function recordFeePayment(actor: Actor, input: unknown) {
     received_by: actor.userId,
     remarks: parsed.data.remarks || null,
   });
-  if (payError) return fail(payError.message);
+  if (payError) return fail(plainError(payError));
 
   const previousPaid = (fee.fee_payments ?? []).reduce(
     (sum: number, p: { amount_paid: number }) => sum + Number(p.amount_paid),

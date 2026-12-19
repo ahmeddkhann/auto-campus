@@ -8,7 +8,7 @@ import { listChildrenOfPhone } from "@/lib/dal/students";
 /**
  * The tools n8n may use through /api/webhooks/tools, by name. It starts empty.
  * Add a name only when the school approved it. A tool that changes something
- * still waits for an admin under AI → Action log.
+ * still waits for an admin under AI → AI requests.
  */
 export const WEBHOOK_TOOLS: string[] = [];
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteSection } from "@/actions/classes";
 import {
   buttonSecondaryClassName,
@@ -18,8 +19,8 @@ export default async function AdminClassesPage() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Add sections under each class, then open a section to assign subjects,
-        teachers, and head teachers.
+        Add sections to each class. Then press Manage on a section to choose its
+        subjects, teachers and head teacher.
       </p>
 
       <CreateSectionForm
@@ -66,15 +67,11 @@ export default async function AdminClassesPage() {
                         >
                           Manage
                         </Link>
-                        <form action={deleteSection}>
-                          <input type="hidden" name="id" value={section.id} />
-                          <button
-                            type="submit"
-                            className={`${buttonSecondaryClassName} text-red-600`}
-                          >
-                            Delete
-                          </button>
-                        </form>
+                        <ConfirmButton
+                          action={deleteSection}
+                          fields={{ id: section.id }}
+                          question={`Delete section ${section.name}?`}
+                        />
                       </div>
                     </li>
                   ))}

@@ -16,6 +16,7 @@ import {
   createTeacherSchema,
   updateTeacherSchema,
 } from "@/validations/teacher";
+import { plainError } from "@/lib/utils/plain-messages";
 
 export async function createTeacher(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
@@ -35,7 +36,7 @@ export async function createTeacher(actor: Actor, input: unknown) {
   });
   if (error) {
     await admin.auth.admin.deleteUser(account.id);
-    return fail(error.message);
+    return fail(plainError(error));
   }
 
   try {
@@ -74,7 +75,7 @@ export async function updateTeacher(actor: Actor, input: unknown) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", teacher.id);
-  if (teacherError) return fail(teacherError.message);
+  if (teacherError) return fail(plainError(teacherError));
 
   const { error: profileError } = await admin
     .from("profiles")
@@ -84,14 +85,14 @@ export async function updateTeacher(actor: Actor, input: unknown) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", teacher.profile_id);
-  if (profileError) return fail(profileError.message);
+  if (profileError) return fail(plainError(profileError));
 
   if (parsed.data.password) {
     const { error: passwordError } = await admin.auth.admin.updateUserById(
       teacher.profile_id,
       { password: parsed.data.password }
     );
-    if (passwordError) return fail(passwordError.message);
+    if (passwordError) return fail(plainError(passwordError));
   }
 
   return done("Teacher updated.", [
@@ -120,12 +121,12 @@ export async function deleteTeacher(actor: Actor, input: { id: unknown }) {
 
   // The profile and login cannot go while the teacher row still points at them.
   const { error } = await admin.from("teachers").delete().eq("id", teacher.id);
-  if (error) return fail(error.message, pages);
+  if (error) return fail(plainError(error), pages);
   await admin.from("profiles").delete().eq("id", teacher.profile_id);
   const { error: loginError } = await admin.auth.admin.deleteUser(
     teacher.profile_id
   );
-  if (loginError) return fail(loginError.message, pages);
+  if (loginError) return fail(plainError(loginError), pages);
 
   return done("Teacher deleted.", pages);
 }

@@ -37,7 +37,7 @@ export default async function NewStudentPage() {
         ← Back to students
       </Link>
       <p className="text-sm text-zinc-500">
-        Add a student to a section. Subjects for that section are applied
+        Fill in the student&apos;s details and choose a section. The subjects are added
         automatically.
       </p>
       <StudentForm

@@ -34,7 +34,7 @@ export function BulkAttendanceForm({
   if (teachers.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        Add teachers first before marking attendance.
+        There are no teachers yet. Please add a teacher first.
       </p>
     );
   }

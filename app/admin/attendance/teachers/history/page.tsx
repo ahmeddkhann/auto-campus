@@ -27,7 +27,7 @@ export default async function TeacherAttendanceHistoryPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Browse teacher attendance history by teacher and date range.
+          Look up past attendance. Pick a teacher and the dates.
         </p>
         <Link
           href="/admin/attendance/teachers"

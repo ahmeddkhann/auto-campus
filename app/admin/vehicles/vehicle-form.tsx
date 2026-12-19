@@ -104,7 +104,7 @@ export function VehicleForm({
               name="is_active"
               defaultChecked={defaults?.is_active ?? true}
             />
-            Active (available for student assignment and fee generation)
+            In use (students can be added to it and pay its fee)
           </label>
         </div>
       </div>

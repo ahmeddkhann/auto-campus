@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { adminActor } from "@/lib/dal/auth";
 import * as maintenance from "@/lib/services/maintenance";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 function readCostForm(formData: FormData) {
   return {
@@ -42,11 +42,15 @@ export async function updateMaintenanceCost(
   );
 }
 
-export async function deleteMaintenanceCost(formData: FormData) {
-  const actor = await adminActor();
-  const id = formData.get("id");
-  if (!id) return;
-
-  finishButton(await maintenance.deleteMaintenanceCost(actor, { id }));
+export async function deleteMaintenanceCost(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const state = finishForm(
+    await maintenance.deleteMaintenanceCost(await adminActor(), {
+      id: formData.get("id"),
+    })
+  );
+  if (state?.error) return state;
   redirect("/admin/maintenance");
 }

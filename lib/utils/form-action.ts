@@ -18,9 +18,3 @@ export function finishForm(result: ServiceResult<unknown>): ActionState {
   refreshPages(result);
   return result.ok ? { success: result.message } : { error: result.error };
 }
-
-/** For buttons that have no place to show a message, such as Delete. */
-export function finishButton(result: ServiceResult<unknown>) {
-  refreshPages(result);
-  if (!result.ok) console.error("Action failed:", result.error);
-}

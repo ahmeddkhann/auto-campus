@@ -62,7 +62,7 @@ test("a class filter only creates fees for that class", async () => {
   assert.ok(one.ok);
   assert.deepEqual(db.tables.student_fees.map((row) => row.student_id).sort(), [ALI, OMAR].sort());
   const other = await generateStudentFees(ADMIN, { ...input, class_id: uuid(77) });
-  assert.equal(!other.ok && other.error, "This class has no tuition fee for that academic year.");
+  assert.equal(!other.ok && other.error, "This class has no tuition fee for that school year.");
   const all = await generateStudentFees(ADMIN, { ...input, month: 1, class_id: "" });
   assert.ok(all.ok && all.data?.created === 4);
 

@@ -11,8 +11,8 @@ export default function NewTeacherPage() {
         ← Back to teachers
       </Link>
       <p className="text-sm text-zinc-500">
-        Create a teacher account and email their credentials. Assign sections
-        later from Classes → Manage section.
+        Create a login for a teacher. We email them their password. Afterwards, open
+        Classes and press Manage on a section to give them a class.
       </p>
       <TeacherForm mode="create" />
     </div>

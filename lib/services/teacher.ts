@@ -7,7 +7,7 @@ import {
 import { getTeacherIdByProfile } from "@/lib/dal/teachers";
 import { requireRole, type Actor } from "@/lib/services/core";
 
-export const NO_TEACHER = "Teacher profile not found.";
+export const NO_TEACHER = "Your teacher details could not be found. Please ask the school office.";
 
 /** The `teachers.id` of the asking teacher, or null when there is no row. */
 export async function teacherIdOf(actor: Actor) {

@@ -90,7 +90,7 @@ test("example 2: all teachers present, and an expired preview changes nothing", 
   const [first] = db.tables.ai_actions;
   first.expires_at = new Date(Date.now() - 1000).toISOString();
   const late = await confirmAction(ADMIN, { id: actions[0].id });
-  assert.equal(!late.ok && late.error, "This preview is too old. Please ask for it again.");
+  assert.equal(!late.ok && late.error, "This waited too long and can no longer be confirmed. Please ask for it again.");
   assert.equal(db.tables.teacher_attendance?.length ?? 0, 0);
 
   first.expires_at = new Date(Date.now() + 60_000).toISOString();

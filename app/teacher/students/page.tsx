@@ -32,7 +32,7 @@ export default async function TeacherStudentsPage({
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Active students in your assigned sections.
+        The students in your classes.
       </p>
 
       <form className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:grid-cols-3">
@@ -47,7 +47,7 @@ export default async function TeacherStudentsPage({
           defaultValue={params.sectionId ?? ""}
           className={fieldClassName}
         >
-          <option value="">All assigned sections</option>
+          <option value="">All my classes</option>
           {sections.map((section) => (
             <option key={section.sectionId} value={section.sectionId}>
               {section.className} – {section.sectionName}

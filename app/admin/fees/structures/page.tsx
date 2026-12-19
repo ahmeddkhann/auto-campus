@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteFeeStructure } from "@/actions/fees";
 import {
   buttonSecondaryClassName,
@@ -22,8 +23,8 @@ export default async function FeeStructuresPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Define tuition amounts per class and academic year. Transport fees are
-          set on Vehicles.
+          Set the monthly tuition fee of each class. Transport fees are set under
+          Vehicles.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -50,7 +51,7 @@ export default async function FeeStructuresPage() {
 
       <div className={cardClassName}>
         {structures.length === 0 ? (
-          <p className="text-sm text-zinc-500">No fee structures yet.</p>
+          <p className="text-sm text-zinc-500">No fees have been set yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
@@ -80,15 +81,12 @@ export default async function FeeStructuresPage() {
                       </td>
                       <td className="px-3 py-3">{row.academic_year}</td>
                       <td className="px-3 py-3">
-                        <form action={deleteFeeStructure}>
-                          <input type="hidden" name="id" value={row.id} />
-                          <button
-                            type="submit"
-                            className={`${buttonSecondaryClassName} text-red-600`}
-                          >
-                            Delete
-                          </button>
-                        </form>
+                        <ConfirmButton
+                          action={deleteFeeStructure}
+                          fields={{ id: row.id }}
+                          question="Delete this fee?"
+                          detail="Fees that were already created for students do not change."
+                        />
                       </td>
                     </tr>
                   );

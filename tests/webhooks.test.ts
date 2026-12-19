@@ -210,7 +210,7 @@ test("a new key replaces the old one, and only its hash is kept", async () => {
   assert.equal((await say("Hi", { key: made.data.key })).status, 200);
   assert.ok((await removeN8nKey(ADMIN)).ok);
   assert.equal((await say("Hi", { key: made.data.key })).status, 401);
-  await assert.rejects(createN8nKey({ role: "teacher", userId: uuid(2) }), /Admin access required/);
+  await assert.rejects(createN8nKey({ role: "teacher", userId: uuid(2) }), /Only an admin can do this./);
 });
 
 test("the n8n workflow sends what the app expects", async () => {

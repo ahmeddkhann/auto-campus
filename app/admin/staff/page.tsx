@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteSupportStaff } from "@/actions/staff";
 import {
   buttonSecondaryClassName,
@@ -23,7 +24,7 @@ export default async function SupportStaffPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Non-login support staff records used for salary tracking.
+          Guards, cleaners, office staff and others. They do not sign in here; the list is used for salaries.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link
@@ -40,7 +41,7 @@ export default async function SupportStaffPage({
         <input
           name="q"
           defaultValue={params.q ?? ""}
-          placeholder="Search name, phone, designation"
+          placeholder="Search by name, phone or job"
           className={`max-w-md ${fieldClassName}`}
         />
         <button
@@ -84,15 +85,11 @@ export default async function SupportStaffPage({
                         >
                           Edit
                         </Link>
-                        <form action={deleteSupportStaff}>
-                          <input type="hidden" name="id" value={row.id} />
-                          <button
-                            type="submit"
-                            className={`${buttonSecondaryClassName} text-red-600`}
-                          >
-                            Delete
-                          </button>
-                        </form>
+                        <ConfirmButton
+                          action={deleteSupportStaff}
+                          fields={{ id: row.id }}
+                          question={`Delete ${row.full_name}?`}
+                        />
                       </div>
                     </td>
                   </tr>

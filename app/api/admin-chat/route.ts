@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       return new Response("Please sign in again.", { status: 401 });
     }
     if (user.role !== "admin") {
-      return new Response("Admin access required.", { status: 403 });
+      return new Response("Only an admin can do this..", { status: 403 });
     }
     const actor: Actor = { role: "admin", userId: user.sub };
 

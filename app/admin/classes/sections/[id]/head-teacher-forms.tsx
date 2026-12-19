@@ -34,7 +34,7 @@ export function HeadTeacherForms({
   if (teachers.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        Assign teachers to this section before appointing a head teacher.
+        Please add a teacher to this section first. Then you can choose the head teacher.
       </p>
     );
   }
@@ -45,7 +45,7 @@ export function HeadTeacherForms({
         action={permanentAction}
         className="space-y-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700"
       >
-        <p className="text-sm font-medium">Appoint permanent head</p>
+        <p className="text-sm font-medium">Choose permanent head teacher</p>
         <FormAlert
           error={permanentState?.error}
           success={permanentState?.success}
@@ -85,7 +85,7 @@ export function HeadTeacherForms({
         action={temporaryAction}
         className="space-y-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700"
       >
-        <p className="text-sm font-medium">Appoint temporary head</p>
+        <p className="text-sm font-medium">Choose temporary head teacher</p>
         <FormAlert
           error={temporaryState?.error}
           success={temporaryState?.success}

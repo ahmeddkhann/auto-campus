@@ -42,7 +42,7 @@ export function GenerateFeesForm({
       </div>
       <div>
         <label htmlFor="academic_year" className={labelClassName}>
-          Academic year
+          School year
         </label>
         <input
           id="academic_year"
@@ -95,7 +95,7 @@ export function GenerateFeesForm({
         />
       </div>
       <button type="submit" disabled={pending} className={buttonPrimaryClassName}>
-        {pending ? "Generating..." : "Generate fees"}
+        {pending ? "Generating..." : "Create monthly fees"}
       </button>
     </form>
   );

@@ -48,8 +48,7 @@ export default async function TeacherStudentAttendancePage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Mark daily attendance for students in sections where you are the
-          active head teacher.
+          Mark who is present today in the sections where you are head teacher.
         </p>
         <Link
           href="/teacher/attendance/history"

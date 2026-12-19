@@ -18,6 +18,7 @@ import {
   removeTeacherFromSectionSchema,
   sectionSubjectsSchema,
 } from "@/validations/section";
+import { plainError } from "@/lib/utils/plain-messages";
 
 function sectionPages(sectionId: string) {
   return [
@@ -41,7 +42,7 @@ export async function updateSectionSubjects(actor: Actor, input: unknown) {
     const { error } = await admin
       .from("section_subjects")
       .insert(subject_ids.map((subject_id) => ({ section_id, subject_id })));
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   // Drop teacher_subject rows for subjects no longer offered in this section.
@@ -86,7 +87,7 @@ export async function assignTeacherToSection(actor: Actor, input: unknown) {
     const { error } = await admin
       .from("teacher_sections")
       .insert({ section_id, teacher_id });
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   await admin
@@ -101,7 +102,7 @@ export async function assignTeacherToSection(actor: Actor, input: unknown) {
       .insert(
         subject_ids.map((subject_id) => ({ teacher_id, section_id, subject_id }))
       );
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   return done("Teacher assigned to section.", sectionPages(section_id));
@@ -133,7 +134,7 @@ export async function removeTeacherFromSection(actor: Actor, input: unknown) {
     .delete()
     .eq("section_id", section_id)
     .eq("teacher_id", teacher_id);
-  if (error) return fail(error.message, sectionPages(section_id));
+  if (error) return fail(plainError(error), sectionPages(section_id));
 
   return done("Teacher removed from section.", sectionPages(section_id));
 }
@@ -202,7 +203,7 @@ export async function appointPermanentHeadTeacher(actor: Actor, input: unknown) 
     duration: null,
     appointed_by: actor.userId,
   });
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Permanent head teacher appointed.", sectionPages(section_id));
 }
@@ -240,7 +241,7 @@ export async function appointTemporaryHeadTeacher(actor: Actor, input: unknown) 
     expires_at: expiresAtForDuration(duration),
     appointed_by: actor.userId,
   });
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Temporary head teacher appointed.", sectionPages(section_id));
 }
@@ -262,7 +263,7 @@ export async function removeHeadTeacher(actor: Actor, input: unknown) {
     .from("section_head_teachers")
     .delete()
     .eq("id", parsed.data.id);
-  if (error) return fail(error.message, pages);
+  if (error) return fail(plainError(error), pages);
 
   return done("Head teacher removed.", pages);
 }

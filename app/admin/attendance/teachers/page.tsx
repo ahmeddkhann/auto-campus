@@ -34,8 +34,7 @@ export default async function TeacherAttendancePage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Mark daily attendance for all teachers. Existing marks for the
-          selected date are loaded automatically.
+          Mark who is present today. Pick another date to see or change that day.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link

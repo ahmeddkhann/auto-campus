@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { notFound } from "next/navigation";
 
 import {
@@ -6,7 +7,6 @@ import {
   removeTeacherFromSection,
 } from "@/actions/sections";
 import {
-  buttonSecondaryClassName,
   cardClassName,
 } from "@/components/ui/field";
 import { listTeachers } from "@/lib/dal/teachers";
@@ -116,9 +116,8 @@ export default async function SectionManagePage({
           {classRow?.name ?? "Class"} — Section {section.name}
         </h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Configure subjects for this section, assign teachers, and appoint head
-          teachers. Students in this section automatically receive the section
-          subjects.
+          Choose the subjects, teachers and head teacher of this section. Its students get
+          the same subjects automatically.
         </p>
       </div>
 
@@ -169,16 +168,13 @@ export default async function SectionManagePage({
                       : "None selected"}
                   </p>
                 </div>
-                <form action={removeTeacherFromSection}>
-                  <input type="hidden" name="section_id" value={section.id} />
-                  <input type="hidden" name="teacher_id" value={teacher.id} />
-                  <button
-                    type="submit"
-                    className={`${buttonSecondaryClassName} text-red-600`}
-                  >
-                    Remove
-                  </button>
-                </form>
+                <ConfirmButton
+                  action={removeTeacherFromSection}
+                  fields={{ section_id: section.id, teacher_id: teacher.id }}
+                  label="Remove"
+                  question="Remove this teacher from the section?"
+                  detail="They can be added again later."
+                />
               </li>
             ))}
           </ul>
@@ -210,15 +206,13 @@ export default async function SectionManagePage({
                     })()}
                   </p>
                 </div>
-                <form action={removeHeadTeacher}>
-                  <input type="hidden" name="id" value={permanentHead.id} />
-                  <button
-                    type="submit"
-                    className={`${buttonSecondaryClassName} text-red-600`}
-                  >
-                    Remove
-                  </button>
-                </form>
+                <ConfirmButton
+                  action={removeHeadTeacher}
+                  fields={{ id: permanentHead.id }}
+                  label="Remove"
+                  question="Remove this head teacher?"
+                  detail="They can be added again later."
+                />
               </div>
             ) : (
               <p className="mt-2 text-sm text-zinc-500">None appointed</p>
@@ -252,15 +246,13 @@ export default async function SectionManagePage({
                       : "—"}
                   </p>
                 </div>
-                <form action={removeHeadTeacher}>
-                  <input type="hidden" name="id" value={temporaryHead.id} />
-                  <button
-                    type="submit"
-                    className={`${buttonSecondaryClassName} text-red-600`}
-                  >
-                    Remove
-                  </button>
-                </form>
+                <ConfirmButton
+                  action={removeHeadTeacher}
+                  fields={{ id: temporaryHead.id }}
+                  label="Remove"
+                  question="Remove this head teacher?"
+                  detail="They can be added again later."
+                />
               </div>
             ) : (
               <p className="mt-2 text-sm text-zinc-500">None active</p>

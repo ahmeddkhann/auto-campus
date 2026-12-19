@@ -25,8 +25,8 @@ export default async function AdmissionsPage({
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Review online admission applications. Approve into a section or reject
-        with a reason.
+        Applications sent through the website. Open one to accept the student into a
+        section, or to reject it with a reason.
       </p>
 
       <form className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:grid-cols-3">

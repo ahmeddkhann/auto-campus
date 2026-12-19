@@ -3,7 +3,7 @@
 import { adminActor } from "@/lib/dal/auth";
 import * as vehicles from "@/lib/services/vehicles";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 function readVehicleForm(formData: FormData) {
   return {
@@ -36,8 +36,11 @@ export async function updateVehicle(
   );
 }
 
-export async function deleteVehicle(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteVehicle(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await vehicles.deleteVehicle(await adminActor(), { id: formData.get("id") })
   );
 }

@@ -24,7 +24,7 @@ export function GrantScholarshipForm({
 
   return (
     <form action={formAction} className={`${cardClassName} space-y-4`}>
-      <h3 className="text-base font-semibold">Grant scholarship</h3>
+      <h3 className="text-base font-semibold">Give scholarship</h3>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -64,7 +64,7 @@ export function GrantScholarshipForm({
         </div>
         <div>
           <label htmlFor="academic_year" className={labelClassName}>
-            Academic year
+            School year
           </label>
           <input
             id="academic_year"
@@ -82,7 +82,7 @@ export function GrantScholarshipForm({
         </div>
       </div>
       <button type="submit" disabled={pending} className={buttonPrimaryClassName}>
-        {pending ? "Granting..." : "Grant scholarship"}
+        {pending ? "Granting..." : "Give scholarship"}
       </button>
     </form>
   );

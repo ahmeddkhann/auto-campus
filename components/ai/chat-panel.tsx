@@ -160,7 +160,10 @@ export function ChatPanel({
             error={
               error instanceof TypeError
                 ? "There is no connection. Please try again."
-                : error.message
+                : // A server that is down answers with a page or code, not a sentence.
+                  /^[A-Z][^<>{}]{5,300}$/.test(error.message)
+                  ? error.message
+                  : "Something went wrong. Please try again in a moment."
             }
           />
         ) : null}

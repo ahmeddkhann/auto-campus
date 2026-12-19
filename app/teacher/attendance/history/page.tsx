@@ -52,7 +52,7 @@ export default async function TeacherStudentAttendanceHistoryPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Attendance history for sections you actively head.
+          Past attendance of the sections where you are head teacher.
         </p>
         <Link
           href="/teacher/attendance"

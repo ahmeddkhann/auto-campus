@@ -17,8 +17,7 @@ export default async function TeacherProfilePage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <p className="text-sm text-zinc-500">
-        Update your personal details. Leave password blank to keep the current
-        one.
+        Change your details here. Leave the password empty to keep your current one.
       </p>
       <TeacherProfileForm
         defaults={{

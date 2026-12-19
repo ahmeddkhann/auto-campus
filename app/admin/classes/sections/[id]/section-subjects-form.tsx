@@ -37,7 +37,7 @@ export function SectionSubjectsForm({
 
       {subjects.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          Create subjects under Subjects first.
+          There are no subjects yet. Please add them under Subjects first.
         </p>
       ) : (
         <div className="grid gap-2 sm:grid-cols-2">

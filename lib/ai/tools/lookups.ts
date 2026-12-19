@@ -166,7 +166,7 @@ async function studentResults(studentId: string) {
 async function ownTeacherId(caller: Caller) {
   const teacherId =
     caller.role === "teacher" ? await getTeacherIdByProfile(caller.userId) : null;
-  if (!teacherId) throw new Error("Teacher profile not found.");
+  if (!teacherId) throw new Error("Your teacher details could not be found. Please ask the school office.");
   return teacherId;
 }
 

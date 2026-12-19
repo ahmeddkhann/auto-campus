@@ -28,7 +28,7 @@ export default async function TeacherOwnAttendancePage({
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Your attendance records as marked by the admin. This view is read-only.
+        Your own attendance, marked by the school office.
       </p>
 
       <form className="flex flex-wrap items-end gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">

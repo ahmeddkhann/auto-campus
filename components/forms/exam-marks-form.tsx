@@ -37,7 +37,7 @@ export function ExamMarksForm({
   if (rows.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        Assign subjects for this section first, or wait until students are enrolled.
+        This section has no subjects or students yet. Please ask the school office.
       </p>
     );
   }

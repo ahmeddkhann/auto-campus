@@ -69,11 +69,11 @@ export function ReviewActions({
           disabled={approvePending || sections.length === 0}
           className={buttonPrimaryClassName}
         >
-          {approvePending ? "Approving..." : "Approve & create student"}
+          {approvePending ? "Approving..." : "Approve and add student"}
         </button>
         {sections.length === 0 ? (
           <p className="text-xs text-amber-600">
-            No sections exist for this class. Create one first.
+            This class has no sections yet. Please add one under Classes first.
           </p>
         ) : null}
       </form>

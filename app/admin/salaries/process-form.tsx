@@ -27,7 +27,7 @@ export function ProcessSalariesForm({
 
   return (
     <form action={formAction} className={`${cardClassName} space-y-4`}>
-      <h3 className="text-base font-semibold">Process monthly payments</h3>
+      <h3 className="text-base font-semibold">Pay salaries for a month</h3>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

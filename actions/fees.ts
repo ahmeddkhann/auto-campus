@@ -3,7 +3,7 @@
 import { adminActor } from "@/lib/dal/auth";
 import * as fees from "@/lib/services/fees";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 function readStructureForm(formData: FormData) {
   return {
@@ -38,8 +38,11 @@ export async function updateFeeStructure(
   );
 }
 
-export async function deleteFeeStructure(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteFeeStructure(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await fees.deleteFeeStructure(await adminActor(), {
       id: formData.get("id"),
     })

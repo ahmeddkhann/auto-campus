@@ -1,6 +1,6 @@
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { markFinePaid } from "@/actions/fines";
 import {
-  buttonSecondaryClassName,
   cardClassName,
   fieldClassName,
 } from "@/components/ui/field";
@@ -29,7 +29,7 @@ export default async function FinesPage({
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Impose and track student fines independently of monthly fee records.
+        Give a student a fine and see which fines are paid. Fines are separate from monthly fees.
       </p>
 
       <ImposeFineForm
@@ -104,15 +104,14 @@ export default async function FinesPage({
                       </td>
                       <td className="px-3 py-3">
                         {!row.is_paid ? (
-                          <form action={markFinePaid}>
-                            <input type="hidden" name="id" value={row.id} />
-                            <button
-                              type="submit"
-                              className={buttonSecondaryClassName}
-                            >
-                              Mark paid
-                            </button>
-                          </form>
+                          <ConfirmButton
+                            action={markFinePaid}
+                            fields={{ id: row.id }}
+                            label="Mark as paid"
+                            danger={false}
+                            question="Has this fine been paid?"
+                            detail="It cannot be changed back to unpaid."
+                          />
                         ) : (
                           "—"
                         )}

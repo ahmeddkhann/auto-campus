@@ -19,7 +19,7 @@ export default async function NewTeacherExamPage() {
         ← Exams
       </Link>
       <p className="text-sm text-zinc-500">
-        Create an exam for one of your assigned sections, then enter marks per
+        Add an exam for one of your classes. Then you can enter the marks for each
         subject.
       </p>
       <ExamForm

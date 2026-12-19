@@ -1,6 +1,6 @@
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deactivateScholarship } from "@/actions/scholarships";
 import {
-  buttonSecondaryClassName,
   cardClassName,
   fieldClassName,
 } from "@/components/ui/field";
@@ -31,8 +31,8 @@ export default async function ScholarshipsPage({
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Percentage scholarships apply to tuition fees when monthly fees are
-        generated.
+        A scholarship lowers a student&apos;s tuition fee by a percentage. It is taken off
+        when the monthly fees are created.
       </p>
 
       <GrantScholarshipForm
@@ -46,7 +46,7 @@ export default async function ScholarshipsPage({
         <input
           name="year"
           defaultValue={params.year ?? ""}
-          placeholder="Academic year e.g. 2026-27"
+          placeholder="School year e.g. 2026-27"
           className={fieldClassName}
         />
         <label className="flex items-center gap-2 text-sm">
@@ -106,15 +106,13 @@ export default async function ScholarshipsPage({
                       </td>
                       <td className="px-3 py-3">
                         {row.is_active ? (
-                          <form action={deactivateScholarship}>
-                            <input type="hidden" name="id" value={row.id} />
-                            <button
-                              type="submit"
-                              className={buttonSecondaryClassName}
-                            >
-                              Deactivate
-                            </button>
-                          </form>
+                          <ConfirmButton
+                            action={deactivateScholarship}
+                            fields={{ id: row.id }}
+                            label="Stop"
+                            question="Stop this scholarship?"
+                            detail="Fees that were already created do not change."
+                          />
                         ) : (
                           "—"
                         )}

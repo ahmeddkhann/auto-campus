@@ -40,7 +40,7 @@ export default async function AiSettingsPage() {
       </p>
 
       {hasKeysSecret() ? null : (
-        <FormAlert error="The server has no AI_KEYS_SECRET yet, so API keys cannot be saved. Add it to the server settings (at least 32 random characters) and restart the app." />
+        <FormAlert error="AI cannot be set up yet, because one server setting is missing. Please ask the person who manages this website to add AI_KEYS_SECRET." />
       )}
 
       {settings.parentChat && sharedRolls.length > 0 ? (

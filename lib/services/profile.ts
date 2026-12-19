@@ -4,6 +4,7 @@ import { done, fail, invalid, type Actor } from "@/lib/services/core";
 import { prepareAvatarChange, type AvatarChange } from "@/lib/storage/avatars";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { profileUpdateSchema } from "@/validations/profile";
+import { plainError } from "@/lib/utils/plain-messages";
 
 /** Changes the asking person's own name, phone, photo and password. */
 export async function updateOwnProfile(
@@ -39,7 +40,7 @@ export async function updateOwnProfile(
     .eq("id", actor.userId);
   if (error) {
     await avatar.rollback();
-    return fail(error.message);
+    return fail(plainError(error));
   }
   await avatar.commit();
 
@@ -48,7 +49,7 @@ export async function updateOwnProfile(
       actor.userId,
       { password: parsed.data.password }
     );
-    if (passwordError) return fail(passwordError.message);
+    if (passwordError) return fail(plainError(passwordError));
   }
 
   return done("Profile updated.", [

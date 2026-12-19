@@ -120,7 +120,7 @@ test("bad input and database errors come back as messages", async () => {
 
   db = fakeSupabase({}, { failWhen: () => ({ message: "no connection" }) });
   const result = await maintenance.deleteMaintenanceCost(ADMIN, { id: ROW });
-  assert.equal(!result.ok && result.error, "no connection");
+  assert.match(result.ok ? "" : result.error, /^This could not be saved/);
 });
 
 // People ---------------------------------------------------------------------------
@@ -170,12 +170,12 @@ test("a teacher who still has records keeps their profile and login", async () =
     {
       failWhen: (r) =>
         r.method === "DELETE" && r.path.startsWith("/rest/v1/teachers?")
-          ? { message: "still referenced" }
+          ? { message: "violates foreign key constraint", code: "23503" }
           : undefined,
     }
   );
   const result = await teachers.deleteTeacher(ADMIN, { id: ROW });
-  assert.equal(!result.ok && result.error, "still referenced");
+  assert.match(result.ok ? "" : result.error, /other records are connected to it/);
   assert.equal(db.tables.profiles.length, 1);
   assert.ok(!db.requests.some((r) => r.path.startsWith("/auth/")));
 });

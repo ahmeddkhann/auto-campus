@@ -151,7 +151,7 @@ test("an old, cancelled or someone else's preview changes nothing", async () => 
   const old = await propose("impose_fine", input);
   db.tables.ai_actions[0].expires_at = new Date(Date.now() - 1000).toISOString();
   const late = await confirmAction(ADMIN, { id: old });
-  assert.match(!late.ok ? late.error : "", /too old/);
+  assert.match(!late.ok ? late.error : "", /too long/);
 
   const cancelled = await propose("impose_fine", input);
   assert.ok((await cancelAction(ADMIN, { id: cancelled })).ok);

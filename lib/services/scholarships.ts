@@ -10,6 +10,7 @@ import {
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { grantScholarshipSchema } from "@/validations/scholarship";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const PAGES = ["/admin/scholarships"];
 
@@ -28,7 +29,7 @@ export async function grantScholarship(actor: Actor, input: unknown) {
     .maybeSingle();
   if (existing) {
     return fail(
-      "This student already has an active scholarship for that academic year. Deactivate it first."
+      "This student already has an active scholarship for that academic year. Stop it first."
     );
   }
 
@@ -40,7 +41,7 @@ export async function grantScholarship(actor: Actor, input: unknown) {
     granted_by: actor.userId,
     is_active: true,
   });
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Scholarship granted.", PAGES);
 }
@@ -57,7 +58,7 @@ export async function deactivateScholarship(
     .from("student_scholarships")
     .update({ is_active: false, updated_at: new Date().toISOString() })
     .eq("id", id);
-  if (error) return fail(error.message, PAGES);
+  if (error) return fail(plainError(error), PAGES);
 
   return done("Scholarship deactivated.", PAGES);
 }

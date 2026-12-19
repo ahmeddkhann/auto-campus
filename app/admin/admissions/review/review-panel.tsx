@@ -138,7 +138,7 @@ export function ReviewPanel({ classes }: { classes: { id: string; name: string }
                       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${ADVICE[row.advice]}`}
                     >
                       {row.advice === "review"
-                        ? "Needs a human look"
+                        ? "Please check this yourself"
                         : `AI suggests: ${row.advice}`}
                     </span>
                   </div>

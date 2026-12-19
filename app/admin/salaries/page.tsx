@@ -38,7 +38,7 @@ export default async function SalariesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          View base salaries and process monthly payments with optional bonuses.
+          See everyone&apos;s monthly salary and record the payments of a month. You can add a bonus.
         </p>
         <Link
           href="/admin/salaries/payments"
@@ -49,7 +49,7 @@ export default async function SalariesPage() {
       </div>
 
       <div className={cardClassName}>
-        <h3 className="mb-3 text-base font-semibold">Base salaries</h3>
+        <h3 className="mb-3 text-base font-semibold">Monthly salaries</h3>
         {employees.length === 0 ? (
           <p className="text-sm text-zinc-500">No employees found.</p>
         ) : (

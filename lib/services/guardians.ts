@@ -10,6 +10,7 @@ import {
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { guardianContactSchema } from "@/validations/student";
+import { plainError } from "@/lib/utils/plain-messages";
 
 /**
  * Saves how to reach a student's guardian. A confirmed email or phone can be
@@ -67,7 +68,7 @@ export async function saveGuardianContact(actor: Actor, input: unknown) {
       updated_at: now,
     })
     .eq("id", student_id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
   // Whoever signed in with the old email must not go on reading.
   if (email.value !== saved.guardian_email || !email.confirmed) {
     await endSessionsOfStudent(student_id);

@@ -20,7 +20,7 @@ export default async function AttendanceReportsPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Summary of present / absent / leave counts per teacher.
+          How many days each teacher was present, absent or on leave.
         </p>
         <Link
           href="/admin/attendance/teachers"
@@ -53,7 +53,7 @@ export default async function AttendanceReportsPage({
 
       <div className={cardClassName}>
         {report.length === 0 ? (
-          <p className="text-sm text-zinc-500">No attendance data in range.</p>
+          <p className="text-sm text-zinc-500">No attendance was marked between these dates.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">

@@ -27,7 +27,7 @@ export function ExamForm({ sections }: { sections: SectionOption[] }) {
     return (
       <div className={cardClassName}>
         <p className="text-sm text-zinc-500">
-          You need at least one assigned section before creating an exam.
+          You have no classes yet. Please ask the school office to give you one.
         </p>
       </div>
     );
@@ -71,7 +71,7 @@ export function ExamForm({ sections }: { sections: SectionOption[] }) {
 
       <div>
         <label htmlFor="academic_year" className={labelClassName}>
-          Academic year
+          School year
         </label>
         <input
           id="academic_year"

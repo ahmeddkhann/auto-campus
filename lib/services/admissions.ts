@@ -17,6 +17,7 @@ import {
   submitAdmissionSchema,
   type AdmissionDocument,
 } from "@/validations/admission";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const DOCUMENTS_BUCKET = "documents";
 
@@ -36,7 +37,7 @@ export async function submitAdmission(input: unknown, files: File[]) {
   if (fileError) return fail(fileError);
   for (const file of files) {
     if (!(await contentMatchesType(file))) {
-      return fail(`"${file.name}" does not look like a valid ${file.type} file.`);
+      return fail(`"${file.name}" could not be opened. Please choose a JPG, PNG, WebP or PDF file.`);
     }
   }
 
@@ -59,7 +60,7 @@ export async function submitAdmission(input: unknown, files: File[]) {
     .select("id")
     .single();
   if (error || !created) {
-    return fail(error?.message ?? "Could not submit application.");
+    return fail(error ? plainError(error) : "Could not submit application.");
   }
 
   if (files.length > 0) {
@@ -119,10 +120,10 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     .eq("id", id)
     .maybeSingle();
   if (loadError || !admission) {
-    return fail(loadError?.message ?? "Admission not found.");
+    return fail(loadError ? plainError(loadError) : "Admission not found.");
   }
   if (admission.status !== "pending") {
-    return fail("Only pending applications can be approved.");
+    return fail("This application already has a decision.");
   }
 
   const { data: section, error: sectionError } = await admin
@@ -132,7 +133,7 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     .maybeSingle();
   if (sectionError || !section) return fail("Section not found.");
   if (section.class_id !== admission.class_id) {
-    return fail("Selected section must belong to the applied class.");
+    return fail("Please choose a section of the class the student applied for.");
   }
 
   // Claimed before the student is created, so two clicks cannot make two.
@@ -146,9 +147,9 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     .eq("id", id)
     .eq("status", "pending")
     .select("id");
-  if (claimError) return fail(claimError.message);
+  if (claimError) return fail(plainError(claimError));
   if (claimed.length === 0) {
-    return fail("Only pending applications can be approved.");
+    return fail("This application already has a decision.");
   }
 
   const { data: student, error: studentError } = await admin
@@ -176,7 +177,7 @@ export async function approveAdmission(actor: Actor, input: unknown) {
     if (undoError) {
       console.error("Reopening an admission failed:", undoError.message);
     }
-    return fail(studentError?.message ?? "Could not create student.");
+    return fail(studentError ? plainError(studentError) : "Could not create student.");
   }
 
   try {
@@ -205,10 +206,10 @@ export async function rejectAdmission(actor: Actor, input: unknown) {
     .eq("id", id)
     .maybeSingle();
   if (loadError || !admission) {
-    return fail(loadError?.message ?? "Admission not found.");
+    return fail(loadError ? plainError(loadError) : "Admission not found.");
   }
   if (admission.status !== "pending") {
-    return fail("Only pending applications can be rejected.");
+    return fail("This application already has a decision.");
   }
 
   const { data: rejected, error } = await admin
@@ -222,9 +223,9 @@ export async function rejectAdmission(actor: Actor, input: unknown) {
     .eq("id", id)
     .eq("status", "pending")
     .select("id");
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
   if (rejected.length === 0) {
-    return fail("Only pending applications can be rejected.");
+    return fail("This application already has a decision.");
   }
 
   return done("Application rejected.", [

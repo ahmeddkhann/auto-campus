@@ -18,6 +18,7 @@ import {
   createStudentSchema,
   updateStudentSchema,
 } from "@/validations/student";
+import { plainError } from "@/lib/utils/plain-messages";
 
 function toStudentRow(data: z.output<typeof createStudentSchema>) {
   const vehicleId = data.vehicle_id || null;
@@ -51,7 +52,7 @@ export async function createStudent(actor: Actor, input: unknown) {
     .single();
 
   if (error || !student) {
-    return fail(error?.message ?? "Could not create student.");
+    return fail(error ? plainError(error) : "Could not create student.");
   }
 
   try {
@@ -91,7 +92,7 @@ export async function updateStudent(actor: Actor, input: unknown) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   try {
     await syncStudentSubjectsFromSection(id, section_id);
@@ -112,7 +113,7 @@ export async function deleteStudent(actor: Actor, input: { id: unknown }) {
   const admin = createSupabaseAdmin();
   await admin.from("student_subjects").delete().eq("student_id", id);
   const { error } = await admin.from("students").delete().eq("id", id);
-  if (error) return fail(error.message, pages);
+  if (error) return fail(plainError(error), pages);
 
   return done("Student deleted.", pages);
 }

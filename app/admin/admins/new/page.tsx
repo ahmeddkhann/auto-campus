@@ -11,8 +11,8 @@ export default function NewAdminPage() {
         ← Back to admins
       </Link>
       <p className="text-sm text-zinc-500">
-        Create an admin account and email them their login credentials. They
-        will need OTP verification when signing in.
+        Create a login for another admin. We email them their password. Each time they
+        sign in, they also enter a code from their email.
       </p>
       <AdminCreateForm />
     </div>

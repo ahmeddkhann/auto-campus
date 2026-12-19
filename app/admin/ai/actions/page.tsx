@@ -57,7 +57,7 @@ export default async function AiActionsPage() {
 
       <section className={cardClassName} aria-labelledby="log">
         <h2 id="log" className="text-base font-semibold">
-          Action log
+          AI requests
         </h2>
         {actions.length === 0 ? (
           <p className="mt-3 text-sm text-zinc-500">

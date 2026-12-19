@@ -15,6 +15,7 @@ import {
   createMaintenanceSchema,
   updateMaintenanceSchema,
 } from "@/validations/maintenance";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const PAGES = ["/admin/maintenance"];
 
@@ -37,7 +38,7 @@ export async function createMaintenanceCost(actor: Actor, input: unknown) {
   const { error } = await createSupabaseAdmin()
     .from("maintenance_costs")
     .insert(toCostRow(parsed.data));
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Expense recorded.", PAGES);
 }
@@ -51,7 +52,7 @@ export async function updateMaintenanceCost(actor: Actor, input: unknown) {
     .from("maintenance_costs")
     .update({ ...toCostRow(parsed.data), updated_at: new Date().toISOString() })
     .eq("id", parsed.data.id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Expense updated.", PAGES);
 }
@@ -68,7 +69,7 @@ export async function deleteMaintenanceCost(
     .from("maintenance_costs")
     .delete()
     .eq("id", id);
-  if (error) return fail(error.message, PAGES);
+  if (error) return fail(plainError(error), PAGES);
 
   return done("Expense deleted.", PAGES);
 }

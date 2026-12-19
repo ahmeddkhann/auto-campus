@@ -14,6 +14,7 @@ import {
   bulkStudentAttendanceSchema,
   bulkTeacherAttendanceSchema,
 } from "@/validations/attendance";
+import { plainError } from "@/lib/utils/plain-messages";
 
 export async function saveTeacherAttendance(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
@@ -44,7 +45,7 @@ export async function saveTeacherAttendance(actor: Actor, input: unknown) {
       : await admin
           .from("teacher_attendance")
           .insert({ teacher_id: entry.teacher_id, date, ...mark });
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   return done("Attendance saved.", [
@@ -65,7 +66,7 @@ export async function saveStudentAttendance(actor: Actor, input: unknown) {
   const { date, section_id, entries } = parsed.data;
   if (!(await isActiveHeadOfSection(teacherId, section_id))) {
     return fail(
-      "Only the active head teacher can mark attendance for this section."
+      "Only the head teacher of this section can mark attendance."
     );
   }
 
@@ -79,7 +80,7 @@ export async function saveStudentAttendance(actor: Actor, input: unknown) {
       "id",
       entries.map((entry) => entry.student_id)
     );
-  if (studentsError) return fail(studentsError.message);
+  if (studentsError) return fail(plainError(studentsError));
   const allowed = new Set((sectionStudents ?? []).map((s) => s.id));
   if (allowed.size !== entries.length) {
     return fail("One or more students are not in this section.");
@@ -107,7 +108,7 @@ export async function saveStudentAttendance(actor: Actor, input: unknown) {
       : await admin
           .from("student_attendance")
           .insert({ student_id: entry.student_id, date, ...mark });
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   return done("Student attendance saved.", [

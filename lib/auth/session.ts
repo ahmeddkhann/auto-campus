@@ -87,7 +87,7 @@ export async function requireAdmin() {
   const session = await getSession();
 
   if (!session || session.role !== "admin") {
-    throw new Error("Admin access required");
+    throw new Error("Only an admin can do this.");
   }
 
   return session;
@@ -97,7 +97,7 @@ export async function requireTeacher() {
   const session = await getSession();
 
   if (!session || session.role !== "teacher") {
-    throw new Error("Teacher access required");
+    throw new Error("Only a teacher can do this.");
   }
 
   return session;

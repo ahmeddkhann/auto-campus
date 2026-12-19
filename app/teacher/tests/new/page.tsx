@@ -25,7 +25,7 @@ export default async function NewTeacherTestPage() {
         ← Tests
       </Link>
       <p className="text-sm text-zinc-500">
-        Choose an assigned section and subject, then set total marks.
+        Choose the class and subject, and how many marks the test has.
       </p>
       <TestForm
         sections={sections.map((s) => ({

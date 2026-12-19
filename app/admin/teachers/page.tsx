@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteTeacher } from "@/actions/teachers";
 import {
   buttonSecondaryClassName,
@@ -33,14 +34,14 @@ export default async function AdminTeachersPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Manage teacher accounts, section assignments, and subjects.
+          All teachers of the school, with the classes they teach.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/teachers/assignments"
             className={buttonSecondaryClassName}
           >
-            Assignment matrix
+            Who teaches what
           </Link>
           <PageActions href="/admin/teachers/new" label="Add teacher" />
         </div>
@@ -143,15 +144,12 @@ export default async function AdminTeachersPage({
                           >
                             Edit
                           </Link>
-                          <form action={deleteTeacher}>
-                            <input type="hidden" name="id" value={teacher.id} />
-                            <button
-                              type="submit"
-                              className={`${buttonSecondaryClassName} text-red-600`}
-                            >
-                              Delete
-                            </button>
-                          </form>
+                          <ConfirmButton
+                            action={deleteTeacher}
+                            fields={{ id: teacher.id }}
+                            question={`Delete ${profile?.full_name ?? "this teacher"}?`}
+                            detail="Their login is deleted too. This cannot be undone."
+                          />
                         </div>
                       </td>
                     </tr>

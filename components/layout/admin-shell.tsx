@@ -37,7 +37,7 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/scholarships")) return "Scholarships";
   if (pathname.startsWith("/admin/fines")) return "Fines";
   if (pathname.startsWith("/admin/fees/structures")) return "Tuition fees";
-  if (pathname.startsWith("/admin/fees/generate")) return "Generate fees";
+  if (pathname.startsWith("/admin/fees/generate")) return "Create monthly fees";
   if (pathname.startsWith("/admin/fees/collection")) return "Fee collection";
   if (pathname.startsWith("/admin/fees/reminders")) return "Fee reminders";
   if (pathname.startsWith("/admin/fees/reports")) return "Fee reports";

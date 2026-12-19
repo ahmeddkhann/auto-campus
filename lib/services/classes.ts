@@ -15,6 +15,7 @@ import {
   sectionSchema,
   sectionUpdateSchema,
 } from "@/validations/class";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const PAGES = ["/admin/classes"];
 
@@ -30,7 +31,7 @@ export async function createSection(actor: Actor, input: unknown) {
     return fail(
       isDuplicate(error)
         ? "That section already exists for this class."
-        : error.message
+        : plainError(error)
     );
   }
 
@@ -46,7 +47,7 @@ export async function updateSection(actor: Actor, input: unknown) {
     .from("sections")
     .update({ name: parsed.data.name })
     .eq("id", parsed.data.id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Section updated.", PAGES);
 }
@@ -60,7 +61,7 @@ export async function deleteSection(actor: Actor, input: { id: unknown }) {
     .from("sections")
     .delete()
     .eq("id", id);
-  if (error) return fail(error.message, PAGES);
+  if (error) return fail(plainError(error), PAGES);
 
   return done("Section deleted.", PAGES);
 }
@@ -83,7 +84,7 @@ export async function saveAdmissionRules(actor: Actor, input: unknown) {
       return fail(
         error.message.includes("classes_age_range_check")
           ? "The youngest age is above the oldest."
-          : error.message
+          : plainError(error)
       );
     }
     if (data.length === 0) return fail("Class not found.");
@@ -94,7 +95,7 @@ export async function saveAdmissionRules(actor: Actor, input: unknown) {
       .update({ capacity })
       .eq("id", section_id)
       .eq("class_id", class_id);
-    if (error) return fail(error.message, PAGES);
+    if (error) return fail(plainError(error), PAGES);
   }
   return done("Admission rules saved.", PAGES);
 }

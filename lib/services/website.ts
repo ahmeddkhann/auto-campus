@@ -25,7 +25,7 @@ import { siteContentSchema } from "@/validations/website";
 export async function saveWebsite(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
   const parsed = siteContentSchema.safeParse(input);
-  if (!parsed.success) return invalid(parsed.error, "Invalid settings.");
+  if (!parsed.success) return invalid(parsed.error, "Please check what you filled in.");
   const site = parsed.data;
 
   const existing = await getSiteSettings();

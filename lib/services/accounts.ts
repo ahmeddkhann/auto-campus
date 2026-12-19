@@ -2,6 +2,7 @@ import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Actor } from "@/lib/services/core";
+import { plainError } from "@/lib/utils/plain-messages";
 
 /** Creates a login and its profile. The caller checks permission first. */
 export async function createAccount(
@@ -25,7 +26,7 @@ export async function createAccount(
     if (error?.message.toLowerCase().includes("already")) {
       return { error: "An account with this email already exists." };
     }
-    return { error: error?.message ?? `Could not create ${role} account.` };
+    return { error: plainError(error, "The account could not be created. Please try again.") };
   }
 
   const { error: profileError } = await admin.from("profiles").insert({
@@ -38,7 +39,7 @@ export async function createAccount(
 
   if (profileError) {
     await admin.auth.admin.deleteUser(data.user.id);
-    return { error: profileError.message };
+    return { error: plainError(profileError) };
   }
 
   return { id: data.user.id };

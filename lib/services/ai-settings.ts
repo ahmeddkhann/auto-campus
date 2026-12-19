@@ -29,7 +29,7 @@ import { aiKeySchema, aiProviderSchema, aiSettingsSchema } from "@/validations/a
 const CHANGED: ChangedPage[] = [{ layout: "/admin" }, { layout: "/" }];
 
 const NO_SECRET =
-  "The server has no AI_KEYS_SECRET yet, so keys cannot be stored safely. Please add it first.";
+  "The key cannot be saved yet, because one server setting is missing. Please ask the person who manages this website to add AI_KEYS_SECRET.";
 
 export async function saveAiSettings(actor: Actor, input: unknown) {
   requireRole(actor, "admin");

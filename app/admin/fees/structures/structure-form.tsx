@@ -24,7 +24,7 @@ export function FeeStructureForm({
 
   return (
     <form action={formAction} className={`${cardClassName} space-y-4`}>
-      <h3 className="text-base font-semibold">Add fee structure</h3>
+      <h3 className="text-base font-semibold">Add a tuition fee</h3>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -65,7 +65,7 @@ export function FeeStructureForm({
         </div>
         <div>
           <label htmlFor="academic_year" className={labelClassName}>
-            Academic year
+            School year
           </label>
           <input
             id="academic_year"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteVehicle } from "@/actions/vehicles";
 import {
   buttonSecondaryClassName,
@@ -17,8 +18,8 @@ export default async function AdminVehiclesPage() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Transport vehicles own the monthly transport fee. Assign a student to a
-        vehicle to bill that fee when generating monthly fees.
+        School buses and vans, each with a monthly fee. Students who use a vehicle pay
+        its fee together with their monthly fees.
       </p>
 
       <VehicleForm mode="create" />
@@ -64,15 +65,11 @@ export default async function AdminVehiclesPage() {
                         >
                           Edit
                         </Link>
-                        <form action={deleteVehicle}>
-                          <input type="hidden" name="id" value={vehicle.id} />
-                          <button
-                            type="submit"
-                            className={`${buttonSecondaryClassName} text-red-600`}
-                          >
-                            Delete
-                          </button>
-                        </form>
+                        <ConfirmButton
+                          action={deleteVehicle}
+                          fields={{ id: vehicle.id }}
+                          question={`Delete ${vehicle.name}?`}
+                        />
                       </div>
                     </td>
                   </tr>

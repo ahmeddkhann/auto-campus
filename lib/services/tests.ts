@@ -13,6 +13,7 @@ import {
   createTestSchema,
   updateTestSchema,
 } from "@/validations/test";
+import { plainError } from "@/lib/utils/plain-messages";
 
 export async function createTest(actor: Actor, input: unknown) {
   const teacherId = await teacherIdOf(actor);
@@ -39,7 +40,7 @@ export async function createTest(actor: Actor, input: unknown) {
     })
     .select("id")
     .single();
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Test created.", ["/teacher/tests", "/teacher"], { id: data.id });
 }
@@ -67,7 +68,7 @@ export async function updateTest(
     })
     .eq("id", input.test_id)
     .eq("teacher_id", teacherId);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Test updated.", [
     "/teacher/tests",
@@ -112,7 +113,7 @@ export async function saveTestMarks(
       : await admin
           .from("test_marks")
           .insert({ test_id: testId, student_id: entry.student_id, ...marks });
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   return done("Marks saved.", [`/teacher/tests/${testId}`, "/teacher/tests"]);

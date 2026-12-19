@@ -46,7 +46,7 @@ export function TestForm({
     return (
       <div className={cardClassName}>
         <p className="text-sm text-zinc-500">
-          You need at least one assigned section before creating a test.
+          You have no classes yet. Please ask the school office to give you one.
         </p>
       </div>
     );

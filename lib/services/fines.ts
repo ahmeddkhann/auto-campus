@@ -10,6 +10,7 @@ import {
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { imposeFineSchema } from "@/validations/fine";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const PAGES = ["/admin/fines"];
 
@@ -25,7 +26,7 @@ export async function imposeFine(actor: Actor, input: unknown) {
     imposed_by: actor.userId,
     is_paid: false,
   });
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Fine imposed.", PAGES);
 }
@@ -40,7 +41,7 @@ export async function markFinePaid(actor: Actor, input: { id: unknown }) {
     .from("student_fines")
     .update({ is_paid: true, paid_at: now, updated_at: now })
     .eq("id", id);
-  if (error) return fail(error.message, PAGES);
+  if (error) return fail(plainError(error), PAGES);
 
   return done("Fine marked as paid.", PAGES);
 }

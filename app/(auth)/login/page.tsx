@@ -14,8 +14,7 @@ export default function LoginPage() {
     <>
       <h1 className="mb-2 text-center text-2xl font-bold">Welcome back</h1>
       <p className="mb-6 text-center text-sm text-zinc-500">
-        Sign in with your email and password. Admins will receive a 6-digit
-        verification code; teachers go straight to their dashboard.
+        Enter your email and password. Admins also get a 6-digit code by email.
       </p>
 
       {state?.error && (

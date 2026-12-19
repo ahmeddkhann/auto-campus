@@ -24,7 +24,7 @@ export default async function NewPaperPage() {
     !settings.provider || !isFeatureOn(settings, "papers")
       ? "AI is switched off. An admin can switch it on in AI settings. Tests can still be created by hand."
       : subjects.length === 0
-        ? "You need at least one assigned subject before making a paper."
+        ? "You have no subjects yet. Please ask the school office to give you one."
         : null;
   const reads = settings.provider
     ? PROVIDERS[settings.provider].models[settings.level].reads

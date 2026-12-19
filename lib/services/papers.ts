@@ -21,6 +21,7 @@ import { createTest } from "@/lib/services/tests";
 import { removeMaterial, uploadMaterial } from "@/lib/storage/study-material";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { contentMatchesType } from "@/lib/utils/file-type";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const WEAK_PERCENT = 50;
 /** About 100 pages. More would cost a lot and often not fit. */
@@ -157,7 +158,7 @@ export async function generatePaper(actor: Actor, input: unknown, file: File | n
     .single();
   if (error) {
     await removeMaterial(source_path);
-    return fail(error.message);
+    return fail(plainError(error));
   }
   return done("Paper created.", ["/teacher/papers"], { id: data.id });
 }
@@ -182,7 +183,7 @@ export async function updatePaper(actor: Actor, input: unknown) {
     .update({ title, questions, total_marks: total, updated_at: new Date().toISOString() })
     .eq("id", paper_id)
     .eq("teacher_id", teacherId);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
   return done("Paper saved.", ["/teacher/papers", `/teacher/papers/${paper_id}`]);
 }
 
@@ -218,7 +219,7 @@ export async function savePaperAsTest(
     .select("id");
   if (error || data.length === 0) {
     await supabase.from("tests").delete().eq("id", result.data.id);
-    return fail(error?.message ?? "This paper is already saved as a test.");
+    return fail(error ? plainError(error) : "This paper is already saved as a test.");
   }
   return done(
     "Saved as a test.",
@@ -237,7 +238,7 @@ export async function deletePaper(actor: Actor, { paper_id }: { paper_id: string
     .eq("teacher_id", teacherId)
     .select("source_path")
     .maybeSingle();
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
   if (!data) return fail(NOT_FOUND);
   await removeMaterial(data.source_path);
   return done("Paper deleted.", ["/teacher/papers"]);

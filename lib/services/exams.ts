@@ -10,6 +10,7 @@ import {
 } from "@/lib/services/teacher";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { bulkExamMarksSchema, createExamSchema } from "@/validations/exam";
+import { plainError } from "@/lib/utils/plain-messages";
 
 export async function createExam(actor: Actor, input: unknown) {
   const teacherId = await teacherIdOf(actor);
@@ -31,7 +32,7 @@ export async function createExam(actor: Actor, input: unknown) {
     })
     .select("id")
     .single();
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Exam created.", ["/teacher/exams", "/teacher"], { id: data.id });
 }
@@ -52,7 +53,7 @@ export async function saveExamMarks(
 
   for (const entry of parsed.data.entries) {
     if (entry.obtained_marks > entry.total_marks) {
-      return fail("Obtained marks cannot exceed total marks for any row.");
+      return fail("A student's marks cannot be higher than the total marks.");
     }
     try {
       await assertTeacherTeachesSubject(
@@ -91,7 +92,7 @@ export async function saveExamMarks(
           subject_id: entry.subject_id,
           ...marks,
         });
-    if (error) return fail(error.message);
+    if (error) return fail(plainError(error));
   }
 
   return done("Exam marks saved.", [

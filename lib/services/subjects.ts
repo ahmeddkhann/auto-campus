@@ -11,6 +11,7 @@ import {
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { subjectSchema, subjectUpdateSchema } from "@/validations/subject";
+import { plainError } from "@/lib/utils/plain-messages";
 
 const PAGES = ["/admin/subjects"];
 
@@ -27,7 +28,7 @@ export async function createSubject(actor: Actor, input: unknown) {
     return fail(
       isDuplicate(error)
         ? "A subject with that code already exists."
-        : error.message
+        : plainError(error)
     );
   }
 
@@ -46,7 +47,7 @@ export async function updateSubject(actor: Actor, input: unknown) {
       code: parsed.data.code.toUpperCase(),
     })
     .eq("id", parsed.data.id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Subject updated.", PAGES);
 }
@@ -60,7 +61,7 @@ export async function deleteSubject(actor: Actor, input: { id: unknown }) {
     .from("subjects")
     .delete()
     .eq("id", id);
-  if (error) return fail(error.message, PAGES);
+  if (error) return fail(plainError(error), PAGES);
 
   return done("Subject deleted.", PAGES);
 }

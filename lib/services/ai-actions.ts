@@ -114,7 +114,7 @@ export async function confirmAction(
   if (!claimed.length) {
     return fail(
       action.status === "proposed"
-        ? "This preview is too old. Please ask for it again."
+        ? "This waited too long and can no longer be confirmed. Please ask for it again."
         : "This action was already handled."
     );
   }

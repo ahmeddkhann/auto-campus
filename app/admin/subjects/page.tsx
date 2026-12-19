@@ -1,6 +1,6 @@
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteSubject } from "@/actions/subjects";
 import {
-  buttonSecondaryClassName,
   cardClassName,
 } from "@/components/ui/field";
 import { listSubjects } from "@/lib/dal/subjects";
@@ -15,7 +15,7 @@ export default async function AdminSubjectsPage() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Manage subjects used for teacher assignments and student enrollment.
+        The subjects your school teaches.
       </p>
 
       <SubjectForm />
@@ -42,15 +42,11 @@ export default async function AdminSubjectsPage() {
                     <td className="px-3 py-3 font-medium">{subject.name}</td>
                     <td className="px-3 py-3">{subject.code}</td>
                     <td className="px-3 py-3">
-                      <form action={deleteSubject}>
-                        <input type="hidden" name="id" value={subject.id} />
-                        <button
-                          type="submit"
-                          className={`${buttonSecondaryClassName} text-red-600`}
-                        >
-                          Delete
-                        </button>
-                      </form>
+                      <ConfirmButton
+                        action={deleteSubject}
+                        fields={{ id: subject.id }}
+                        question={`Delete ${subject.name}?`}
+                      />
                     </td>
                   </tr>
                 ))}

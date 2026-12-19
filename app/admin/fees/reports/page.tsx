@@ -20,7 +20,7 @@ export default async function FeeReportsPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Collected vs outstanding fees for the selected period.
+          How much was paid and how much is still owed in the chosen months.
         </p>
         <Link
           href="/admin/fees/structures"

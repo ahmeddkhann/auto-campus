@@ -17,6 +17,7 @@ import {
   supportStaffSchema,
   supportStaffUpdateSchema,
 } from "@/validations/staff";
+import { plainError } from "@/lib/utils/plain-messages";
 
 function toStaffRow(data: z.output<typeof supportStaffSchema>) {
   return {
@@ -35,7 +36,7 @@ export async function createSupportStaff(actor: Actor, input: unknown) {
   const { error } = await createSupabaseAdmin()
     .from("support_staff")
     .insert(toStaffRow(parsed.data));
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Support staff added.", ["/admin/staff"]);
 }
@@ -49,7 +50,7 @@ export async function updateSupportStaff(actor: Actor, input: unknown) {
     .from("support_staff")
     .update({ ...toStaffRow(parsed.data), updated_at: new Date().toISOString() })
     .eq("id", parsed.data.id);
-  if (error) return fail(error.message);
+  if (error) return fail(plainError(error));
 
   return done("Support staff updated.", [
     "/admin/staff",
@@ -67,7 +68,7 @@ export async function deleteSupportStaff(actor: Actor, input: { id: unknown }) {
     .from("support_staff")
     .delete()
     .eq("id", id);
-  if (error) return fail(error.message, pages);
+  if (error) return fail(plainError(error), pages);
 
   return done("Support staff deleted.", pages);
 }
@@ -111,7 +112,7 @@ export async function savePrincipal(
     : await admin.from("principal").insert(payload);
   if (error) {
     await avatar.rollback();
-    return fail(error.message);
+    return fail(plainError(error));
   }
   await avatar.commit();
 

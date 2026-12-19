@@ -3,7 +3,7 @@
 import { adminActor } from "@/lib/dal/auth";
 import * as subjects from "@/lib/services/subjects";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 export async function createSubject(
   _prev: ActionState,
@@ -30,8 +30,11 @@ export async function updateSubject(
   );
 }
 
-export async function deleteSubject(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteSubject(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await subjects.deleteSubject(await adminActor(), { id: formData.get("id") })
   );
 }

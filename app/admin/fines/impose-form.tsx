@@ -24,7 +24,7 @@ export function ImposeFineForm({
 
   return (
     <form action={formAction} className={`${cardClassName} space-y-4`}>
-      <h3 className="text-base font-semibold">Impose fine</h3>
+      <h3 className="text-base font-semibold">Add fine</h3>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -75,7 +75,7 @@ export function ImposeFineForm({
         </div>
       </div>
       <button type="submit" disabled={pending} className={buttonPrimaryClassName}>
-        {pending ? "Saving..." : "Impose fine"}
+        {pending ? "Saving..." : "Add fine"}
       </button>
     </form>
   );

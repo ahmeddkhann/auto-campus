@@ -36,11 +36,11 @@ export default async function TeacherSalaryPage() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Your base salary and payment history. This page is read-only.
+        Your monthly salary and the payments you received.
       </p>
 
       <div className={cardClassName}>
-        <p className="text-sm text-zinc-500">Monthly base salary</p>
+        <p className="text-sm text-zinc-500">Monthly salary</p>
         <p className="mt-1 text-3xl font-semibold">
           {Number(context.salary ?? 0).toLocaleString()}
         </p>

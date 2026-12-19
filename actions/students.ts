@@ -6,7 +6,7 @@ import { adminActor } from "@/lib/dal/auth";
 import * as guardians from "@/lib/services/guardians";
 import * as students from "@/lib/services/students";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 function readStudentForm(formData: FormData) {
   return {
@@ -50,8 +50,11 @@ export async function updateStudent(
   );
 }
 
-export async function deleteStudent(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteStudent(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await students.deleteStudent(await adminActor(), { id: formData.get("id") })
   );
 }

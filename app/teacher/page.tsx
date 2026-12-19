@@ -25,7 +25,7 @@ export default async function TeacherDashboardPage() {
 
   const cards = [
     {
-      label: "Assigned sections",
+      label: "My classes",
       value: sections.length,
       href: "/teacher/classes",
     },
@@ -46,13 +46,13 @@ export default async function TeacherDashboardPage() {
       <div>
         <h2 className="text-xl font-semibold">Overview</h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Your assigned classes, assessments, and attendance tools.
+          Your classes, tests and attendance in one place.
         </p>
       </div>
 
       {headSections.length > 0 ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
-          You are the active head teacher for{" "}
+          You are head teacher of{" "}
           {headSections
             .map((s) => `${s.className} – ${s.sectionName}`)
             .join(", ")}

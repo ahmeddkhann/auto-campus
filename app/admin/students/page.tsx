@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteStudent } from "@/actions/students";
 import {
   buttonSecondaryClassName,
@@ -33,8 +34,7 @@ export default async function AdminStudentsPage({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Manage student records. Enrollment emails confirm school placement
-          without login credentials.
+          All students of the school. A new student gets a welcome email.
         </p>
         <PageActions href="/admin/students/new" label="Add student" />
       </div>
@@ -129,15 +129,12 @@ export default async function AdminStudentsPage({
                           >
                             View / Edit
                           </Link>
-                          <form action={deleteStudent}>
-                            <input type="hidden" name="id" value={student.id} />
-                            <button
-                              type="submit"
-                              className={`${buttonSecondaryClassName} text-red-600`}
-                            >
-                              Delete
-                            </button>
-                          </form>
+                          <ConfirmButton
+                            action={deleteStudent}
+                            fields={{ id: student.id }}
+                            question={`Delete ${student.full_name}?`}
+                            detail="This cannot be undone. If the student only left the school, press Edit and set the status to Inactive instead."
+                          />
                         </div>
                       </td>
                     </tr>

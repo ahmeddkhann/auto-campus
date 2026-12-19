@@ -3,7 +3,7 @@
 import { adminActor } from "@/lib/dal/auth";
 import * as scholarships from "@/lib/services/scholarships";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 export async function grantScholarship(
   _prev: ActionState,
@@ -19,8 +19,11 @@ export async function grantScholarship(
   );
 }
 
-export async function deactivateScholarship(formData: FormData): Promise<void> {
-  finishButton(
+export async function deactivateScholarship(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await scholarships.deactivateScholarship(await adminActor(), {
       id: formData.get("id"),
     })

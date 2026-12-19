@@ -1,3 +1,4 @@
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteMaintenanceCost } from "@/actions/maintenance";
 import { cardClassName, fieldClassName } from "@/components/ui/field";
 import {
@@ -31,7 +32,7 @@ export default async function MaintenancePage({
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Record facility and operations expenses and review monthly totals.
+        Write down what the school spends on repairs, bills and supplies, and see the total of each month.
       </p>
 
       <MaintenanceForm />
@@ -69,7 +70,7 @@ export default async function MaintenancePage({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={cardClassName}>
-          <h3 className="mb-2 text-base font-semibold">Filtered total</h3>
+          <h3 className="mb-2 text-base font-semibold">Total of this list</h3>
           <p className="text-2xl font-semibold">{filteredTotal.toFixed(2)}</p>
         </div>
         <div className={cardClassName}>
@@ -131,15 +132,11 @@ export default async function MaintenancePage({
                       {Number(row.amount).toFixed(2)}
                     </td>
                     <td className="px-3 py-3">
-                      <form action={deleteMaintenanceCost}>
-                        <input type="hidden" name="id" value={row.id} />
-                        <button
-                          type="submit"
-                          className="text-sm font-medium text-red-600 hover:underline"
-                        >
-                          Delete
-                        </button>
-                      </form>
+                      <ConfirmButton
+                        action={deleteMaintenanceCost}
+                        fields={{ id: row.id }}
+                        question="Delete this cost?"
+                      />
                     </td>
                   </tr>
                 ))}

@@ -10,6 +10,7 @@ import {
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { processSalariesSchema } from "@/validations/salary";
+import { plainError } from "@/lib/utils/plain-messages";
 
 /** Records salary payments for a month. Anyone already paid is skipped. */
 export async function processMonthlySalaries(actor: Actor, input: unknown) {
@@ -34,7 +35,7 @@ export async function processMonthlySalaries(actor: Actor, input: unknown) {
     });
     if (!error) created += 1;
     else if (isDuplicate(error)) skipped += 1;
-    else return fail(error.message);
+    else return fail(plainError(error));
   }
 
   return done(

@@ -22,7 +22,7 @@ export default async function TeacherTestsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          Create tests for your assigned sections and enter student marks.
+          Tests of your classes. Press Enter marks to fill in the results.
         </p>
         <PageActions href="/teacher/tests/new" label="Create test" tone="teacher" />
       </div>

@@ -16,7 +16,7 @@ export default async function PrincipalPage() {
         ← Back to staff
       </Link>
       <p className="text-sm text-zinc-500">
-        Maintain the school principal profile and base salary (no login).
+        The principal&apos;s details and monthly salary. The principal does not sign in here.
       </p>
       <PrincipalForm
         defaults={{

@@ -28,7 +28,7 @@ export function AssignTeacherForm({
   if (teachers.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
-        All teachers are already assigned, or create teachers first.
+        There is no other teacher to add. You can add new teachers under Teachers.
       </p>
     );
   }
@@ -67,7 +67,7 @@ export function AssignTeacherForm({
         </legend>
         {subjects.length === 0 ? (
           <p className="text-sm text-zinc-500">
-            Save section subjects above first.
+            Please choose and save the subjects above first.
           </p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">

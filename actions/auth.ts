@@ -31,6 +31,7 @@ import {
   setPendingAuthCookie,
 } from "@/lib/auth/session";
 import { roleHome, type UserRole } from "@/lib/auth/jwt";
+import { plainError } from "@/lib/utils/plain-messages";
 
 export type AuthState = { error: string } | null;
 
@@ -63,7 +64,7 @@ export async function login(
   if (!hasSupabaseEnv() || !hasServiceRoleEnv() || !hasSessionSecret()) {
     return {
       error:
-        "Authentication is not configured yet. Add the Supabase and session variables to .env.local.",
+        "Sign in is not set up yet. Please contact the person who manages this website.",
     };
   }
 
@@ -77,7 +78,7 @@ export async function login(
   });
 
   if (authError || !data.user) {
-    return { error: "Invalid email or password." };
+    return { error: "The email or password is not right. Please try again." };
   }
 
   // Step 2: Look up the application role.
@@ -90,7 +91,7 @@ export async function login(
 
   if (profileError || !profile || !isUserRole(profile.role)) {
     await supabase.auth.signOut();
-    return { error: "This account is not configured for access." };
+    return { error: "This account cannot sign in here. Please ask the school office." };
   }
 
   const emailLower = data.user.email?.toLowerCase() ?? email.toLowerCase();
@@ -138,7 +139,7 @@ export async function verifyOTP(
   if (!hasServiceRoleEnv() || !hasSessionSecret()) {
     return {
       error:
-        "Authentication is not configured yet. Add the Supabase and session variables to .env.local.",
+        "Sign in is not set up yet. Please contact the person who manages this website.",
     };
   }
 
@@ -146,14 +147,14 @@ export async function verifyOTP(
 
   if (!pending) {
     return {
-      error: "Your verification window expired. Please sign in again.",
+      error: "This took too long. Please sign in again.",
     };
   }
 
   const otp = await getLatestOTP(pending.email);
 
   if (!otp) {
-    return { error: "No verification code found. Please sign in again." };
+    return { error: "Your code could not be found. Please sign in again." };
   }
 
   if (otp.used) {
@@ -198,7 +199,7 @@ export async function signup(
   if (!hasServiceRoleEnv() || !hasSessionSecret()) {
     return {
       error:
-        "Authentication is not configured yet. Add the Supabase and session variables to .env.local.",
+        "Sign in is not set up yet. Please contact the person who manages this website.",
     };
   }
 
@@ -218,7 +219,12 @@ export async function signup(
     if (authError?.message.toLowerCase().includes("already")) {
       return { error: "An account with this email already exists." };
     }
-    return { error: authError?.message ?? "Could not create the account." };
+    return {
+      error: plainError(
+        authError,
+        "The account could not be created. Please try again."
+      ),
+    };
   }
 
   // Step 2: Create the matching profile record.

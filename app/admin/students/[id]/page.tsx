@@ -139,7 +139,7 @@ export default async function StudentDetailPage({
                     s?.code ? `${s.name} (${s.code})` : s?.name
                   )
                   .join(", ")
-              : "None yet — set subjects on the section"}
+              : "None yet. Choose the subjects of the section first."}
           </p>
         </div>
       </section>

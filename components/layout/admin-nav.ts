@@ -221,7 +221,7 @@ export const adminModules: AdminModule[] = [
       },
       {
         href: "/admin/fees/generate",
-        label: "Generate fees",
+        label: "Create monthly fees",
         icon: CreditCard,
         exact: true,
       },
@@ -311,7 +311,7 @@ export const adminModules: AdminModule[] = [
       },
       {
         href: "/admin/ai/actions",
-        label: "Action log",
+        label: "AI requests",
         icon: ClipboardCheck,
         exact: true,
       },

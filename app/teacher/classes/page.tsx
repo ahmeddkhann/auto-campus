@@ -29,13 +29,13 @@ export default async function TeacherClassesPage() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-500">
-        Sections assigned to you by the admin. Assignments are read-only here.
+        The classes you teach. Only the school office can change them.
       </p>
 
       {sections.length === 0 ? (
         <div className={cardClassName}>
           <p className="text-sm text-zinc-500">
-            You are not assigned to any sections yet.
+            You have no classes yet. Please ask the school office.
           </p>
         </div>
       ) : (

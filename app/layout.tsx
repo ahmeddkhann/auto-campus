@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Autocampus — School Management System",
   description:
-    "A comprehensive school management system for admissions, classes, attendance, assessments, and more.",
+    "Admissions, classes, attendance, tests and fees of your school in one place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

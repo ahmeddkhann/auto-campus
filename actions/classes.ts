@@ -3,7 +3,7 @@
 import { adminActor } from "@/lib/dal/auth";
 import * as classes from "@/lib/services/classes";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishButton, finishForm } from "@/lib/utils/form-action";
+import { finishForm } from "@/lib/utils/form-action";
 
 export async function createSection(
   _prev: ActionState,
@@ -29,8 +29,11 @@ export async function updateSection(
   );
 }
 
-export async function deleteSection(formData: FormData): Promise<void> {
-  finishButton(
+export async function deleteSection(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
     await classes.deleteSection(await adminActor(), { id: formData.get("id") })
   );
 }
