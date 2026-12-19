@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createSupportStaff, updateSupportStaff } from "@/actions/staff";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,7 +8,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function SupportStaffForm({
   mode,
@@ -26,13 +24,10 @@ export function SupportStaffForm({
   };
 }) {
   const action = mode === "create" ? createSupportStaff : updateSupportStaff;
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    action,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(action);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
       {defaults?.id ? <input type="hidden" name="id" value={defaults.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">

@@ -10,6 +10,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { MAX_QUESTION, namesIn, type ChatMessage } from "@/lib/ai/chat-message";
 import { unmask, type MaskNames } from "@/lib/ai/mask";
 import type { ActionState } from "@/lib/utils/action-state";
+import { SITE_TEXT, sayIn, type Language } from "@/lib/website/words";
 
 const iconButton =
   "rounded-lg p-2 text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800";
@@ -22,6 +23,8 @@ export type ChatPanelProps = {
   examples: string[];
   /** Colours of the buttons and of the person's own messages. */
   accentClassName: string;
+  /** The language of the buttons. Answers follow the question. */
+  lang?: Language;
   /** Something to show above the chat. `onLeave` clears it. */
   Bar?: ComponentType<{ onLeave: () => void }>;
 };
@@ -32,9 +35,11 @@ export function ChatPanel({
   intro,
   examples,
   accentClassName,
+  lang = "en",
   Bar,
   onClose,
 }: ChatPanelProps & { onClose: () => void }) {
+  const t = SITE_TEXT[lang].chat;
   const { messages, setMessages, sendMessage, status, error, stop, clearError } =
     useChat<ChatMessage>({
       transport: new DefaultChatTransport({ api }),
@@ -94,14 +99,14 @@ export function ChatPanel({
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-1 border-b border-zinc-200 py-2 pr-2 pl-4 dark:border-zinc-800">
-        <h2 className="mr-auto font-semibold">{title}</h2>
+      <header className="flex items-center gap-1 border-b border-zinc-200 py-2 pe-2 ps-4 dark:border-zinc-800">
+        <h2 className="me-auto font-semibold">{title}</h2>
         {messages.length > 0 ? (
           <button
             type="button"
             className={iconButton}
-            aria-label="Start a new chat"
-            title="Start a new chat"
+            aria-label={t.restart}
+            title={t.restart}
             onClick={() => {
               clear();
               box.current?.focus();
@@ -110,7 +115,7 @@ export function ChatPanel({
             <RotateCcw className="h-4 w-4" />
           </button>
         ) : null}
-        <button type="button" className={iconButton} aria-label="Close chat" onClick={onClose}>
+        <button type="button" className={iconButton} aria-label={t.close} onClick={onClose}>
           <X className="h-5 w-5" />
         </button>
       </header>
@@ -136,7 +141,7 @@ export function ChatPanel({
                   setQuestion(example);
                   box.current?.focus();
                 }}
-                className="block w-full rounded-lg border border-zinc-200 px-3 py-2 text-left hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+                className="block w-full rounded-lg border border-zinc-200 px-3 py-2 text-start hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
               >
                 {example}
               </button>
@@ -150,21 +155,23 @@ export function ChatPanel({
             message={message}
             names={names}
             finished={!busy || index < messages.length - 1}
+            noAnswer={t.noAnswer}
             accentClassName={accentClassName}
             onOutcome={saveOutcome}
           />
         ))}
-        {busy ? <p className="animate-pulse text-zinc-500">Working on it…</p> : null}
+        {busy ? <p className="animate-pulse text-zinc-500">{t.working}</p> : null}
         {error ? (
           <FormAlert
-            error={
+            error={sayIn(
+              lang,
               error instanceof TypeError
                 ? "There is no connection. Please try again."
                 : // A server that is down answers with a page or code, not a sentence.
                   /^[A-Z][^<>{}]{5,300}$/.test(error.message)
                   ? error.message
                   : "Something went wrong. Please try again in a moment."
-            }
+            )}
           />
         ) : null}
       </div>
@@ -182,8 +189,8 @@ export function ChatPanel({
             rows={2}
             value={question}
             maxLength={MAX_QUESTION}
-            aria-label="Your message"
-            placeholder="Write a message"
+            aria-label={t.write}
+            placeholder={t.write}
             onChange={(event) => setQuestion(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -195,17 +202,17 @@ export function ChatPanel({
             className="max-h-40 w-full resize-none rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-base outline-none focus:border-focus focus:ring-2 focus:ring-focus/20 sm:text-sm dark:border-zinc-700"
           />
           {busy ? (
-            <button type="button" aria-label="Stop" className={`${sendButton} ${accentClassName}`} onClick={() => void stop()}>
+            <button type="button" aria-label={t.stop} className={`${sendButton} ${accentClassName}`} onClick={() => void stop()}>
               <Square className="h-4 w-4" />
             </button>
           ) : (
-            <button type="submit" aria-label="Send" disabled={!question.trim()} className={`${sendButton} ${accentClassName}`}>
+            <button type="submit" aria-label={t.send} disabled={!question.trim()} className={`${sendButton} ${accentClassName}`}>
               <SendHorizontal className="h-4 w-4" />
             </button>
           )}
         </div>
         <p className="mt-2 text-xs text-zinc-500">
-          AI can make mistakes. Please check important details.
+          {t.careful}
         </p>
       </form>
     </div>
@@ -219,12 +226,14 @@ function Message({
   message: { role, parts },
   names,
   finished,
+  noAnswer,
   accentClassName,
   onOutcome,
 }: {
   message: ChatMessage;
   names: MaskNames;
   finished: boolean;
+  noAnswer: string;
   accentClassName: string;
   onOutcome: (id: string, outcome: NonNullable<ActionState>) => void;
 }) {
@@ -233,7 +242,7 @@ function Message({
   );
   if (shown.length === 0) {
     return finished ? (
-      <p className="text-zinc-500">There was no answer. Please ask again.</p>
+      <p className="text-zinc-500">{noAnswer}</p>
     ) : null;
   }
   // The preview belongs below the text that announces it.
@@ -244,9 +253,10 @@ function Message({
       {texts.map((part, index) => (
         <p
           key={index}
+          dir="auto"
           className={`w-fit break-words whitespace-pre-wrap ${
             role === "user"
-              ? `ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 ${accentClassName}`
+              ? `ms-auto max-w-[85%] rounded-2xl rounded-ee-sm px-3 py-2 ${accentClassName}`
               : "max-w-full"
           }`}
         >

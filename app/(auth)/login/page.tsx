@@ -1,14 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
-
-import { login, type AuthState } from "@/actions/auth";
+import { login } from "@/actions/auth";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export default function LoginPage() {
-  const [state, formAction, pending] = useActionState<AuthState, FormData>(
-    login,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(login);
 
   return (
     <>
@@ -26,7 +22,7 @@ export default function LoginPage() {
         </p>
       )}
 
-      <form action={formAction} className="space-y-4">
+      <form {...formProps} className="space-y-4">
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-medium">
             Email

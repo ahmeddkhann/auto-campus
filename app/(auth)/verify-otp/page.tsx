@@ -1,15 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-
-import { verifyOTP, type AuthState } from "@/actions/auth";
+import { verifyOTP } from "@/actions/auth";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export default function VerifyOTPPage() {
-  const [state, formAction, pending] = useActionState<AuthState, FormData>(
-    verifyOTP,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(verifyOTP);
 
   return (
     <>
@@ -27,7 +23,7 @@ export default function VerifyOTPPage() {
         </p>
       )}
 
-      <form action={formAction} className="space-y-5">
+      <form {...formProps} className="space-y-5">
         <input
           name="code"
           type="text"

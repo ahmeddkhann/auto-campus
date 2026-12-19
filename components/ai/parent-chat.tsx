@@ -11,34 +11,39 @@ import {
 import { ChatWidget } from "@/components/ai/chat-widget";
 import { fieldClassName, labelClassName } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { SITE_TEXT, sayIn, type Language } from "@/lib/website/words";
 
 const ACCENT =
   "bg-linear-to-r/srgb from-brand-from to-brand-to text-brand-on ring-1 ring-inset ring-black/10 hover:opacity-95 dark:ring-white/15";
 const textButton = "font-medium text-brand-text hover:underline";
 
-const EXAMPLES = [
-  "How do I apply for admission?",
-  "How can I contact the school?",
-  "How did my child do in the last tests?",
-];
-
 /** The chat on the public website. */
-export function ParentChat({ school }: { school: string }) {
+export function ParentChat({ school, lang }: { school: string; lang: Language }) {
+  const t = SITE_TEXT[lang].chat;
   return (
     <ChatWidget
-      button="Ask us"
+      button={t.button}
       accentClassName={ACCENT}
       api="/api/parent-chat"
-      title={`Ask ${school}`}
-      intro="Ask anything about the school. For your own child's results and attendance, show first that you are the guardian."
-      examples={EXAMPLES}
-      Bar={ChildBar}
+      title={t.title(school)}
+      intro={t.intro}
+      examples={t.examples}
+      lang={lang}
+      Bar={CHILD_BAR[lang]}
     />
   );
 }
 
+type BarProps = { onLeave: () => void };
+// Fixed components, so that the chat does not start again on every render.
+const CHILD_BAR: Record<Language, (props: BarProps) => React.ReactNode> = {
+  en: (props) => <ChildBar {...props} lang="en" />,
+  ur: (props) => <ChildBar {...props} lang="ur" />,
+};
+
 /** Shows whose records the chat can see, and lets a guardian prove who they are. */
-function ChildBar({ onLeave }: { onLeave: () => void }) {
+function ChildBar({ onLeave, lang }: BarProps & { lang: Language }) {
+  const t = SITE_TEXT[lang].chat;
   const [child, setChild] = useState<string | null>(null);
   const [step, setStep] = useState<"closed" | "roll" | "code">("closed");
   const [checkId, setCheckId] = useState("");
@@ -70,12 +75,12 @@ function ChildBar({ onLeave }: { onLeave: () => void }) {
       const failed = { error: "There is no connection. Please try again." };
       if (step === "roll") {
         const result = await askParentCode(value).catch(() => failed);
-        if ("error" in result) return setError(result.error);
+        if ("error" in result) return setError(sayIn(lang, result.error));
         setCheckId(result.id);
         show("code");
       } else {
         const result = await enterParentCode(checkId, value).catch(() => failed);
-        if ("error" in result) return setError(result.error);
+        if ("error" in result) return setError(sayIn(lang, result.error));
         setChild(result.child);
         show("closed");
       }
@@ -87,7 +92,7 @@ function ChildBar({ onLeave }: { onLeave: () => void }) {
     return (
       <div className={`${box} flex items-center justify-between gap-3`}>
         <p className="min-w-0 break-words">
-          You can ask about <strong>{child}</strong>.
+          {t.askAbout} <strong>{child}</strong>
         </p>
         <button
           type="button"
@@ -98,7 +103,7 @@ function ChildBar({ onLeave }: { onLeave: () => void }) {
             void leaveParentChat().catch(() => {});
           }}
         >
-          Sign out
+          {t.leave}
         </button>
       </div>
     );
@@ -107,7 +112,7 @@ function ChildBar({ onLeave }: { onLeave: () => void }) {
     return (
       <div className={box}>
         <button type="button" className={textButton} onClick={() => show("roll")}>
-          Ask about my child
+          {t.askChild}
         </button>
       </div>
     );
@@ -124,18 +129,19 @@ function ChildBar({ onLeave }: { onLeave: () => void }) {
     >
       <p className="text-zinc-600 dark:text-zinc-300">
         {isCode
-          ? "If the roll number is right and the school has confirmed the guardian's email, a code is on its way. It works for 10 minutes."
-          : "We send a code to the guardian's email that the school has on file."}
+          ? t.codeSent
+          : t.codeInfo}
       </p>
       <FormAlert error={error} />
       <div>
         <label htmlFor={field} className={labelClassName}>
-          {isCode ? "Code from the email" : "Your child's roll number"}
+          {isCode ? t.code : t.roll}
         </label>
         <input
           key={step}
           id={field}
           autoFocus
+          dir="ltr"
           required
           maxLength={50}
           inputMode={isCode ? "numeric" : "text"}
@@ -151,15 +157,15 @@ function ChildBar({ onLeave }: { onLeave: () => void }) {
           disabled={busy}
           className={`rounded-lg px-4 py-2 font-semibold disabled:opacity-60 ${ACCENT}`}
         >
-          {busy ? "Please wait…" : isCode ? "Check code" : "Send code"}
+          {busy ? t.wait : isCode ? t.checkCode : t.sendCode}
         </button>
         {isCode ? (
           <button type="button" className={textButton} onClick={() => show("roll")}>
-            Ask for a new code
+            {t.newCode}
           </button>
         ) : null}
         <button type="button" className={textButton} onClick={() => show("closed")}>
-          Cancel
+          {t.cancel}
         </button>
       </div>
     </form>

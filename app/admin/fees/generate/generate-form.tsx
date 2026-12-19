@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { generateStudentFees } from "@/actions/fees";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,22 +8,19 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function GenerateFeesForm({
   classes,
 }: {
   classes: { id: string; name: string }[];
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    generateStudentFees,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(generateStudentFees);
 
   const now = new Date();
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
       <div>
         <label htmlFor="class_id" className={labelClassName}>

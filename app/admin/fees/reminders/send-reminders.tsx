@@ -1,11 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { sendFeeReminders } from "@/actions/fees";
 import { buttonPrimaryClassName } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function SendReminders({
   feeIds,
@@ -14,13 +12,10 @@ export function SendReminders({
   feeIds: string[];
   parents: number;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    sendFeeReminders,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(sendFeeReminders);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form {...formProps} className="space-y-4">
       <FormAlert error={state?.error} success={state?.success} />
       {feeIds.map((id) => (
         <input key={id} type="hidden" name="student_fee_id" value={id} />

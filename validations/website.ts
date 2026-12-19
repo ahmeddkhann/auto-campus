@@ -2,12 +2,17 @@ import { z } from "zod";
 
 import { HEX_COLOR } from "@/lib/utils/site-theme";
 import {
-  MAX_SECTIONS,
-  SECTION_LAYOUTS,
   SOCIAL_PLATFORMS,
   type SiteContent,
   type SocialLinks,
 } from "@/lib/website/content";
+import {
+  ICONS,
+  MAX_CARDS,
+  MAX_SECTIONS,
+  SECTION_KINDS,
+  SECTION_LAYOUTS,
+} from "@/lib/website/home-sections";
 
 const MB = 1024 * 1024;
 
@@ -40,7 +45,7 @@ const optionalText = (label: string, max: number) =>
   z.string().trim().max(max, `${label} must be ${max} characters or fewer.`);
 
 const color = (label: string) =>
-  z.string().regex(HEX_COLOR, `${label} must be a colour like #1a56db.`);
+  z.string().regex(HEX_COLOR, `${label} is not a colour. Please pick it again.`);
 
 const imageUrl = (label: string) =>
   z
@@ -65,48 +70,73 @@ function isHttpsUrl(value: string) {
   return /^https:\/\//i.test(value) && URL.canParse(value);
 }
 
+/** Words without a rule that they must be filled in. */
+const siteWords = {
+  name: optionalText("School name", 200),
+  tagline: optionalText("The short line about the school", 300),
+  heroText: optionalText("Welcome text", 500),
+  heroButton: optionalText("A button", 60),
+  heroSecondButton: optionalText("A button", 60),
+  aboutText: optionalText("About text", 5000),
+  address: optionalText("Address", 500),
+};
+const sectionWords = {
+  label: optionalText("The small line above a title", 60),
+  title: optionalText("Section title", 120),
+  text: optionalText("Section text", 3000),
+  button: optionalText("A button", 60),
+};
+const cardWords = {
+  title: optionalText("Card title", 120),
+  text: optionalText("Card text", 600),
+};
+
 export const siteContentSchema: z.ZodType<SiteContent> = z.object({
-  name: optionalText("School name", 200).min(1, "School name is required."),
-  tagline: optionalText("Tagline", 300),
+  ...siteWords,
+  name: siteWords.name.min(1, "Please fill in the school name."),
+  ur: z.object(siteWords),
   logoUrl: imageUrl("Logo"),
   colors: z.object({
     primary: color("Primary colour"),
     secondary: color("Secondary colour"),
     accent: color("Accent colour"),
   }),
-  heroText: optionalText("Intro text", 500),
   heroImageUrl: imageUrl("Main image"),
-  aboutText: optionalText("About text", 5000),
   contactEmail: z
     .string()
     .trim()
     .refine((value) => value === "" || z.email().safeParse(value).success, {
-      message: "Contact email is not a valid email address.",
+      message: "Please enter a full email address for the school, like name@example.com.",
     }),
   contactPhone: optionalText("Contact phone", 50),
-  address: optionalText("Address", 500),
   socialLinks: z.object(
     Object.fromEntries(
       SOCIAL_PLATFORMS.map(({ key, label }) => [key, socialLink(label)])
     )
   ) as unknown as z.ZodType<SocialLinks>,
-  show: z.object({
-    features: z.boolean(),
-    roles: z.boolean(),
-    admissions: z.boolean(),
-  }),
   sections: z
     .array(
       z.object({
+        ...sectionWords,
         id: z.string().min(1).max(100),
-        title: optionalText("Section title", 120).min(
-          1,
-          "Every section needs a title."
-        ),
-        text: optionalText("Section text", 3000),
-        imageUrl: imageUrl("Section image"),
+        kind: z.enum(SECTION_KINDS.map(({ key }) => key)),
+        visible: z.boolean(),
+        title: sectionWords.title.min(1, "Every section needs a title."),
+        imageUrl: imageUrl("Section picture"),
         layout: z.enum(SECTION_LAYOUTS.map(({ key }) => key)),
+        cards: z
+          .array(
+            z.object({
+              ...cardWords,
+              id: z.string().min(1).max(100),
+              icon: z.enum(ICONS.map(({ key }) => key)),
+              title: cardWords.title.min(1, "Every card needs a title."),
+              ur: z.object(cardWords),
+            })
+          )
+          .max(MAX_CARDS, `A section can have up to ${MAX_CARDS} cards.`),
+        ur: z.object(sectionWords),
       })
     )
-    .max(MAX_SECTIONS, `You can add up to ${MAX_SECTIONS} sections.`),
+    .max(MAX_SECTIONS, `The home page can have up to ${MAX_SECTIONS} sections.`),
 });

@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Laptop, Smartphone } from "lucide-react";
 
 import { AboutPage } from "@/components/website/about-page";
 import { HomePage } from "@/components/website/home-page";
 import { SiteFrame } from "@/components/website/site-frame";
-import type { SiteContent } from "@/lib/website/content";
+import { siteIn, type SiteContent } from "@/lib/website/content";
+import type { Language } from "@/lib/website/words";
 
 const DEVICES = [
   { key: "laptop", label: "Laptop", width: 1280, icon: Laptop },
@@ -25,10 +26,33 @@ const BLANK_PAGE = "<!doctype html><html><head></head><body></body></html>";
  * Draws the real public pages with unsaved content. They sit in an iframe so
  * the laptop and phone layouts follow the preview's width, not the window's.
  */
-export function SitePreview({ site }: { site: SiteContent }) {
+export function SitePreview({
+  site,
+  lang,
+  part,
+  onPick,
+}: {
+  site: SiteContent;
+  lang: Language;
+  /** The part that is open in the editor. The preview scrolls to it. */
+  part: string;
+  /** Called when someone clicks a part of the website in the preview. */
+  onPick: (part: string) => void;
+}) {
   const [device, setDevice] =
     useState<(typeof DEVICES)[number]["key"]>("laptop");
   const [page, setPage] = useState<(typeof PAGES)[number]["key"]>("home");
+  const [lastPart, setLastPart] = useState(part);
+  if (part !== lastPart) {
+    setLastPart(part);
+    if (part === "about") setPage("about");
+    else if (part && part !== "contact") setPage("home");
+  }
+  // The click listener lives as long as the frame, so it reads the newest one.
+  const pick = useRef(onPick);
+  useEffect(() => {
+    pick.current = onPick;
+  });
   const [body, setBody] = useState<HTMLElement | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
 
@@ -58,17 +82,27 @@ export function SitePreview({ site }: { site: SiteContent }) {
           (node) => doc.importNode(node, true)
         )
       );
-      // Links would take the admin away from the editor.
+      // Links would take the admin away from the editor. A click opens the
+      // part that was clicked instead.
       doc.addEventListener(
         "click",
         (event) => {
-          if ((event.target as Element | null)?.closest?.("a")) {
+          const target = event.target as Element | null;
+          if (target?.closest?.("a")) {
             event.preventDefault();
             event.stopPropagation();
           }
+          const id = target
+            ?.closest?.("[data-part]")
+            ?.getAttribute("data-part");
+          if (id) pick.current(id);
         },
         true
       );
+      const style = doc.createElement("style");
+      style.textContent =
+        "[data-part]{cursor:pointer}[data-part]:hover{outline:3px solid #2563eb;outline-offset:-3px}";
+      doc.head.append(style);
       setBody(doc.body);
     };
     prepare();
@@ -79,9 +113,20 @@ export function SitePreview({ site }: { site: SiteContent }) {
     };
   }, []);
 
+  useEffect(() => {
+    const element = body?.querySelector(`[data-part="${CSS.escape(part)}"]`);
+    // Only the frame scrolls. scrollIntoView would move the editor as well.
+    const top = element?.getBoundingClientRect().top ?? null;
+    const view = body?.ownerDocument.defaultView;
+    if (view && top !== null) view.scrollBy({ top: top - 80, behavior: "smooth" });
+  }, [body, part, page]);
+
   const { width } = DEVICES.find(({ key }) => key === device)!;
   const scale = box.width ? Math.min(1, box.width / width) : 1;
-  const shown = { ...site, name: site.name.trim() || "School name" };
+  const shown = siteIn(
+    { ...site, name: site.name.trim() || "School name" },
+    lang
+  );
 
   return (
     <div className="flex h-full flex-col gap-3">
@@ -94,6 +139,10 @@ export function SitePreview({ site }: { site: SiteContent }) {
           onChange={setDevice}
         />
       </div>
+      <p className="text-sm text-zinc-500">
+        This is how your website will look. Click any part of it to change it.
+        Visitors see your changes after you press Save and publish.
+      </p>
       <div
         ref={measure}
         className="relative min-h-0 flex-1 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950"
@@ -112,11 +161,11 @@ export function SitePreview({ site }: { site: SiteContent }) {
         />
         {body
           ? createPortal(
-              <SiteFrame site={shown}>
+              <SiteFrame site={shown} lang={lang}>
                 {page === "home" ? (
-                  <HomePage site={shown} />
+                  <HomePage site={shown} lang={lang} />
                 ) : (
-                  <AboutPage site={shown} />
+                  <AboutPage site={shown} lang={lang} />
                 )}
               </SiteFrame>,
               body

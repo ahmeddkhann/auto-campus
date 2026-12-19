@@ -50,6 +50,25 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Urdu on the public website. Nastaliq letters hang low, so lines need more
+   room, and the letters are joined, so they cannot be spaced out. */
+.urdu {
+  /* Geist only has the English letters. Its fallback, Arial, must not be used. */
+  font-family: Geist, var(--font-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
+}
+
+.urdu,
+.urdu * {
+  letter-spacing: 0;
+  line-height: 2.1;
+}
+
+/* A drop-down takes its height from the first font, which would cut the letters. */
+.urdu select,
+.urdu option {
+  font-family: var(--font-urdu), serif;
+}
+
 /* A document that looks the same on screen and in a PDF (components/reports). */
 .paper {
   color-scheme: light;

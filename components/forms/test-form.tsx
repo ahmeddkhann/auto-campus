@@ -1,8 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useActionState } from "react";
-
 import { createTest } from "@/actions/tests";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -11,7 +9,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 type SectionOption = {
   sectionId: string;
@@ -32,10 +30,7 @@ export function TestForm({
   subjects: SubjectOption[];
 }) {
   const [sectionId, setSectionId] = useState(sections[0]?.sectionId ?? "");
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createTest,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(createTest);
 
   const filteredSubjects = useMemo(
     () => subjects.filter((s) => s.sectionId === sectionId),
@@ -53,7 +48,7 @@ export function TestForm({
   }
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
 
       <div>

@@ -31,9 +31,10 @@ import {
   setPendingAuthCookie,
 } from "@/lib/auth/session";
 import { roleHome, type UserRole } from "@/lib/auth/jwt";
+import type { ActionState } from "@/lib/utils/action-state";
 import { plainError } from "@/lib/utils/plain-messages";
 
-export type AuthState = { error: string } | null;
+export type AuthState = ActionState;
 
 function isUserRole(value: unknown): value is UserRole {
   return value === "admin" || value === "teacher" || value === "student";

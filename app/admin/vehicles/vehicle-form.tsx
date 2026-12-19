@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createVehicle, updateVehicle } from "@/actions/vehicles";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,7 +8,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 type Defaults = {
   id?: string;
@@ -29,13 +27,10 @@ export function VehicleForm({
   defaults?: Defaults;
 }) {
   const action = mode === "create" ? createVehicle : updateVehicle;
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    action,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(action);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <h3 className="text-base font-semibold">
         {mode === "create" ? "Add vehicle" : "Edit vehicle"}
       </h3>

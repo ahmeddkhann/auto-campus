@@ -1,14 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { updateSectionSubjects } from "@/actions/sections";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
   buttonPrimaryClassName,
   cardClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function SectionSubjectsForm({
   sectionId,
@@ -19,13 +17,10 @@ export function SectionSubjectsForm({
   subjects: Array<{ id: string; name: string; code: string | null }>;
   selectedIds: string[];
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    updateSectionSubjects,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(updateSectionSubjects);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <div>
         <h3 className="text-base font-semibold">Subjects for this section</h3>
         <p className="mt-1 text-sm text-zinc-500">

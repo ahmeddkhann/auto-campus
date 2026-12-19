@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { saveTestMarks } from "@/actions/tests";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -9,7 +7,7 @@ import {
   cardClassName,
   fieldClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 type StudentRow = {
   id: string;
@@ -28,10 +26,7 @@ export function TestMarksForm({
   totalMarks: number;
   students: StudentRow[];
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    saveTestMarks,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(saveTestMarks);
 
   if (students.length === 0) {
     return (
@@ -42,7 +37,7 @@ export function TestMarksForm({
   }
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
       <input type="hidden" name="test_id" value={testId} />
       <p className="text-sm text-zinc-500">

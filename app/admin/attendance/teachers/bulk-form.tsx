@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { saveTeacherAttendance } from "@/actions/attendance";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -9,7 +7,7 @@ import {
   cardClassName,
   fieldClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 type TeacherRow = {
   id: string;
@@ -26,10 +24,7 @@ export function BulkAttendanceForm({
   date: string;
   teachers: TeacherRow[];
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    saveTeacherAttendance,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(saveTeacherAttendance);
 
   if (teachers.length === 0) {
     return (
@@ -40,7 +35,7 @@ export function BulkAttendanceForm({
   }
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
       <input type="hidden" name="date" value={date} />
 

@@ -9,7 +9,7 @@ import type { ChatPanelProps } from "@/components/ai/chat-panel";
 // Loaded on the first click, so pages stay light for people who never chat.
 const ChatPanel = dynamic(
   () => import("@/components/ai/chat-panel").then((file) => file.ChatPanel),
-  { ssr: false, loading: () => <p className="p-4 text-sm text-zinc-500">Opening…</p> }
+  { ssr: false, loading: () => <p className="p-4 text-sm text-zinc-500">…</p> }
 );
 
 /** A button in the corner that opens a chat. It covers the screen on phones. */

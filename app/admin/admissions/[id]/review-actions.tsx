@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { approveAdmission, rejectAdmission } from "@/actions/admissions";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -11,7 +9,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function ReviewActions({
   admissionId,
@@ -20,18 +18,12 @@ export function ReviewActions({
   admissionId: string;
   sections: Array<{ id: string; label: string }>;
 }) {
-  const [approveState, approveAction, approvePending] = useActionState<
-    ActionState,
-    FormData
-  >(approveAdmission, null);
-  const [rejectState, rejectAction, rejectPending] = useActionState<
-    ActionState,
-    FormData
-  >(rejectAdmission, null);
+  const [approveState, approveForm, approvePending] = useSavingForm(approveAdmission);
+  const [rejectState, rejectForm, rejectPending] = useSavingForm(rejectAdmission);
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <form action={approveAction} className={`${cardClassName} space-y-4`}>
+      <form {...approveForm} className={`${cardClassName} space-y-4`}>
         <h3 className="text-base font-semibold">Approve</h3>
         <FormAlert error={approveState?.error} success={approveState?.success} />
         <input type="hidden" name="id" value={admissionId} />
@@ -78,7 +70,7 @@ export function ReviewActions({
         ) : null}
       </form>
 
-      <form action={rejectAction} className={`${cardClassName} space-y-4`}>
+      <form {...rejectForm} className={`${cardClassName} space-y-4`}>
         <h3 className="text-base font-semibold">Reject</h3>
         <FormAlert error={rejectState?.error} success={rejectState?.success} />
         <input type="hidden" name="id" value={admissionId} />

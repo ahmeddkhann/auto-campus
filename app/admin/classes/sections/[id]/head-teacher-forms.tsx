@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import {
   appointPermanentHeadTeacher,
   appointTemporaryHeadTeacher,
@@ -12,7 +10,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function HeadTeacherForms({
   sectionId,
@@ -21,15 +19,9 @@ export function HeadTeacherForms({
   sectionId: string;
   teachers: Array<{ id: string; label: string }>;
 }) {
-  const [permanentState, permanentAction, permanentPending] = useActionState<
-    ActionState,
-    FormData
-  >(appointPermanentHeadTeacher, null);
+  const [permanentState, permanentForm, permanentPending] = useSavingForm(appointPermanentHeadTeacher);
 
-  const [temporaryState, temporaryAction, temporaryPending] = useActionState<
-    ActionState,
-    FormData
-  >(appointTemporaryHeadTeacher, null);
+  const [temporaryState, temporaryForm, temporaryPending] = useSavingForm(appointTemporaryHeadTeacher);
 
   if (teachers.length === 0) {
     return (
@@ -42,7 +34,7 @@ export function HeadTeacherForms({
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <form
-        action={permanentAction}
+        {...permanentForm}
         className="space-y-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700"
       >
         <p className="text-sm font-medium">Choose permanent head teacher</p>
@@ -82,7 +74,7 @@ export function HeadTeacherForms({
       </form>
 
       <form
-        action={temporaryAction}
+        {...temporaryForm}
         className="space-y-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700"
       >
         <p className="text-sm font-medium">Choose temporary head teacher</p>

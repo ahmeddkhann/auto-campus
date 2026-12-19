@@ -101,7 +101,7 @@ export async function submitAdmission(input: unknown, files: File[]) {
   }
 
   return done(
-    "Application submitted. The school office will review it shortly.",
+    "Application sent. The school office will look at it soon.",
     []
   );
 }

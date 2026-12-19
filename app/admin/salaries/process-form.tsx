@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { processMonthlySalaries } from "@/actions/salaries";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,23 +8,20 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function ProcessSalariesForm({
   employees,
 }: {
   employees: Array<{ key: string; label: string; base: number }>;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    processMonthlySalaries,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(processMonthlySalaries);
   const now = new Date();
 
   if (employees.length === 0) return null;
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <h3 className="text-base font-semibold">Pay salaries for a month</h3>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">

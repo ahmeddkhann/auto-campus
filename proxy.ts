@@ -14,6 +14,9 @@ const PUBLIC_ROUTES = new Set([
   "/verify-otp",
   "/admission",
   "/about",
+  "/ur",
+  "/ur/admission",
+  "/ur/about",
 ]);
 
 const AUTH_ROUTES = new Set(["/login", "/signup", "/verify-otp"]);

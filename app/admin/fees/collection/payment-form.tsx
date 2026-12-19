@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { recordFeePayment } from "@/actions/fees";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -9,7 +7,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function FeePaymentForm({
   studentFeeId,
@@ -18,13 +16,10 @@ export function FeePaymentForm({
   studentFeeId: string;
   maxAmount: number;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    recordFeePayment,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(recordFeePayment);
 
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-4">
+    <form {...formProps} className="grid gap-3 sm:grid-cols-4">
       <input type="hidden" name="student_fee_id" value={studentFeeId} />
       <FormAlert error={state?.error} success={state?.success} />
       <div>

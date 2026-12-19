@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createExam } from "@/actions/exams";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,7 +8,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 type SectionOption = {
   sectionId: string;
@@ -18,10 +16,7 @@ type SectionOption = {
 };
 
 export function ExamForm({ sections }: { sections: SectionOption[] }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createExam,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(createExam);
 
   if (sections.length === 0) {
     return (
@@ -34,7 +29,7 @@ export function ExamForm({ sections }: { sections: SectionOption[] }) {
   }
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
 
       <div>

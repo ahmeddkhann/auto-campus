@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { assignTeacherToSection } from "@/actions/sections";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -9,7 +7,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function AssignTeacherForm({
   sectionId,
@@ -20,10 +18,7 @@ export function AssignTeacherForm({
   teachers: Array<{ id: string; label: string }>;
   subjects: Array<{ id: string; name: string; code: string | null }>;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    assignTeacherToSection,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(assignTeacherToSection);
 
   if (teachers.length === 0) {
     return (
@@ -34,7 +29,7 @@ export function AssignTeacherForm({
   }
 
   return (
-    <form action={formAction} className="space-y-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700">
+    <form {...formProps} className="space-y-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700">
       <p className="text-sm font-medium">Assign a teacher</p>
       <FormAlert error={state?.error} success={state?.success} />
       <input type="hidden" name="section_id" value={sectionId} />

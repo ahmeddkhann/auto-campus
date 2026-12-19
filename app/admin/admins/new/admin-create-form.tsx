@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createAdmin } from "@/actions/admins";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,16 +8,13 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function AdminCreateForm() {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createAdmin,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(createAdmin);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
 
       <div>

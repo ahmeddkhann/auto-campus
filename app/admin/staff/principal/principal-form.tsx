@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { upsertPrincipal } from "@/actions/staff";
 import { AvatarField } from "@/components/forms/avatar-field";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -11,7 +9,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function PrincipalForm({
   defaults,
@@ -25,13 +23,10 @@ export function PrincipalForm({
     avatar_display_url?: string | null;
   };
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    upsertPrincipal,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(upsertPrincipal);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

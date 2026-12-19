@@ -11,11 +11,10 @@ import {
 import { removeSiteImages } from "@/lib/storage/site-images";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import {
-  BUILT_IN_SECTIONS,
-  jsonObject,
   siteContentFromRow,
   siteImageUrls,
 } from "@/lib/website/content";
+import { jsonObject } from "@/lib/website/home-sections";
 import { siteContentSchema } from "@/validations/website";
 
 /**
@@ -46,9 +45,9 @@ export async function saveWebsite(actor: Actor, input: unknown) {
     meta_data: {
       ...jsonObject(existing?.meta_data),
       hero_text: site.heroText,
-      ...Object.fromEntries(
-        BUILT_IN_SECTIONS.map(({ key, metaKey }) => [metaKey, site.show[key]])
-      ),
+      hero_button: site.heroButton,
+      hero_second_button: site.heroSecondButton,
+      urdu: site.ur,
     },
     updated_at: new Date().toISOString(),
   };

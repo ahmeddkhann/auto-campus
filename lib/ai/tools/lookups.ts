@@ -630,7 +630,13 @@ export const LOOKUP_TOOLS: ReadTool[] = [
           school_phone: site.contactPhone,
           school_address: site.address,
         },
-        more: site.sections.map(({ title, text }) => ({ title, text })),
+        more: site.sections
+          .filter(({ visible }) => visible)
+          .map(({ title, text, cards }) => ({
+            title,
+            text,
+            points: cards.map((card) => ({ title: card.title, text: card.text })),
+          })),
         classes: (await admissionsDal.listClassesForAdmission()).map(({ name }) => name),
         apply_for_admission: "On the Admissions page of the website",
       };

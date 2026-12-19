@@ -1,15 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-
-import { signup, type AuthState } from "@/actions/auth";
+import { signup } from "@/actions/auth";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export default function SignupPage() {
-  const [state, formAction, pending] = useActionState<AuthState, FormData>(
-    signup,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(signup);
 
   return (
     <>
@@ -29,7 +25,7 @@ export default function SignupPage() {
         </p>
       )}
 
-      <form action={formAction} className="space-y-4">
+      <form {...formProps} className="space-y-4">
         <div>
           <label htmlFor="fullName" className="mb-1 block text-sm font-medium">
             Full name

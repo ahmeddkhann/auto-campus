@@ -47,6 +47,7 @@ import * as vehicles from "@/lib/services/vehicles";
 import * as website from "@/lib/services/website";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { siteContentFromRow } from "@/lib/website/content";
+import { NO_WORDS } from "@/lib/website/home-sections";
 import {
   approveAdmissionSchema,
   rejectAdmissionSchema,
@@ -1102,8 +1103,9 @@ function updateWebsiteTool(): ChangeTool {
   const colour = z.string().optional().describe("Such as #1a56db");
   const link = z.string().optional().describe("Starts with https://");
   const merged = (input: Input, current: ReturnType<typeof siteContentFromRow>) => {
-    const { sections: blocks, ...fields } = input as {
+    const { sections: blocks = [], show = {}, ...fields } = input as {
       sections?: { id?: string; title: string; text: string }[];
+      show?: Record<string, boolean>;
     };
     const next: Row = { ...current };
     for (const [key, value] of Object.entries(fields)) {
@@ -1111,18 +1113,31 @@ function updateWebsiteTool(): ChangeTool {
       next[key] =
         value && typeof value === "object" ? { ...(old as Row), ...value } : value;
     }
-    if (blocks) {
-      next.sections = blocks.map((block, index) => {
-        const old = current.sections.find((section) => section.id === block.id);
+    const ids = new Set(current.sections.map(({ id }) => id));
+    next.sections = [
+      ...current.sections.map((section) => {
+        const block = blocks.find(({ id }) => id === section.id);
         return {
-          imageUrl: "",
-          layout: "text",
-          ...old,
-          ...block,
-          id: old?.id ?? `section-${Date.now()}-${index}`,
+          ...section,
+          ...(block && { title: block.title, text: block.text }),
+          visible: show[section.id] ?? section.visible,
         };
-      });
-    }
+      }),
+      ...blocks
+        .filter(({ id }) => !id || !ids.has(id))
+        .map(({ title, text }, index) => ({
+          ...NO_WORDS,
+          title,
+          text,
+          id: `section-${Date.now()}-${index}`,
+          kind: "text",
+          visible: true,
+          layout: "text",
+          imageUrl: "",
+          cards: [],
+          ur: NO_WORDS,
+        })),
+    ];
     return next;
   };
   return {
@@ -1130,7 +1145,7 @@ function updateWebsiteTool(): ChangeTool {
     name: "update_website",
     group: "website",
     description:
-      "Changes texts, colours, links and switches of the public website. It goes live as soon as it is confirmed. `sections` replaces the whole list of extra sections; keep the `id` of those that stay. Pictures can only be uploaded in the website editor.",
+      "Changes texts, colours, links and switches of the public website. It goes live as soon as it is confirmed. `sections` changes the title and text of the sections you name by `id`, and adds those without an `id`; all others stay. `show` shows or hides sections by `id`. Cards, pictures, the order and the Urdu words are changed in the website editor.",
     roles: ["admin"],
     service: website.saveWebsite,
     input: z.object({
@@ -1147,13 +1162,7 @@ function updateWebsiteTool(): ChangeTool {
       socialLinks: z
         .strictObject({ facebook: link, instagram: link, youtube: link, x: link, whatsapp: link })
         .optional(),
-      show: z
-        .strictObject({
-          features: z.boolean().optional(),
-          roles: z.boolean().optional(),
-          admissions: z.boolean().optional(),
-        })
-        .optional(),
+      show: z.record(z.string(), z.boolean()).optional(),
       sections: z
         .array(
           z.strictObject({
@@ -1171,7 +1180,23 @@ function updateWebsiteTool(): ChangeTool {
         Object.entries(input).map(([key, value]) => {
           const old = current[key as keyof typeof current];
           if (key === "sections") {
-            return [key, current.sections.map(({ title }) => ({ title }))];
+            const named = (value as { id?: string }[]).map(({ id }) => id);
+            return [
+              key,
+              current.sections
+                .filter(({ id }) => named.includes(id))
+                .map(({ title, text }) => ({ title, text })),
+            ];
+          }
+          if (key === "show") {
+            return [
+              key,
+              Object.fromEntries(
+                current.sections
+                  .filter(({ id }) => id in (value as Row))
+                  .map(({ id, visible }) => [id, visible])
+              ),
+            ];
           }
           return value && typeof value === "object"
             ? [key, Object.fromEntries(Object.keys(value).map((name) => [name, (old as Row)[name]]))]

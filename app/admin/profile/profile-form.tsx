@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { updateAdminProfile } from "@/actions/profile";
 import { AvatarField } from "@/components/forms/avatar-field";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -11,7 +9,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function ProfileForm({
   defaults,
@@ -23,13 +21,10 @@ export function ProfileForm({
     avatar_display_url: string | null;
   };
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    updateAdminProfile,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(updateAdminProfile);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
 
       <div>

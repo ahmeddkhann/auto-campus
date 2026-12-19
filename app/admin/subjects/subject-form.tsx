@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createSubject } from "@/actions/subjects";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,16 +8,13 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function SubjectForm() {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createSubject,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(createSubject);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <h2 className="text-base font-semibold">Add subject</h2>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">

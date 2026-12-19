@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { saveGuardianContact } from "@/actions/students";
 import {
@@ -10,7 +10,7 @@ import {
   labelClassName,
 } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 /** Controlled, so a refused form keeps what was typed. */
 export function GuardianForm(saved: {
@@ -20,17 +20,14 @@ export function GuardianForm(saved: {
   phone: string;
   phoneConfirmed: boolean;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    saveGuardianContact,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(saveGuardianContact);
   const [email, setEmail] = useState(saved.email);
   const [emailConfirmed, setEmailConfirmed] = useState(saved.emailConfirmed);
   const [phone, setPhone] = useState(saved.phone);
   const [phoneConfirmed, setPhoneConfirmed] = useState(saved.phoneConfirmed);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <FormAlert error={state?.error} success={state?.success} />
       <input type="hidden" name="student_id" value={saved.studentId} />
       <div className="grid gap-4 sm:grid-cols-2">

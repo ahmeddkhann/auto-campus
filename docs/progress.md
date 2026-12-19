@@ -22,6 +22,11 @@
 
 ## Changelog
 
+### Dec 20, 2026
+- ✅ Website: every home page section can be edited, hidden, moved and added in `/admin/website`, and is saved in `site_settings`; public pages, admission form and parent chat in English and Urdu; a click in the preview opens that part
+- ✅ Raw database and form errors replaced by plain messages; simpler wording in all panels; Delete asks first and says why it was refused; forms keep what was typed when a save is refused
+- ✅ Changes asked for by n8n wait 24 hours and the admin is emailed
+
 ### Dec 19, 2026
 - ✅ Phase 7 decisions approved
 - ✅ Phase 7 step 1: the work of every admin and teacher action moved from the form handlers into shared functions (`lib/services/`), which the AI tools will also use; no visible change; automated tests for each area

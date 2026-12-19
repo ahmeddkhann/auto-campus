@@ -1,7 +1,5 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { createFeeStructure } from "@/actions/fees";
 import { FormAlert } from "@/components/ui/form-alert";
 import {
@@ -10,20 +8,17 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
-import type { ActionState } from "@/lib/utils/action-state";
+import { useSavingForm } from "@/lib/utils/use-saving-form";
 
 export function FeeStructureForm({
   classes,
 }: {
   classes: Array<{ id: string; name: string }>;
 }) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    createFeeStructure,
-    null
-  );
+  const [state, formProps, pending] = useSavingForm(createFeeStructure);
 
   return (
-    <form action={formAction} className={`${cardClassName} space-y-4`}>
+    <form {...formProps} className={`${cardClassName} space-y-4`}>
       <h3 className="text-base font-semibold">Add a tuition fee</h3>
       <FormAlert error={state?.error} success={state?.success} />
       <div className="grid gap-4 sm:grid-cols-2">

@@ -3,16 +3,20 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 import { SiteLogo } from "@/components/website/site-logo";
 import { SOCIAL_PLATFORMS, type SiteContent } from "@/lib/website/content";
+import { SITE_TEXT, pathIn, type Language } from "@/lib/website/words";
 
 const linkClassName = "hover:text-zinc-900 dark:hover:text-white";
 
-export function Footer({ site }: { site: SiteContent }) {
+export function Footer({ site, lang }: { site: SiteContent; lang: Language }) {
+  const t = SITE_TEXT[lang];
   const { name, logoUrl, contactEmail, contactPhone, address } = site;
   const socials = SOCIAL_PLATFORMS.filter(({ key }) => site.socialLinks[key]);
   const hasContact = contactEmail || contactPhone || address;
 
   return (
-    <footer className="border-t border-zinc-200 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+    <footer
+      data-part="contact"
+      className="border-t border-zinc-200 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         {hasContact ? (
           <address className="mb-8 flex flex-col gap-4 border-b border-zinc-200 pb-8 not-italic md:flex-row md:flex-wrap md:gap-x-10 dark:border-zinc-800">
@@ -31,7 +35,7 @@ export function Footer({ site }: { site: SiteContent }) {
                 className={`flex items-start gap-2 ${linkClassName}`}
               >
                 <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                {contactPhone}
+                <span dir="ltr">{contactPhone}</span>
               </a>
             ) : null}
             {address ? (
@@ -45,7 +49,7 @@ export function Footer({ site }: { site: SiteContent }) {
                     rel="noopener noreferrer"
                     className={`mt-1 inline-block underline underline-offset-2 ${linkClassName}`}
                   >
-                    Open in Google Maps
+                    {t.openMap}
                   </a>
                 </div>
               </div>
@@ -60,7 +64,7 @@ export function Footer({ site }: { site: SiteContent }) {
           </div>
           {socials.length > 0 ? (
             <ul
-              aria-label="Social media"
+              aria-label={t.social}
               className="flex flex-wrap justify-center gap-x-5 gap-y-2"
             >
               {socials.map(({ key, label }) => (
@@ -77,15 +81,15 @@ export function Footer({ site }: { site: SiteContent }) {
               ))}
             </ul>
           ) : null}
-          <nav aria-label="Footer" className="flex shrink-0 gap-6">
-            <Link href="/admission" className={linkClassName}>
-              Admission
+          <nav aria-label={t.footer} className="flex shrink-0 gap-6">
+            <Link href={pathIn(lang, "/admission")} className={linkClassName}>
+              {t.admission}
             </Link>
-            <Link href="/about" className={linkClassName}>
-              About
+            <Link href={pathIn(lang, "/about")} className={linkClassName}>
+              {t.about}
             </Link>
             <Link href="/login" className={linkClassName}>
-              Sign in
+              {t.signIn}
             </Link>
           </nav>
         </div>

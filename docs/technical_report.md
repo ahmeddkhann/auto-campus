@@ -718,6 +718,7 @@ app/
 │   │   └── page.tsx             # Online admission form
 │   └── about/
 │       └── page.tsx             # About page
+├── ur/                          # The same public pages in Urdu
 │
 ├── (auth)/                      # Authentication pages
 │   ├── layout.tsx               # Auth layout (centered card)
@@ -935,9 +936,8 @@ components/
 │   ├── recent-activity.tsx
 │   └── chart-card.tsx
 ├── website/
-│   ├── theme-editor.tsx
-│   ├── content-editor.tsx
-│   └── preview-panel.tsx
+│   ├── home-page.tsx, home-section.tsx, about-page.tsx, admission-page.tsx
+│   └── editor/                  # Website editor and its live preview
 └── ai/
     ├── chat-widget.tsx          # Button and window of both chats
     ├── chat-panel.tsx           # Messages and previews
@@ -955,11 +955,17 @@ The public-facing website is fully customizable through the admin panel:
 
 - **School Name & Branding**: Name, logo, tagline, favicon
 - **Color Theme**: Primary, secondary, and accent colors applied via CSS custom properties
-- **Content Sections**: Hero banner, about, programs, contact — all editable
-- **Custom Sections**: Admin can add/remove/reorder content blocks via JSON-driven UI
-- **Live Preview**: Changes preview in real-time before publishing
+- **Sections**: every part of the home page, the built-in ones included, can be edited, hidden and moved; new ones can be added as text with a picture, cards, lists or steps
+- **English and Urdu**: public pages exist in both languages (`/` and `/ur`, right to left), with a language button in the navbar
+- **Live Preview**: shows unsaved changes at laptop and phone size, in either language; a click on a part opens it in the editor
 
 **Implementation**: admins edit everything at `/admin/website`. `lib/website/content.ts` turns the `site_settings` row into one `SiteContent` object, which the public pages, the editor and its preview all share. `components/website/site-frame.tsx` sets the brand colours as CSS custom properties on the public pages only (`lib/utils/site-theme.ts` adjusts them so text stays readable). The public read is cached under the `site-settings` tag and `saveWebsite` clears it, so a save is live at once without a rebuild.
+
+**What is saved**: all sections are in `site_settings.custom_sections`, in page order, each with its kind, words, cards, visibility and an `ur` copy of its words (`lib/website/home-sections.ts`). The other Urdu words and the button texts are in `meta_data`. No migration is needed: a site saved before this gets the built-in sections added when it is read. `siteIn(site, lang)` picks the language and uses English where Urdu is missing. Fixed words (menus, admission form, chat, messages) are in `lib/website/words.ts`.
+
+**Not in Urdu**: the sign in page and the admin and teacher panels.
+
+**Messages to people**: database and form errors go through `lib/utils/plain-messages.ts`, which logs the real reason and returns a plain sentence.
 
 ### 7.2 Admission System
 
