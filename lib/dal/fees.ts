@@ -26,11 +26,13 @@ export async function listStudentFees({
   month,
   year,
   classId,
+  studentId,
 }: {
   status?: string;
   month?: number;
   year?: number;
   classId?: string;
+  studentId?: string;
 } = {}) {
   const admin = createSupabaseAdmin();
   let query = admin
@@ -54,6 +56,7 @@ export async function listStudentFees({
 
   // Unknown values (e.g. a hand-edited URL) are ignored instead of erroring.
   if (status && isFeeStatus(status)) query = query.eq("status", status);
+  if (studentId) query = query.eq("student_id", studentId);
   if (month) query = query.eq("month", month);
   if (year) query = query.eq("year", year);
 

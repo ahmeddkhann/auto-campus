@@ -107,3 +107,31 @@ export async function getUsageThisMonth(now = new Date()) {
     cost: perFeature.reduce((sum, entry) => sum + entry.cost, 0),
   };
 }
+
+/** The newest actions the AI asked for, with who asked and who decided. */
+export async function listAiActions() {
+  const { data, error } = await createSupabaseAdmin()
+    .from("ai_actions")
+    .select(
+      `id, tool, preview, source, status, result, error, requested_by,
+      created_at, expires_at, finished_at,
+      requester:profiles!ai_actions_requested_by_fkey(full_name),
+      decider:profiles!ai_actions_confirmed_by_fkey(full_name)`
+    )
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return data;
+}
+
+/** Previews and outcomes for the chat. Only the admin's own actions. */
+export async function getOwnActions(userId: string, ids: string[]) {
+  if (ids.length === 0) return [];
+  const { data, error } = await createSupabaseAdmin()
+    .from("ai_actions")
+    .select("id, tool, preview, status, result, error, expires_at")
+    .eq("requested_by", userId)
+    .in("id", ids);
+  if (error) throw error;
+  return data;
+}

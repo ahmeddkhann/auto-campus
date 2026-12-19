@@ -4,6 +4,7 @@ import { beforeEach, test } from "node:test";
 
 import * as admins from "@/lib/services/admins";
 import * as admissions from "@/lib/services/admissions";
+import * as aiActions from "@/lib/services/ai-actions";
 import * as aiSettings from "@/lib/services/ai-settings";
 import * as attendance from "@/lib/services/attendance";
 import * as classes from "@/lib/services/classes";
@@ -62,7 +63,8 @@ test("a teacher cannot use any admin service, and nothing reaches the database",
   const db = fakeSupabase();
   const { submitAdmission, ...admissionReview } = admissions;
   assert.ok(submitAdmission);
-  const all = { ...ADMIN_SERVICES, admissionReview };
+  const { confirmAction, cancelAction } = aiActions;
+  const all = { ...ADMIN_SERVICES, admissionReview, aiActions: { confirmAction, cancelAction } };
   let checked = 0;
   for (const [area, module] of Object.entries(all)) {
     for (const [name, service] of Object.entries(module)) {

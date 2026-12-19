@@ -27,6 +27,7 @@
 - ✅ Phase 7 step 1: the work of every admin and teacher action moved from the form handlers into shared functions (`lib/services/`), which the AI tools will also use; no visible change; automated tests for each area
 - ✅ `supabase_migration/phase7_ai.sql` run on the live project and checked
 - ✅ Phase 7 step 2: Admin → AI with the switches, five providers with three models each, encrypted API keys that are tried before saving, limits and estimated cost; needs `AI_KEYS_SECRET` on the server
+- ✅ Phase 7 step 3: one list of tools on top of the shared functions, an MCP server for our chats and n8n, preview and Confirm for every change, an action log, and labels instead of personal details for the AI
 
 ### Dec 16, 2026
 - ✅ Phase 7 planned in [`phase7_plan.md`](./phase7_plan.md); shared functions for screens and AI tools (MCP), five AI providers chosen in the admin panel, WhatsApp through n8n
@@ -294,11 +295,11 @@
 ## Phase 7: AI Integration
 **Status**: 🔄 In Progress
 
-Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, steps 1 and 2 done.
+Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, steps 1 to 3 done.
 
 - [x] Shared functions for the screens and the AI tools (step 1)
 - [x] AI settings panel: provider, model, key and switches (step 2)
-- [ ] MCP tools with preview and Confirm (step 3)
+- [x] MCP tools with preview and Confirm (step 3)
 - [ ] AI financial report (admin)
 - [ ] AI lists and reports (admin)
 - [ ] AI test generator (teacher)

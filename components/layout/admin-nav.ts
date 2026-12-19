@@ -273,6 +273,12 @@ export const adminModules: AdminModule[] = [
         icon: Sparkles,
         exact: true,
       },
+      {
+        href: "/admin/ai/actions",
+        label: "Action log",
+        icon: ClipboardCheck,
+        exact: true,
+      },
     ],
   },
   {

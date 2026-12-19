@@ -163,3 +163,21 @@ export async function listStudentAttendanceHistory({
   if (error) throw error;
   return data ?? [];
 }
+
+/** One student's attendance, newest first. */
+export async function listAttendanceOfStudent(
+  studentId: string,
+  { from, to }: { from?: string; to?: string } = {}
+) {
+  let query = createSupabaseAdmin()
+    .from("student_attendance")
+    .select("date, status, remarks")
+    .eq("student_id", studentId)
+    .order("date", { ascending: false });
+  if (from) query = query.gte("date", from);
+  if (to) query = query.lte("date", to);
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}

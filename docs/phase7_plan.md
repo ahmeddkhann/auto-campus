@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 and 2 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 3 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -199,11 +199,12 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** the admin can change provider and model without a code change, a wrong key is refused, and switching AI off blocks every AI request.
 - **Result:** the page is Admin → AI. The code is in `lib/ai/` and `lib/services/ai-settings.ts`. Tests run the real provider libraries against stand-in replies. Real keys have not been tried yet: use **Test all three models** on the page for each provider. That test and saving a key send one fixed sentence and no school data, so they also work while AI is off.
 
-### Step 3: Tools and MCP server
+### Step 3: Tools and MCP server ✅
 
 - Build the tool list on top of the shared functions, and the MCP server that offers it.
 - Build the preview, Confirm and log steps used by every tool that changes data.
 - **Done when:** a test fails if an action has neither a tool nor a place on the approved exceptions list, and each role sees only its own tools.
+- **Result:** the tools are in `lib/ai/tools/`, and the MCP server in `lib/ai/mcp.ts` offers them inside the app and at `/api/mcp`. Admins have 62 tools. Names, phone numbers, emails and addresses reach the AI as labels such as "Student 1" (`lib/ai/mask.ts`). Admin → AI → Action log shows everything the AI asked to change. n8n's key is made in step 9, so `/api/mcp` refuses everyone until then.
 
 ### Step 4: Reports (features 7 and 5)
 
