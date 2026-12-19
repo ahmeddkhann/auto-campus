@@ -24,6 +24,8 @@
 ## Changelog
 
 ### Dec 20, 2026
+- ✅ Admission form: documents go straight from the browser to the storage, up to 10 MB each (was 5 MB, and more than 4.5 MB in total would fail on Vercel). Files of forms never sent are deleted after a day. `supabase_migration/close_admission_folder.sql` removes the old rule that let anyone add files without the form
+- ✅ Website images: 4 MB at most (was 5 MB), because Vercel refuses requests above 4.5 MB
 - ✅ Phase 8: Admin → AI → Documents. PDFs marked Public or Admin only, read by a free model inside the app, searched by the parent chat, WhatsApp and the admin chat; only changed pieces are processed; retries and a daily check ([`phase8_plan.md`](./phase8_plan.md)). Needs `supabase_migration/phase8_documents.sql` and `CRON_SECRET`
 - ✅ Teachers' study material goes straight from the browser to the storage, because Vercel refuses requests above 4.5 MB
 - ✅ `/signup` only works while there is no admin; later admins are added under Admin → Admins
@@ -284,7 +286,7 @@
 **Status**: ✅ Complete
 
 - [x] Public admission form with validation
-- [x] Document upload to Supabase Storage (up to 3 files, JPG/PNG/WebP/PDF, 5 MB each)
+- [x] Document upload to Supabase Storage (up to 3 files, JPG/PNG/WebP/PDF, 10 MB each)
 - [x] Admin admission review list (filter by status and class)
 - [x] Admission detail view with documents (1-hour signed download links)
 - [x] Approve flow (auto-create student record)
@@ -343,7 +345,7 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 
 | #  | Issue | Status | Notes |
 | -- | ----- | ------ | ----- |
-| 1  | The admission form sends up to 3 files of 5 MB through our server, but Vercel accepts 4.5 MB per request | Open | Use the direct upload from Phase 8 there too |
+| 1  | The admission form sent files through our server, but Vercel accepts 4.5 MB per request | Fixed, not yet tried on Vercel | Files go straight to the storage |
 
 ---
 

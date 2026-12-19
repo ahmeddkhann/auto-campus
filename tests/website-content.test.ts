@@ -10,7 +10,7 @@ import {
 } from "@/lib/website/content";
 import { MAX_SECTIONS, NO_WORDS, type HomeSection } from "@/lib/website/home-sections";
 import { SITE_TEXT, otherLanguagePath, pathIn, sayIn } from "@/lib/website/words";
-import { checkAdmissionDocuments, submitAdmissionSchema } from "@/validations/admission";
+import { ADMISSION_DOC_MAX_BYTES, checkAdmissionDocuments, submitAdmissionSchema } from "@/validations/admission";
 import { checkSiteImage, siteContentSchema } from "@/validations/website";
 
 type Row = NonNullable<Parameters<typeof siteContentFromRow>[0]>;
@@ -136,8 +136,12 @@ test("every message of the admission form exists in Urdu", () => {
     ...(submitAdmissionSchema.safeParse({ student_name: "", email: "x", class_id: "" }).error?.issues ?? []).map(({ message }) => message),
     checkAdmissionDocuments([new File(["a"], "a.txt", { type: "text/plain" })]),
     checkAdmissionDocuments(Array.from({ length: 4 }, () => new File(["a"], "a.pdf", { type: "application/pdf" }))),
+    checkAdmissionDocuments([{ name: "a.pdf", type: "application/pdf", size: ADMISSION_DOC_MAX_BYTES + 1 }]),
+    "Could not upload your documents. Please try again.",
+    "You sent too many files. Please try again in an hour.",
+    "There is no connection. Please try again.",
   ];
-  assert.equal(messages.length, 5);
+  assert.equal(messages.length, 9);
   for (const message of messages) assert.notEqual(sayIn("ur", message ?? ""), general, message ?? "");
   assert.match(sayIn("ur", messages[3] ?? ""), /a\.txt/);
   assert.equal(sayIn("en", "As it is"), "As it is");
@@ -175,6 +179,8 @@ test("images are limited by type and size", () => {
     new File([new Uint8Array(mb * 1024 * 1024)], "f", { type });
   assert.equal(checkSiteImage("logo", file("image/png", 2)), null);
   assert.match(checkSiteImage("logo", file("image/png", 3)) ?? "", /2 MB/);
-  assert.equal(checkSiteImage("hero", file("image/webp", 5)), null);
+  assert.equal(checkSiteImage("hero", file("image/webp", 4)), null);
+  // Vercel refuses requests above 4.5 MB.
+  assert.match(checkSiteImage("hero", file("image/webp", 5)) ?? "", /4 MB/);
   assert.match(checkSiteImage("hero", file("image/svg+xml", 1)) ?? "", /JPG, PNG or WebP/);
 });

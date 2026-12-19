@@ -8,43 +8,87 @@ import {
   requireRole,
   type Actor,
 } from "@/lib/services/core";
+import {
+  createAdmissionUploads,
+  hasTooManyWaiting,
+  removeAdmissionFiles,
+  takeAdmissionFiles,
+} from "@/lib/storage/admission-files";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { contentMatchesType } from "@/lib/utils/file-type";
 import {
   approveAdmissionSchema,
   checkAdmissionDocuments,
+  chosenDocumentsSchema,
   rejectAdmissionSchema,
+  sentDocumentsSchema,
   submitAdmissionSchema,
-  type AdmissionDocument,
 } from "@/validations/admission";
 import { plainError } from "@/lib/utils/plain-messages";
 
-const DOCUMENTS_BUCKET = "documents";
+const UPLOAD_FAILED = "Could not upload your documents. Please try again.";
 
-function safeFileName(name: string) {
-  const cleaned = name.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(-80);
-  return cleaned || "document";
+/**
+ * Public: anyone may apply, so there is no actor. Checks the application before
+ * any file is sent, and gives one upload address for each file.
+ */
+export async function startAdmissionUpload(
+  input: unknown,
+  chosen: unknown,
+  visitorHash: string
+) {
+  const parsed = submitAdmissionSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error, "Invalid application data.");
+  const files = chosenDocumentsSchema.safeParse(chosen);
+  if (!files.success) return fail(UPLOAD_FAILED);
+  const fileError = checkAdmissionDocuments(files.data);
+  if (fileError) return fail(fileError);
+
+  try {
+    if (await hasTooManyWaiting(visitorHash)) {
+      return fail("You sent too many files. Please try again in an hour.");
+    }
+    const types = files.data.map((file) => file.type);
+    return done("", [], await createAdmissionUploads(visitorHash, types));
+  } catch (error) {
+    console.error("Admission upload address failed:", error);
+    return fail(UPLOAD_FAILED);
+  }
 }
 
-/** Public: anyone may apply, so there is no actor. */
-export async function submitAdmission(input: unknown, files: File[]) {
+/** Public: anyone may apply, so there is no actor. The files were sent before. */
+export async function submitAdmission(input: unknown, sentFiles: unknown) {
   const parsed = submitAdmissionSchema.safeParse(input);
   if (!parsed.success) {
     return invalid(parsed.error, "Invalid application data.");
   }
+  const sent = sentDocumentsSchema.safeParse(sentFiles);
+  if (!sent.success) return fail(UPLOAD_FAILED);
 
+  const id = crypto.randomUUID();
+  const taken = await takeAdmissionFiles(id, sent.data);
+  if (!taken) return fail(UPLOAD_FAILED);
+
+  const documents = taken.map(({ document }) => document);
+  const refuse = async (message: string) => {
+    await removeAdmissionFiles(documents.map(({ path }) => path));
+    return fail(message);
+  };
+
+  // The browser can say anything, so the files themselves are checked.
+  const files = taken.map(({ file }) => file);
   const fileError = checkAdmissionDocuments(files);
-  if (fileError) return fail(fileError);
+  if (fileError) return refuse(fileError);
   for (const file of files) {
     if (!(await contentMatchesType(file))) {
-      return fail(`"${file.name}" could not be opened. Please choose a JPG, PNG, WebP or PDF file.`);
+      return refuse(`"${file.name}" could not be opened. Please choose a JPG, PNG, WebP or PDF file.`);
     }
   }
 
-  const admin = createSupabaseAdmin();
-  const { data: created, error } = await admin
+  const { error } = await createSupabaseAdmin()
     .from("admissions")
     .insert({
+      id,
       student_name: parsed.data.student_name,
       father_name: parsed.data.father_name || null,
       mother_name: parsed.data.mother_name || null,
@@ -56,49 +100,9 @@ export async function submitAdmission(input: unknown, files: File[]) {
       class_id: parsed.data.class_id,
       previous_school: parsed.data.previous_school || null,
       status: "pending",
-    })
-    .select("id")
-    .single();
-  if (error || !created) {
-    return fail(error ? plainError(error) : "Could not submit application.");
-  }
-
-  if (files.length > 0) {
-    const documents: AdmissionDocument[] = [];
-    let uploadError: string | null = null;
-
-    for (const [index, file] of files.entries()) {
-      const path = `admissions/${created.id}/${index + 1}-${safeFileName(file.name)}`;
-      const { error: putError } = await admin.storage
-        .from(DOCUMENTS_BUCKET)
-        .upload(path, file, { contentType: file.type });
-      if (putError) {
-        uploadError = putError.message;
-        break;
-      }
-      documents.push({ path, name: file.name, type: file.type, size: file.size });
-    }
-
-    if (!uploadError) {
-      const { error: docsError } = await admin
-        .from("admissions")
-        .update({ documents })
-        .eq("id", created.id);
-      if (docsError) uploadError = docsError.message;
-    }
-
-    if (uploadError) {
-      // Roll back so a half-saved application is never left behind.
-      if (documents.length > 0) {
-        await admin.storage
-          .from(DOCUMENTS_BUCKET)
-          .remove(documents.map((d) => d.path));
-      }
-      await admin.from("admissions").delete().eq("id", created.id);
-      console.error("Admission document upload failed:", uploadError);
-      return fail("Could not upload your documents. Please try again.");
-    }
-  }
+      ...(documents.length > 0 && { documents }),
+    });
+  if (error) return refuse(plainError(error));
 
   return done(
     "Application sent. The school office will look at it soon.",

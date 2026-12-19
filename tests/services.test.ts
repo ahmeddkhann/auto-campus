@@ -61,7 +61,8 @@ beforeEach(resetCalls);
 
 test("a teacher cannot use any admin service, and nothing reaches the database", async () => {
   const db = fakeSupabase();
-  const { submitAdmission, ...admissionReview } = admissions;
+  const { startAdmissionUpload, submitAdmission, ...admissionReview } = admissions;
+  assert.ok(startAdmissionUpload);
   assert.ok(submitAdmission);
   const { confirmAction, cancelAction } = aiActions;
   const all = { ...ADMIN_SERVICES, admissionReview, aiActions: { confirmAction, cancelAction } };

@@ -18,10 +18,11 @@ const MB = 1024 * 1024;
 
 export const SITE_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const SITE_IMAGE_ACCEPT = SITE_IMAGE_TYPES.join(",");
+/** Below 4.5 MB, because Vercel refuses bigger requests to our server. */
 export const SITE_IMAGE_KINDS = {
   logo: { label: "Logo", maxMb: 2 },
-  hero: { label: "Main image", maxMb: 5 },
-  section: { label: "Section image", maxMb: 5 },
+  hero: { label: "Main image", maxMb: 4 },
+  section: { label: "Section image", maxMb: 4 },
 } as const;
 export type SiteImageKind = keyof typeof SITE_IMAGE_KINDS;
 

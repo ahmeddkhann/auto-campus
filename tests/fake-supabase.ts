@@ -30,6 +30,8 @@ export function fakeSupabase(
     failWhen?: (request: FakeRequest, n: number) => Failure | undefined;
     /** Files in storage, as `bucket/path`. A missing one cannot be downloaded. */
     files?: Record<string, string | Uint8Array>;
+    /** When a file was added, as `bucket/path`. Otherwise it is new. */
+    fileDates?: Record<string, string>;
     /** Database functions. Throw an Error to make one refuse. */
     rpc?: Record<string, (args: never, tables: Record<string, Row[]>) => unknown>;
     /** Answers requests to other websites, such as an AI provider. */
@@ -45,6 +47,7 @@ export function fakeSupabase(
 
   const tables: Record<string, Row[]> = structuredClone(seed);
   const requests: FakeRequest[] = [];
+  const files = { ...options.files };
   let nextId = 900_000;
 
   const json = (body: unknown, status = 200) =>
@@ -207,8 +210,33 @@ export function fakeSupabase(
     if (url.pathname.startsWith("/storage/v1/object/upload/sign/")) {
       return json({ url: `${url.pathname.slice("/storage/v1".length)}?token=upload-token` });
     }
+    if (url.pathname === "/storage/v1/object/move") {
+      const [from, to] = [body.sourceKey, body.destinationKey].map((key) => `${body.bucketId}/${key}`);
+      if (!(from in files)) return json({ message: "Object not found", statusCode: "404" }, 400);
+      files[to] = files[from];
+      delete files[from];
+      return json({ message: "Successfully moved" });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/list/")) {
+      // Like the real one: what is directly inside, and a folder has no date.
+      const folder = `${url.pathname.slice("/storage/v1/object/list/".length)}/${body.prefix}/`;
+      const inside = Object.keys(files).filter((path) => path.startsWith(folder));
+      const names = [...new Set(inside.map((path) => path.slice(folder.length).split("/")[0]))];
+      const now = new Date().toISOString();
+      return json(
+        names.slice(0, body.limit).map((name) => ({
+          name,
+          created_at: folder + name in files ? (options.fileDates?.[folder + name] ?? now) : null,
+        }))
+      );
+    }
+    if (url.pathname.startsWith("/storage/v1/object/") && request.method === "DELETE") {
+      const bucket = url.pathname.slice("/storage/v1/object/".length);
+      for (const path of body?.prefixes ?? []) delete files[`${bucket}/${path}`];
+      return json([]);
+    }
     if (url.pathname.startsWith("/storage/v1/object/") && request.method === "GET") {
-      const file = options.files?.[url.pathname.slice("/storage/v1/object/".length)];
+      const file = files[url.pathname.slice("/storage/v1/object/".length)];
       return file === undefined
         ? json({ message: "Object not found", statusCode: "404" }, 400)
         : new Response(file as BodyInit);
@@ -219,5 +247,5 @@ export function fakeSupabase(
     throw new Error(`fake-supabase does not know ${entry.method} ${entry.path}`);
   };
 
-  return { tables, requests };
+  return { tables, requests, files };
 }

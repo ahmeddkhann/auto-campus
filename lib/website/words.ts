@@ -68,9 +68,9 @@ const en = {
     address: "Home address",
     documents: "Documents (you can also bring them later)",
     documentsHint: (count: number) =>
-      `A birth certificate or old report card. Up to ${count} files, as a photo or PDF, 5 MB each.`,
+      `A birth certificate or old report card. Up to ${count} files, as a photo or PDF, 10 MB each.`,
     send: "Send application",
-    sending: "Sending…",
+    sending: "Sending… please keep this page open",
     closed: "There are no classes to apply for right now. Please contact the school office.",
   },
   chat: {
@@ -155,9 +155,9 @@ const ur: SiteWordList = {
     address: "گھر کا پتہ",
     documents: "کاغذات (آپ بعد میں بھی لا سکتے ہیں)",
     documentsHint: (count) =>
-      `پیدائش کا سرٹیفکیٹ یا پرانا رزلٹ کارڈ۔ زیادہ سے زیادہ ${count} فائلیں، تصویر یا پی ڈی ایف، ہر ایک 5 ایم بی تک۔`,
+      `پیدائش کا سرٹیفکیٹ یا پرانا رزلٹ کارڈ۔ زیادہ سے زیادہ ${count} فائلیں، تصویر یا پی ڈی ایف، ہر ایک 10 ایم بی تک۔`,
     send: "درخواست بھیجیں",
-    sending: "بھیجی جا رہی ہے…",
+    sending: "بھیجی جا رہی ہے… براہِ کرم یہ صفحہ کھلا رکھیں",
     closed: "فی الحال داخلے کے لیے کوئی کلاس دستیاب نہیں۔ براہِ کرم اسکول کے دفتر سے رابطہ کریں۔",
   },
   chat: {
@@ -205,7 +205,7 @@ const MESSAGES: Array<[RegExp, string]> = [
   [/^Please choose a class/, "براہِ کرم کلاس منتخب کریں۔"],
   [/^You can add at most (\d+) documents/, "آپ زیادہ سے زیادہ $1 فائلیں لگا سکتے ہیں۔"],
   [/^"(.+)" (?:must be|could not be opened)/, "فائل \"$1\" نہیں لگ سکی۔ براہِ کرم JPG، PNG، WebP یا PDF فائل چنیں۔"],
-  [/^"(.+)" is larger than 5 MB/, "فائل \"$1\" پانچ ایم بی سے بڑی ہے۔"],
+  [/^"(.+)" is larger than 10 MB/, "فائل \"$1\" دس ایم بی سے بڑی ہے۔"],
   [/upload your documents/, "آپ کے کاغذات اپ لوڈ نہیں ہو سکے۔ براہِ کرم دوبارہ کوشش کریں۔"],
   [/no connection/i, "انٹرنیٹ کا رابطہ نہیں ہے۔ براہِ کرم دوبارہ کوشش کریں۔"],
   [/^Please enter the roll number/, "براہِ کرم رول نمبر لکھیں۔"],

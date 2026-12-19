@@ -34,6 +34,7 @@ export const WITHOUT_TOOL: Record<string, string> = {
   "documents.removeDocument": "Only a person decides what the AI may tell.",
   "documents.switchDocuments": "The AI must not change its own settings.",
   "documents.tryQuestion": "search_school_documents does the same.",
+  "admissions.startAdmissionUpload": "Takes files. create_admission adds an application without them.",
   "papers.startMaterial": "Part of making a paper from a file.",
   "papers.generatePaper": "Already uses the AI, and takes a file.",
   "papers.findWeakTopics": "Reads only. get_weak_topics offers the same.",

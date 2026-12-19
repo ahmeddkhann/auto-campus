@@ -2,37 +2,48 @@
 
 import { redirect } from "next/navigation";
 
+import { getVisitorHash } from "@/lib/auth/parent";
 import { adminActor } from "@/lib/dal/auth";
 import * as admissions from "@/lib/services/admissions";
 import type { ActionState } from "@/lib/utils/action-state";
 import { finishForm } from "@/lib/utils/form-action";
+import type { Upload } from "@/lib/utils/send-file";
+import type { ChosenDocument, SentDocument } from "@/validations/admission";
 
-export async function submitAdmission(
-  _prev: ActionState,
-  formData: FormData
-): Promise<ActionState> {
-  // Browsers send an empty File when no document is chosen.
-  const files = formData
-    .getAll("documents")
-    .filter((f): f is File => f instanceof File && f.size > 0);
+function application(formData: FormData) {
+  return {
+    student_name: formData.get("student_name"),
+    father_name: formData.get("father_name") || undefined,
+    mother_name: formData.get("mother_name") || undefined,
+    date_of_birth: formData.get("date_of_birth") || undefined,
+    gender: formData.get("gender") || undefined,
+    phone: formData.get("phone") || undefined,
+    email: formData.get("email"),
+    address: formData.get("address") || undefined,
+    class_id: formData.get("class_id"),
+    previous_school: formData.get("previous_school") || undefined,
+  };
+}
 
-  return finishForm(
-    await admissions.submitAdmission(
-      {
-        student_name: formData.get("student_name"),
-        father_name: formData.get("father_name") || undefined,
-        mother_name: formData.get("mother_name") || undefined,
-        date_of_birth: formData.get("date_of_birth") || undefined,
-        gender: formData.get("gender") || undefined,
-        phone: formData.get("phone") || undefined,
-        email: formData.get("email"),
-        address: formData.get("address") || undefined,
-        class_id: formData.get("class_id"),
-        previous_school: formData.get("previous_school") || undefined,
-      },
-      files
-    )
+/** Where the browser may send the documents, before the application itself. */
+export async function startAdmissionUpload(
+  formData: FormData,
+  files: ChosenDocument[]
+): Promise<{ uploads?: Upload[]; error?: string }> {
+  const result = await admissions.startAdmissionUpload(
+    application(formData),
+    files,
+    await getVisitorHash()
   );
+  return result.ok ? { uploads: result.data } : { error: result.error };
+}
+
+/** The documents are already in the storage. Only their paths come here. */
+export async function submitAdmission(
+  formData: FormData,
+  documents: SentDocument[]
+): Promise<ActionState> {
+  return finishForm(await admissions.submitAdmission(application(formData), documents));
 }
 
 export async function approveAdmission(

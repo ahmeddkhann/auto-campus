@@ -20,8 +20,8 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
     agentUpgrade: "security",
     serverActions: {
-      // Admission form uploads up to 3 × 5 MB documents (+ multipart overhead).
-      bodySizeLimit: "16mb",
+      // The most Vercel accepts. Bigger files go straight to the storage.
+      bodySizeLimit: "4.5mb",
     },
   },
   async redirects() {

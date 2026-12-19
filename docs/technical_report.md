@@ -1165,7 +1165,7 @@ Images and documents are stored in Supabase Storage buckets, **not** in database
 | `avatars`        | DELETE          | Authenticated (own) or Admin | Own folder or any (admin)                  |
 | `school-assets`  | SELECT          | Public (via public URL)      | N/A — public bucket                        |
 | `school-assets`  | INSERT/UPDATE/DELETE | Admin only              | Any file in bucket                         |
-| `documents`      | INSERT          | Anon + Authenticated         | Must be under `admissions/*`               |
+| `documents`      | INSERT          | Anon + Authenticated (nobody after `close_admission_folder.sql`) | Must be under `admissions/*` |
 | `documents`      | SELECT          | Admin only                   | Any file in bucket                         |
 | `documents`      | DELETE          | Admin only                   | Any file in bucket                         |
 
@@ -1174,16 +1174,17 @@ Images and documents are stored in Supabase Storage buckets, **not** in database
 ```
 avatars/{user_id}/{timestamp}-{filename}
 school-assets/{type}/{timestamp}-{filename}
-documents/admissions/{admission_id}/{filename}
+documents/admissions/waiting/{visitor_hash}/{uuid}.{ext}   (until the form is sent)
+documents/admissions/{admission_id}/{n}.{ext}
 ```
 
 ### 8.4 Client-Side Upload Pattern
 
 > **Avatars are uploaded on the server too** (`lib/storage/avatars.ts`), because the app uses its own JWT session rather than Supabase Auth, so the browser has no Supabase session for the bucket's RLS. Profile photos go to `avatars/{profile_id}/{timestamp}.{ext}` and the principal's to `avatars/principal/{timestamp}.{ext}` (JPG, PNG or WebP, max 2 MB, content checked). `avatar_url` columns store the **storage path**, not a URL; pages turn it into a 6-hour signed URL with `getAvatarUrl()`. Older rows holding a full `https://` URL are still shown as-is. The previous photo is deleted after the new one is saved.
 
-> **Website images** (`lib/storage/site-images.ts`) are uploaded on the server as well, to `school-assets/{logo|hero|section}/{uuid}.{ext}` (JPG, PNG or WebP; logo 2 MB, others 5 MB; content checked). The public URL is stored. Images no longer used are deleted after saving.
+> **Website images** (`lib/storage/site-images.ts`) are uploaded on the server as well, to `school-assets/{logo|hero|section}/{uuid}.{ext}` (JPG, PNG or WebP; logo 2 MB, others 4 MB, because Vercel refuses requests above 4.5 MB; content checked). The public URL is stored. Images no longer used are deleted after saving.
 
-> **Admission documents are the exception:** they are uploaded by the `submitAdmission` server action with the service-role client, not from the browser. The action checks count (max 3), size (max 5 MB each), declared type and the file's first bytes before uploading to `admissions/{admission_id}/{n}-{filename}`, and stores `{ path, name, type, size }` objects in `admissions.documents`. Admins view them through 1-hour signed URLs. This needs `experimental.serverActions.bodySizeLimit: "16mb"` in `next.config.ts`. The anon INSERT policy on `documents/admissions/*` is no longer used by the app.
+> **Admission documents go straight from the browser to the storage**, because Vercel refuses requests above 4.5 MB (max 3 files, 10 MB each). `startAdmissionUpload` checks the form and what the browser says about the files, and gives one signed upload address per file in `admissions/waiting/`. After the upload, `submitAdmission` gets only the paths. It moves each file to `admissions/{admission_id}/{n}.{ext}`, so the upload address cannot change it any more, then checks its real size and first bytes, and saves `{ path, name, type, size }` objects in `admissions.documents`. When anything is refused, the files are deleted. A visitor with 30 waiting files from the last hour has to wait, and the daily check (`/api/cron/documents`) deletes waiting files older than 24 hours. Admins view documents through 1-hour signed URLs. The anon INSERT policy on `documents/admissions/*` is not used; `supabase_migration/close_admission_folder.sql` removes it.
 
 ```typescript
 // Upload avatar (browser client)

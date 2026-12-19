@@ -1,6 +1,6 @@
 "use client";
 
-import { submitAdmission } from "@/actions/admissions";
+import { startAdmissionUpload, submitAdmission } from "@/actions/admissions";
 import { FormAlert } from "@/components/ui/form-alert";
 import { fieldClassName, labelClassName } from "@/components/ui/field";
 import { SITE_TEXT, sayIn, type Language } from "@/lib/website/words";
@@ -9,7 +9,38 @@ import {
   ADMISSION_DOC_MAX_FILES,
   checkAdmissionDocuments,
 } from "@/validations/admission";
+import type { ActionState } from "@/lib/utils/action-state";
+import { sendFile } from "@/lib/utils/send-file";
 import { useSavingForm } from "@/lib/utils/use-saving-form";
+
+/** The files go straight to the storage, and then the application is sent. */
+async function sendApplication(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  // Browsers send an empty File when no document is chosen.
+  const files = formData
+    .getAll("documents")
+    .filter((file): file is File => file instanceof File && file.size > 0);
+  formData.delete("documents");
+  try {
+    if (files.length === 0) return await submitAdmission(formData, []);
+
+    const { uploads, error } = await startAdmissionUpload(
+      formData,
+      files.map(({ name, type, size }) => ({ name, type, size }))
+    );
+    if (!uploads) return { error };
+    for (const [index, upload] of uploads.entries()) {
+      if (!(await sendFile(upload, files[index]))) {
+        return { error: "Could not upload your documents. Please try again." };
+      }
+    }
+    return await submitAdmission(
+      formData,
+      uploads.map(({ path }, index) => ({ path, name: files[index].name }))
+    );
+  } catch {
+    return { error: "There is no connection. Please try again." };
+  }
+}
 
 export function PublicAdmissionForm({
   classes,
@@ -19,7 +50,7 @@ export function PublicAdmissionForm({
   lang: Language;
 }) {
   const t = SITE_TEXT[lang].form;
-  const [state, formProps, pending] = useSavingForm(submitAdmission);
+  const [state, formProps, pending] = useSavingForm(sendApplication);
 
   /** What a visitor typed is sent as it is. Only the labels are translated. */
   function field(
@@ -121,10 +152,12 @@ export function PublicAdmissionForm({
         </div>
       </div>
       {/* Next to the button, so it is seen without scrolling up. */}
-      <FormAlert
-        error={state?.error && sayIn(lang, state.error)}
-        success={state?.success && sayIn(lang, state.success)}
-      />
+      {pending ? null : (
+        <FormAlert
+          error={state?.error && sayIn(lang, state.error)}
+          success={state?.success && sayIn(lang, state.success)}
+        />
+      )}
       <button
         type="submit"
         disabled={pending || classes.length === 0}
