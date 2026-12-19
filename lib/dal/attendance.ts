@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function listTeachersForAttendance() {
   const admin = createSupabaseAdmin();
@@ -51,9 +52,8 @@ export async function listTeacherAttendanceHistory({
   if (from) query = query.gte("date", from);
   if (to) query = query.lte("date", to);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }
 
 export async function getTeacherAttendanceReport({
@@ -71,8 +71,8 @@ export async function getTeacherAttendanceReport({
   if (from) query = query.gte("date", from);
   if (to) query = query.lte("date", to);
 
-  const { data, error } = await query;
-  if (error) throw error;
+  const sorted = query.order("id");
+  const data = await allRows((first, last) => sorted.range(first, last));
 
   const map = new Map<
     string,
@@ -86,7 +86,7 @@ export async function getTeacherAttendanceReport({
     }
   >();
 
-  for (const row of data ?? []) {
+  for (const row of data) {
     const teacher = Array.isArray(row.teachers) ? row.teachers[0] : row.teachers;
     const profile = teacher
       ? Array.isArray(teacher.profiles)
@@ -159,9 +159,8 @@ export async function listStudentAttendanceHistory({
   if (from) query = query.gte("date", from);
   if (to) query = query.lte("date", to);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }
 
 /** One student's attendance, newest first. */
@@ -177,7 +176,6 @@ export async function listAttendanceOfStudent(
   if (from) query = query.gte("date", from);
   if (to) query = query.lte("date", to);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data;
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }

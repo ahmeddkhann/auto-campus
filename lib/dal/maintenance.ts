@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function listMaintenanceCosts({
   month,
@@ -23,9 +24,8 @@ export async function listMaintenanceCosts({
   if (year) query = query.eq("year", year);
   if (category) query = query.ilike("category", category);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }
 
 export async function getMaintenanceMonthlySummary(year?: number) {

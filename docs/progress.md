@@ -27,6 +27,7 @@
 - ✅ Phase 7 step 1: the work of every admin and teacher action moved from the form handlers into shared functions (`lib/services/`), which the AI tools will also use; no visible change; automated tests for each area
 - ✅ `supabase_migration/phase7_ai.sql` run on the live project and checked
 - ✅ Phase 7 step 2: Admin → AI with the switches, five providers with three models each, encrypted API keys that are tried before saving, limits and estimated cost; needs `AI_KEYS_SECRET` on the server
+- ✅ Phase 7 step 4: Admin → Reports with a financial report (tables, charts, optional AI summary) and lists made from a typed request; both can be saved as PDF; lists longer than 1,000 rows are now complete everywhere
 - ✅ Phase 7 step 3: one list of tools on top of the shared functions, an MCP server for our chats and n8n, preview and Confirm for every change, an action log, and labels instead of personal details for the AI
 
 ### Dec 16, 2026

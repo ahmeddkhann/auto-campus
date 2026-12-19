@@ -16,7 +16,12 @@ import { callTool } from "@/lib/ai/tools/call";
 import type { Caller, Tool } from "@/lib/ai/tools/types";
 import type { ActionSource } from "@/lib/services/ai-actions";
 
-type Options = { mask?: Mask; source?: ActionSource };
+type Options = {
+  mask?: Mask;
+  source?: ActionSource;
+  /** Offers fewer tools than the caller's role has. Never more. */
+  only?: (tool: Tool) => boolean;
+};
 
 /**
  * Leaves out what only costs tokens, and the defaults: a default in an update
@@ -54,16 +59,22 @@ function describeTool({ name, description, input, kind }: Tool): McpTool {
  * An MCP server that offers one caller their own tools and no others. It is
  * made for each request, so two people can never share one.
  */
-export function createToolServer(caller: Caller, options: Options = {}) {
+export function createToolServer(
+  caller: Caller,
+  { only = () => true, ...options }: Options = {}
+) {
+  const offered = toolsFor(caller.role).filter(only);
   const server = new Server(
     { name: "autocampus", version: "1.0.0" },
     { capabilities: { tools: {} } }
   );
   server.setRequestHandler(ListToolsRequestSchema, () => ({
-    tools: toolsFor(caller.role).map(describeTool),
+    tools: offered.map(describeTool),
   }));
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
-    const result = await callTool(caller, params.name, params.arguments, options);
+    const result = offered.some((tool) => tool.name === params.name)
+      ? await callTool(caller, params.name, params.arguments, options)
+      : ({ ok: false, error: `There is no tool called ${params.name}.` } as const);
     return {
       isError: !result.ok,
       content: [

@@ -45,6 +45,8 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/maintenance")) return "Maintenance";
   if (pathname.startsWith("/admin/admissions/")) return "Review admission";
   if (pathname.startsWith("/admin/admissions")) return "Admissions";
+  if (pathname.startsWith("/admin/reports/lists")) return "Lists and reports";
+  if (pathname.startsWith("/admin/reports")) return "Financial report";
   if (pathname.startsWith("/admin/website")) return "Website";
   if (pathname.startsWith("/admin/ai/actions")) return "AI action log";
   if (pathname.startsWith("/admin/ai")) return "AI settings";
@@ -66,7 +68,7 @@ export function AdminShell({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-900">
+    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-900 print:block print:bg-white">
       <AdminSidebar open={open} onClose={() => setOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminHeader
@@ -75,7 +77,7 @@ export function AdminShell({
           avatarUrl={avatarUrl}
           onMenuClick={() => setOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

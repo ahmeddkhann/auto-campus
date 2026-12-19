@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function listSalaryBases() {
   const admin = createSupabaseAdmin();
@@ -50,9 +51,8 @@ export async function listSalaryPayments({
   if (year) query = query.eq("year", year);
   if (employeeType) query = query.eq("employee_type", employeeType);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }
 
 export async function listOwnSalaryPayments(teacherId: string) {

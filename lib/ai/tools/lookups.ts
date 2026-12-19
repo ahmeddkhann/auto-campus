@@ -46,6 +46,8 @@ import { getTeacherIdByProfile, listTeachers } from "@/lib/dal/teachers";
 import { getTestForTeacher, listTestMarks, listTestsForTeacher } from "@/lib/dal/tests";
 import { listVehicles } from "@/lib/dal/vehicles";
 import { Constants } from "@/lib/types/database";
+import { getFinancialReport } from "@/lib/reports/finance";
+import { listFacts, LISTS, runList } from "@/lib/reports/lists";
 import { siteContentFromRow } from "@/lib/website/content";
 
 const id = z.uuid();
@@ -534,50 +536,34 @@ export const LOOKUP_TOOLS: ReadTool[] = [
     },
   }),
 
-  // Attendance ------------------------------------------------------------------
+  // Reports ---------------------------------------------------------------------
   read({
-    name: "get_teacher_attendance",
-    group: "attendance",
-    description: "Counts each teacher's present, absent and leave days in a period.",
-    input: z.object(period),
-    async run(_caller, filters) {
-      return list(
-        (await attendanceDal.getTeacherAttendanceReport(filters)).map((row) => ({
-          id: row.teacherId,
-          teacher: row.name,
-          employee_id: row.employeeId,
-          present: row.present,
-          absent: row.absent,
-          leave: row.leave,
-        }))
-      );
-    },
+    name: "get_financial_report",
+    group: "reports",
+    description:
+      "Gives income, spending, balance, unpaid fees and scholarships for a run of whole months, in total and by month.",
+    input: z.object({
+      from: z.string().describe("First month, YYYY-MM"),
+      to: z.string().describe("Last month, YYYY-MM"),
+    }),
+    run: (_caller, input) => getFinancialReport(input),
   }),
-  read({
-    name: "get_section_attendance",
-    group: "attendance",
-    description: "Counts each student's attendance in one section over a period.",
-    input: z.object({ section_id: id, ...period }),
-    async run(_caller, { section_id, from, to }) {
-      const rows = await attendanceDal.listStudentAttendanceHistory({
-        sectionId: section_id,
-        from,
-        to,
-      });
-      const students = new Map<string, typeof rows>();
-      for (const row of rows) {
-        students.set(row.student_id, [...(students.get(row.student_id) ?? []), row]);
-      }
-      return list(
-        [...students].map(([studentId, days]) => ({
-          student_id: studentId,
-          student: textAt(days[0], "students.full_name"),
-          roll_number: textAt(days[0], "students.roll_number"),
-          ...countDays(days),
-        }))
-      );
-    },
-  }),
+  ...LISTS.map(({ name, description, input }) =>
+    read({
+      name,
+      group: "reports",
+      description,
+      input,
+      async run(_caller, filters) {
+        const report = await runList(name, filters);
+        return {
+          filters: report.filters,
+          facts: listFacts(report),
+          ...list(report.rows),
+        };
+      },
+    })
+  ),
 
   // Admissions ------------------------------------------------------------------
   read({

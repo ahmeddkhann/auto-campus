@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function listFines({
   studentId,
@@ -29,7 +30,6 @@ export async function listFines({
   if (paid === "paid") query = query.eq("is_paid", true);
   if (paid === "unpaid") query = query.eq("is_paid", false);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }

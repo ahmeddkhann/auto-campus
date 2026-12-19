@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function listStudents({
   search,
@@ -12,7 +13,7 @@ export async function listStudents({
   subjectId?: string;
 } = {}) {
   const admin = createSupabaseAdmin();
-  const { data, error } = await admin
+  const query = admin
     .from("students")
     .select(
       `
@@ -22,19 +23,17 @@ export async function listStudents({
       roll_number,
       phone,
       status,
+      gender,
+      vehicle_id,
       section_id,
       created_at,
       sections(id, name, class_id, classes(id, name)),
       student_subjects(subject_id, subjects(id, name, code))
     `
     )
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    throw error;
-  }
-
-  let students = data ?? [];
+    .order("created_at", { ascending: false })
+    .order("id");
+  let students = await allRows((first, last) => query.range(first, last));
 
   if (search?.trim()) {
     const term = search.trim().toLowerCase();

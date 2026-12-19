@@ -41,7 +41,7 @@ export function TeacherShell({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-900">
+    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-900 print:block print:bg-white">
       <TeacherSidebar
         open={open}
         onClose={() => setOpen(false)}
@@ -54,7 +54,7 @@ export function TeacherShell({
           avatarUrl={avatarUrl}
           onMenuClick={() => setOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

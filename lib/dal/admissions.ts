@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 import { Constants, type Enums } from "@/lib/types/database";
 
 function isAdmissionStatus(v: string): v is Enums<"admission_status"> {
@@ -24,9 +25,8 @@ export async function listAdmissions({
   if (status && isAdmissionStatus(status)) query = query.eq("status", status);
   if (classId) query = query.eq("class_id", classId);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }
 
 export async function getAdmission(id: string) {

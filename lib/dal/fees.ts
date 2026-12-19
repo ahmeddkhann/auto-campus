@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 import { Constants, type Enums } from "@/lib/types/database";
 
 function isFeeStatus(v: string): v is Enums<"fee_status"> {
@@ -60,10 +61,8 @@ export async function listStudentFees({
   if (month) query = query.eq("month", month);
   if (year) query = query.eq("year", year);
 
-  const { data, error } = await query;
-  if (error) throw error;
-
-  let rows = data ?? [];
+  const sorted = query.order("id");
+  let rows = await allRows((first, last) => sorted.range(first, last));
   if (classId) {
     rows = rows.filter((row) => {
       const student = Array.isArray(row.students) ? row.students[0] : row.students;

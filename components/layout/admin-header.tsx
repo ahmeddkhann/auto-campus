@@ -17,7 +17,7 @@ export function AdminHeader({
   onMenuClick: () => void;
 }) {
   return (
-    <header className="flex h-16 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4 dark:border-zinc-800 dark:bg-zinc-950 sm:px-6">
+    <header className="flex print:hidden h-16 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4 dark:border-zinc-800 dark:bg-zinc-950 sm:px-6">
       <div className="flex items-center gap-3">
         <button
           type="button"

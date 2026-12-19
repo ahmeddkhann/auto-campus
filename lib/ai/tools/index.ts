@@ -20,6 +20,8 @@ export const WITHOUT_TOOL: Record<string, string> = {
   "ai-actions.proposeAction": "Saves what a tool wants to do.",
   "ai-actions.confirmAction": "Only a person may confirm.",
   "ai-actions.cancelAction": "Only a person may cancel.",
+  "reports.summariseFinances": "Already uses the AI. Tools get the figures themselves.",
+  "reports.createList": "Already uses the AI, with the report_ tools.",
   "accounts.createAccount": "A helper of createTeacher and createAdmin.",
 };
 

@@ -32,6 +32,13 @@ const LABELS: Record<string, string> = {
   contactPhone: "Contact phone",
   socialLinks: "Social links",
   show: "Home page parts",
+  min_absent: "Absent days, at least",
+  min_leave: "Leave days, at least",
+  below_percent: "Below (%)",
+  above_percent: "Above (%)",
+  min_left: "Amount left, at least",
+  marks_from: "Marks from",
+  overdue: "Only past the due date",
 };
 
 export class UnknownRecord extends Error {}

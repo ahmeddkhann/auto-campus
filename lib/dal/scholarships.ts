@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
 
 export async function listScholarships({
   academicYear,
@@ -28,9 +29,8 @@ export async function listScholarships({
   if (academicYear) query = query.eq("academic_year", academicYear);
   if (activeOnly) query = query.eq("is_active", true);
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data ?? [];
+  const sorted = query.order("id");
+  return allRows((first, last) => sorted.range(first, last));
 }
 
 export async function listStudentsForSelect() {

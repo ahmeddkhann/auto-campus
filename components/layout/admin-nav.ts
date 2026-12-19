@@ -17,6 +17,8 @@ import {
   School,
   Wrench,
   Banknote,
+  ChartColumn,
+  ListFilter,
   Wallet,
 } from "lucide-react";
 
@@ -35,6 +37,7 @@ export type AdminModuleId =
   | "courses"
   | "management"
   | "finance"
+  | "reports"
   | "website"
   | "ai"
   | "profiles";
@@ -248,6 +251,26 @@ export const adminModules: AdminModule[] = [
     ],
   },
   {
+    id: "reports",
+    label: "Reports",
+    icon: ChartColumn,
+    href: "/admin/reports/finance",
+    links: [
+      {
+        href: "/admin/reports/finance",
+        label: "Financial report",
+        icon: ChartColumn,
+        exact: true,
+      },
+      {
+        href: "/admin/reports/lists",
+        label: "Lists and reports",
+        icon: ListFilter,
+        exact: true,
+      },
+    ],
+  },
+  {
     id: "website",
     label: "Website",
     icon: Globe,
@@ -335,6 +358,7 @@ export function primaryModuleForPath(pathname: string): AdminModuleId | null {
 
   if (pathname.startsWith("/admin/subjects")) return "courses";
 
+  if (pathname.startsWith("/admin/reports")) return "reports";
   if (pathname.startsWith("/admin/website")) return "website";
   if (pathname.startsWith("/admin/ai")) return "ai";
   if (pathname.startsWith("/admin/profile")) return "profiles";

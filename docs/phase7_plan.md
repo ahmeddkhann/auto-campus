@@ -204,14 +204,15 @@ Each step works on its own and gets its own commit or commits.
 - Build the tool list on top of the shared functions, and the MCP server that offers it.
 - Build the preview, Confirm and log steps used by every tool that changes data.
 - **Done when:** a test fails if an action has neither a tool nor a place on the approved exceptions list, and each role sees only its own tools.
-- **Result:** the tools are in `lib/ai/tools/`, and the MCP server in `lib/ai/mcp.ts` offers them inside the app and at `/api/mcp`. Admins have 62 tools. Names, phone numbers, emails and addresses reach the AI as labels such as "Student 1" (`lib/ai/mask.ts`). Admin → AI → Action log shows everything the AI asked to change. n8n's key is made in step 9, so `/api/mcp` refuses everyone until then.
+- **Result:** the tools are in `lib/ai/tools/`, and the MCP server in `lib/ai/mcp.ts` offers them inside the app and at `/api/mcp`. Admins have over 60 tools. Names, phone numbers, emails and addresses reach the AI as labels such as "Student 1" (`lib/ai/mask.ts`). Admin → AI → Action log shows everything the AI asked to change. n8n's key is made in step 9, so `/api/mcp` refuses everyone until then.
 
-### Step 4: Reports (features 7 and 5)
+### Step 4: Reports (features 7 and 5) ✅
 
 - Build the shared print layout with the school's name and logo.
 - **Financial report** for a month, term (chosen dates) or year: fees and fines collected, salaries, maintenance, outstanding fees, scholarships, and profit or loss, with tables, charts and a short AI summary.
 - **Lists and reports:** the admin types a request, the AI picks the tools and filters, and the app shows the filters it used.
 - **Done when:** every total matches a hand check, both list examples in `AI_Features.md` return the right people, and a request we don't support says so instead of guessing.
+- **Result:** Admin → Reports has the financial report and "Lists and reports". The financial report works with AI off; its summary is written only when someone presses the button. The app works out every figure, and text with a figure that is not in the data is refused (`lib/reports/commentary.ts`). For lists, the AI only picks one of the eight lists in `lib/reports/lists.ts` and its filters. Terms are not stored, so their dates are typed in. "Save as PDF or print" uses the shared layout in `components/reports/print-sheet.tsx`.
 
 ### Step 5: Tests and papers (features 1 and 2)
 
