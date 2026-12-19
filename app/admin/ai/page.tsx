@@ -4,7 +4,12 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { cardClassName } from "@/components/ui/field";
 import { hasKeysSecret } from "@/lib/ai/keys";
 import { AI_FEATURES, type AiFeature } from "@/lib/ai/open";
-import { getAiSettings, getUsageThisMonth, listSavedKeys } from "@/lib/dal/ai";
+import {
+  getAiSettings,
+  getUsageThisMonth,
+  listSavedKeys,
+  listSharedRollNumbers,
+} from "@/lib/dal/ai";
 
 import { AiSettingsForm } from "./ai-settings-form";
 
@@ -17,10 +22,11 @@ const usd = (value: number) =>
 
 export default async function AiSettingsPage() {
   await connection(); // "This month" depends on when the page is opened.
-  const [settings, keys, usage] = await Promise.all([
+  const [settings, keys, usage, sharedRolls] = await Promise.all([
     getAiSettings(),
     listSavedKeys(),
     getUsageThisMonth(),
+    listSharedRollNumbers(),
   ]);
 
   return (
@@ -33,6 +39,12 @@ export default async function AiSettingsPage() {
       {hasKeysSecret() ? null : (
         <FormAlert error="The server has no AI_KEYS_SECRET yet, so API keys cannot be saved. Add it to the server settings (at least 32 random characters) and restart the app." />
       )}
+
+      {settings.parentChat && sharedRolls.length > 0 ? (
+        <FormAlert
+          error={`Some students share a roll number, so their parents cannot get a code for the parent chat. Please give each student their own: ${sharedRolls.slice(0, 20).join(", ")}${sharedRolls.length > 20 ? " and others" : ""}.`}
+        />
+      ) : null}
 
       <AiSettingsForm settings={settings} savedKeys={keys} />
 

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+
 import {
   isModelLevel,
   isProviderId,
@@ -134,4 +136,34 @@ export async function getOwnActions(userId: string, ids: string[]) {
     .in("id", ids);
   if (error) throw error;
   return data;
+}
+
+/** Cleared by every action that saves the AI settings. */
+export const AI_SETTINGS_TAG = "ai-settings";
+
+/** Cached, so the public pages stay as fast as they were. */
+export async function isParentChatOn() {
+  "use cache";
+  cacheTag(AI_SETTINGS_TAG);
+  cacheLife("hours");
+
+  const { enabled, parentChat, provider } = await getAiSettings();
+  return enabled && parentChat && provider !== null;
+}
+
+/** Roll numbers that several active students share. They cannot use the chat. */
+export async function listSharedRollNumbers() {
+  const rows = await allRows((from, to) =>
+    createSupabaseAdmin()
+      .from("students")
+      .select("roll_number")
+      .eq("status", "active")
+      .order("roll_number")
+      .order("id")
+      .range(from, to)
+  );
+  const shared = rows.filter(
+    (row, index) => index > 0 && rows[index - 1].roll_number === row.roll_number
+  );
+  return [...new Set(shared.map((row) => row.roll_number))];
 }

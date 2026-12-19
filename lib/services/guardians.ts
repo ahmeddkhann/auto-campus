@@ -1,5 +1,6 @@
 import "server-only";
 
+import { endSessionsOfStudent } from "@/lib/auth/parent";
 import {
   done,
   fail,
@@ -67,6 +68,10 @@ export async function saveGuardianContact(actor: Actor, input: unknown) {
     })
     .eq("id", student_id);
   if (error) return fail(error.message);
+  // Whoever signed in with the old email must not go on reading.
+  if (email.value !== saved.guardian_email || !email.confirmed) {
+    await endSessionsOfStudent(student_id);
+  }
 
   return done("Guardian contact saved.", [
     `/admin/students/${student_id}`,

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { ParentChat } from "@/components/ai/parent-chat";
 import { SiteFrame } from "@/components/website/site-frame";
+import { isParentChatOn } from "@/lib/dal/ai";
 import { getPublicSite } from "@/lib/dal/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,5 +22,16 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <SiteFrame site={await getPublicSite()}>{children}</SiteFrame>;
+  const [site, hasChat] = await Promise.all([
+    getPublicSite(),
+    // Without the AI settings there is no chat, but the website still works.
+    isParentChatOn().catch(() => false),
+  ]);
+
+  return (
+    <SiteFrame site={site}>
+      {children}
+      {hasChat ? <ParentChat school={site.name} /> : null}
+    </SiteFrame>
+  );
 }

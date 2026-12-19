@@ -270,3 +270,34 @@ export function wasNotSent(error: unknown) {
     ["EAUTH", "EDNS", "EENVELOPE"].includes(code ?? "")
   );
 }
+
+export async function sendParentCodeEmail({
+  to,
+  code,
+  minutes,
+  schoolName,
+}: {
+  to: string;
+  code: string;
+  minutes: number;
+  schoolName: string;
+}) {
+  const { from } = getSmtpConfig();
+
+  await getTransporter().sendMail({
+    from,
+    to,
+    subject: `Your code for ${schoolName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1a56db;">${escapeHtml(schoolName)}</h2>
+        <p>Use this code on the school's website to ask about your child's results and attendance:</p>
+        <div style="background: #f3f4f6; padding: 20px; text-align: center; margin: 20px 0; border-radius: 8px;">
+          <span style="font-size: 24px; font-weight: bold; letter-spacing: 4px; color: #1a56db;">${escapeHtml(code)}</span>
+        </div>
+        <p>It works for ${minutes} minutes. Please do not share it, also not with the school.</p>
+        <p>If you did not ask for a code, you can ignore this email. Nobody can see anything without it.</p>
+      </div>
+    `,
+  });
+}

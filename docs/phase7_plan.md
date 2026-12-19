@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 7 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 8 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -240,13 +240,14 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** all four examples in `AI_Features.md` work, and a double click or an expired preview changes nothing.
 - **Result:** "Ask AI" in the corner of every admin page, only while the admin chat is switched on. The AI sees labels instead of names, and loads its tools one area at a time. Fee generation has a class filter. The guardian's email and phone are on the student's page, and a changed one has to be confirmed again. Finance → Fee reminders sends the same reminders by hand: one email per parent, at most 50 parents per run, and at most once a week for the same fee. This needs one more SQL file: `supabase_migration/phase7_fee_reminders.sql`.
 
-### Step 8: Parent chat on the website (feature 3)
+### Step 8: Parent chat on the website (feature 3) ✅
 
 - General questions (admissions, contact details) are answered without verification, from the website settings.
 - For a child's results or attendance, the parent enters the roll number and the emailed code. The reply is the same whether or not the roll number exists.
 - The code lasts 10 minutes and allows 5 tries, then locks for an hour. Codes sent per roll number and per visitor are limited too. These codes are separate from staff login codes.
 - The server fixes which student the chat can see. The AI cannot change it.
 - **Done when:** attempts to see another student, guess codes or change data all fail.
+- **Result:** "Ask us" in the corner of every public page, in the school's colours, only while the parent chat is switched on. The roll number is looked up after the reply was sent, so neither the words nor the time show whether a student exists. At most 3 codes per student and 10 per visitor an hour. A guardian stays signed in for an hour, for that one student, and a changed guardian email ends it at once. AI settings lists roll numbers that several students share.
 
 ### Step 9: WhatsApp and n8n webhooks
 

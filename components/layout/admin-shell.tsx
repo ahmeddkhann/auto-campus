@@ -99,7 +99,7 @@ export function AdminShell({
       {chat ? (
         <ChatWidget
           button="Ask AI"
-          buttonClassName="bg-blue-600 text-white hover:bg-blue-700"
+          accentClassName="bg-blue-600 text-white hover:bg-blue-700"
           api="/api/admin-chat"
           title="Ask AI"
           intro="Ask about the school, or say what should be done. You see every change first, and nothing happens until you press Confirm."

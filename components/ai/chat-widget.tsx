@@ -15,9 +15,8 @@ const ChatPanel = dynamic(
 /** A button in the corner that opens a chat. It covers the screen on phones. */
 export function ChatWidget({
   button,
-  buttonClassName,
   ...panel
-}: ChatPanelProps & { button: string; buttonClassName: string }) {
+}: ChatPanelProps & { button: string }) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -49,7 +48,7 @@ export function ChatWidget({
           setUsed(true);
           setOpen(true);
         }}
-        className={`fixed right-4 bottom-4 z-40 items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-lg sm:right-6 sm:bottom-6 ${open ? "" : "flex"} ${buttonClassName}`}
+        className={`fixed right-4 bottom-4 z-40 items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold shadow-lg sm:right-6 sm:bottom-6 ${open ? "" : "flex"} ${panel.accentClassName}`}
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
         {button}

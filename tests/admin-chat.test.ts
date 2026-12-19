@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-import { readUIMessageStream, parseJsonEventStream, uiMessageChunkSchema, type UIMessageChunk } from "ai";
-
 import { POST } from "@/app/api/admin-chat/route";
 import type { ChatMessage } from "@/lib/ai/chat-message";
 import { encryptKey } from "@/lib/ai/keys";
@@ -11,6 +9,7 @@ import { confirmAction } from "@/lib/services/ai-actions";
 import type { Actor } from "@/lib/services/core";
 import { fakeAi, type AiReply, type AiRequest } from "@/tests/fake-ai";
 import { fakeSupabase, uuid } from "@/tests/fake-supabase";
+import { ask, readAnswer } from "@/tests/read-answer";
 import { calls, resetCalls } from "./stand-ins.mjs";
 
 process.env.AI_KEYS_SECRET = "test-secret-that-is-long-enough-32";
@@ -52,37 +51,12 @@ async function setup(replies: (AiReply | { status: number } | ((request: AiReque
 
 const tool = (name: string, input: unknown = {}): AiReply => ({ tool: { name, input } });
 const open = (...areas: string[]) => tool("open_tools", { areas });
-const ask = (text: string): ChatMessage => ({ id: `u-${text}`, role: "user", parts: [{ type: "text", text }] });
 
 function post(messages: unknown) {
   return POST(new Request("http://localhost/api/admin-chat", { method: "POST", body: JSON.stringify({ messages }) }));
 }
 
-/** Sends a chat and puts the streamed answer together, like the browser does. */
-async function chat(messages: ChatMessage[]) {
-  const response = await post(messages);
-  assert.equal(response.status, 200);
-  const errors: string[] = [];
-  const chunks = parseJsonEventStream({ stream: response.body!, schema: uiMessageChunkSchema }).pipeThrough(
-    new TransformStream({
-      transform(part, controller) {
-        assert.ok(part.success);
-        const chunk = part.value as UIMessageChunk;
-        if (chunk.type === "error") errors.push(chunk.errorText);
-        else controller.enqueue(chunk);
-      },
-    })
-  );
-  let message: ChatMessage | undefined;
-  for await (const next of readUIMessageStream<ChatMessage>({ stream: chunks as never })) message = next;
-  const parts = message?.parts ?? [];
-  return {
-    message: message!, errors,
-    text: parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
-    actions: parts.flatMap((part) => (part.type === "data-action" ? [part.data] : [])),
-    names: Object.assign({}, ...parts.map((part) => (part.type === "data-names" ? part.data : {}))) as Record<string, string>,
-  };
-}
+const chat = async (messages: ChatMessage[]) => readAnswer(await post(messages));
 const toolNames = ({ body }: AiRequest) => (body.tools as { name: string }[]).map(({ name }) => name);
 
 beforeEach(resetCalls);

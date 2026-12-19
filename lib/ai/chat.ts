@@ -22,6 +22,8 @@ import type { Mask } from "@/lib/ai/mask";
 import type { openAi } from "@/lib/ai/open";
 
 const MAX_BODY = 1_000_000;
+/** On the public website a visitor could send long invented answers. */
+const PUBLIC_LIMITS = { body: 300_000, messages: 10, text: 4_000 };
 /** Older messages are left out, so a long chat stays quick and cheap. */
 const KEPT_MESSAGES = 20;
 const MAX_STEPS = 12;
@@ -34,10 +36,14 @@ const dataSchemas = {
 /**
  * Reads the chat a browser sent. People can only send text: a file could make
  * the server fetch an address, and a system message could pose as the school.
+ * A public chat also leaves out earlier tool results and cuts what costs money.
  */
-export async function readChat(request: Request): Promise<ChatMessage[]> {
+export async function readChat(
+  request: Request,
+  { isPublic = false } = {}
+): Promise<ChatMessage[]> {
   const body = await request.text();
-  if (body.length > MAX_BODY) {
+  if (body.length > (isPublic ? PUBLIC_LIMITS.body : MAX_BODY)) {
     throw new AiError("This chat has become too long. Please start a new one.");
   }
   let messages: unknown;
@@ -60,7 +66,8 @@ export async function readChat(request: Request): Promise<ChatMessage[]> {
         (part) =>
           part.type === "text" ||
           (message.role === "assistant" &&
-            (part.type === "step-start" || isToolUIPart(part) || isDataUIPart(part)))
+            (isDataUIPart(part) ||
+              (!isPublic && (part.type === "step-start" || isToolUIPart(part)))))
       ),
     }));
   const last = chat.at(-1);
@@ -73,7 +80,15 @@ export async function readChat(request: Request): Promise<ChatMessage[]> {
   if (question.length > MAX_QUESTION) {
     throw new AiError(`Please use ${MAX_QUESTION} characters or fewer.`);
   }
-  return chat;
+  if (!isPublic) return chat;
+  return chat.slice(-PUBLIC_LIMITS.messages).map((message) => ({
+    ...message,
+    parts: message.parts.map((part) =>
+      part.type === "text"
+        ? { ...part, text: part.text.slice(0, PUBLIC_LIMITS.text) }
+        : part
+    ),
+  }));
 }
 
 async function forModel(chat: ChatMessage[]) {

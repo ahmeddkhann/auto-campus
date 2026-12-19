@@ -100,7 +100,8 @@ test("an admin cannot use the teacher services", async () => {
 test("form handlers leave the work to the services", () => {
   const folder = new URL("../actions/", import.meta.url);
   for (const file of readdirSync(folder)) {
-    if (file === "auth.ts") continue; // Login stays as it is.
+    // Signing in, of staff and of parents, is not work for a tool to share.
+    if (file === "auth.ts" || file === "parent-chat.ts") continue;
     const code = readFileSync(new URL(file, folder), "utf8");
     assert.doesNotMatch(code, /supabase/i, file);
     assert.match(code, /@\/lib\/services\//, file);

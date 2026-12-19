@@ -27,6 +27,7 @@
 - ✅ Phase 7 step 1: the work of every admin and teacher action moved from the form handlers into shared functions (`lib/services/`), which the AI tools will also use; no visible change; automated tests for each area
 - ✅ `supabase_migration/phase7_ai.sql` run on the live project and checked
 - ✅ Phase 7 step 2: Admin → AI with the switches, five providers with three models each, encrypted API keys that are tried before saving, limits and estimated cost; needs `AI_KEYS_SECRET` on the server
+- ✅ Phase 7 step 8: "Ask us" chat on the public website: school questions for everyone, a child's results and attendance after a code sent to the confirmed guardian email; read-only, one student per check
 - ✅ Phase 7 step 7: "Ask AI" chat in the admin panel with previews and Confirm; fee reminder emails, class filter for fee generation, guardian contacts (needs `supabase_migration/phase7_fee_reminders.sql`)
 - ✅ Phase 7 step 6: Admissions → Review with AI compares waiting applications with the admin's rules and suggests a section and roll number; nothing is saved before Confirm; classes have ages and sections have places
 - ✅ Phase 7 step 5: Teacher → Papers writes a test for a class, for weak students or from a PDF, picture or text file; the teacher edits it, prints the paper and answer key, and can save it as a test; tests have an optional topic
@@ -299,7 +300,7 @@
 ## Phase 7: AI Integration
 **Status**: 🔄 In Progress
 
-Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, steps 1 to 7 done.
+Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, steps 1 to 8 done.
 
 - [x] Shared functions for the screens and the AI tools (step 1)
 - [x] AI settings panel: provider, model, key and switches (step 2)
@@ -310,7 +311,8 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 - [x] Paper generator from uploaded documents (teacher) (step 5)
 - [x] AI admission review (admin) (step 6)
 - [x] Admin agent chatbot with confirm-before-act (step 7)
-- [ ] Public parent chatbot (after parent verification)
+- [x] Public parent chatbot (after parent verification) (step 8)
+- [ ] WhatsApp and tool webhooks through n8n
 
 ---
 

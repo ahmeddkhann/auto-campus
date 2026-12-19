@@ -3,7 +3,7 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { RotateCcw, SendHorizontal, Square, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 
 import { ActionCard } from "@/components/ai/action-card";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -20,6 +20,10 @@ export type ChatPanelProps = {
   intro: string;
   /** Example questions. A click puts one in the box, ready to change. */
   examples: string[];
+  /** Colours of the buttons and of the person's own messages. */
+  accentClassName: string;
+  /** Something to show above the chat. `onLeave` clears it. */
+  Bar?: ComponentType<{ onLeave: () => void }>;
 };
 
 export function ChatPanel({
@@ -27,6 +31,8 @@ export function ChatPanel({
   title,
   intro,
   examples,
+  accentClassName,
+  Bar,
   onClose,
 }: ChatPanelProps & { onClose: () => void }) {
   const { messages, setMessages, sendMessage, status, error, stop, clearError } =
@@ -57,6 +63,12 @@ export function ChatPanel({
     setQuestion("");
     following.current = true;
     void sendMessage({ text });
+  }
+
+  function clear() {
+    void stop();
+    clearError();
+    setMessages([]);
   }
 
   /** Kept in the message, so the card still shows it after closing the chat. */
@@ -91,9 +103,7 @@ export function ChatPanel({
             aria-label="Start a new chat"
             title="Start a new chat"
             onClick={() => {
-              void stop();
-              clearError();
-              setMessages([]);
+              clear();
               box.current?.focus();
             }}
           >
@@ -104,6 +114,7 @@ export function ChatPanel({
           <X className="h-5 w-5" />
         </button>
       </header>
+      {Bar ? <Bar onLeave={clear} /> : null}
 
       <div
         ref={list}
@@ -139,6 +150,7 @@ export function ChatPanel({
             message={message}
             names={names}
             finished={!busy || index < messages.length - 1}
+            accentClassName={accentClassName}
             onOutcome={saveOutcome}
           />
         ))}
@@ -180,11 +192,11 @@ export function ChatPanel({
             className="max-h-40 w-full resize-none rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-base outline-none focus:border-focus focus:ring-2 focus:ring-focus/20 sm:text-sm dark:border-zinc-700"
           />
           {busy ? (
-            <button type="button" aria-label="Stop" className={sendButton} onClick={() => void stop()}>
+            <button type="button" aria-label="Stop" className={`${sendButton} ${accentClassName}`} onClick={() => void stop()}>
               <Square className="h-4 w-4" />
             </button>
           ) : (
-            <button type="submit" aria-label="Send" disabled={!question.trim()} className={sendButton}>
+            <button type="submit" aria-label="Send" disabled={!question.trim()} className={`${sendButton} ${accentClassName}`}>
               <SendHorizontal className="h-4 w-4" />
             </button>
           )}
@@ -198,17 +210,19 @@ export function ChatPanel({
 }
 
 const sendButton =
-  "rounded-lg bg-blue-600 p-3 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-lg p-3 disabled:cursor-not-allowed disabled:opacity-60";
 
 function Message({
   message: { role, parts },
   names,
   finished,
+  accentClassName,
   onOutcome,
 }: {
   message: ChatMessage;
   names: MaskNames;
   finished: boolean;
+  accentClassName: string;
   onOutcome: (id: string, outcome: NonNullable<ActionState>) => void;
 }) {
   const shown = parts.filter(
@@ -229,7 +243,7 @@ function Message({
           key={index}
           className={`w-fit break-words whitespace-pre-wrap ${
             role === "user"
-              ? "ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white"
+              ? `ml-auto max-w-[85%] rounded-2xl rounded-br-sm px-3 py-2 ${accentClassName}`
               : "max-w-full"
           }`}
         >
