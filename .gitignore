@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Supabase CLI local cache
 supabase/.temp/
+
+# The model for school documents (scripts/get-model.mjs downloads it)
+/.model/

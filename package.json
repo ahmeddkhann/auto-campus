@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "model": "node scripts/get-model.mjs",
+    "predev": "node scripts/get-model.mjs --optional",
     "dev": "next dev",
+    "prebuild": "node scripts/get-model.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -17,6 +20,7 @@
     "@ai-sdk/openai": "^4.0.141",
     "@ai-sdk/react": "^4.0.211",
     "@ai-sdk/xai": "^5.0.67",
+    "@huggingface/tokenizers": "^0.2.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "@supabase/ssr": "^0.12.7",
@@ -27,8 +31,10 @@
     "lucide-react": "^1.69.0",
     "next": "16.4.6",
     "nodemailer": "^10.3.1",
+    "onnxruntime-web": "^1.31.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

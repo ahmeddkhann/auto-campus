@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
 
+/**
+ * What searching school documents needs at run time. Next.js cannot see these
+ * files in the code, because they are opened by name.
+ */
+const DOCUMENT_MODEL = [
+  "./.model/*",
+  "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+  "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["onnxruntime-web"],
+  outputFileTracingIncludes: {
+    "/api/**": DOCUMENT_MODEL,
+    "/admin/ai/documents": DOCUMENT_MODEL,
+  },
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
