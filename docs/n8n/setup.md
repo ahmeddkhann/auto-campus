@@ -56,4 +56,4 @@ Messages and answers are kept for 24 hours so the AI can follow the conversation
 
 - **No tool is allowed yet.** Each one has to be added by name in `lib/ai/webhook-tools.ts`.
 - A tool about a child needs `phone`. It must be a confirmed guardian's number, and only that guardian's children can be read.
-- A tool that changes something saves nothing by itself. It waits for an admin in the AI action log, for 15 minutes.
+- A tool that changes something saves nothing by itself. It waits up to 24 hours for an admin in the AI action log, and an email goes to `ADMIN_NOTIFY_EMAIL`. Without that setting no email is sent.

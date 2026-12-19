@@ -2,6 +2,7 @@ import "server-only";
 
 import { findTool } from "@/lib/ai/tools";
 import type { ChangeTool, Preview } from "@/lib/ai/tools/types";
+import { sendChangeWaitingEmail } from "@/lib/auth/mail";
 import { getAiSettings } from "@/lib/dal/ai";
 import {
   done,
@@ -14,10 +15,14 @@ import {
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/types/database";
 
-/** How long a person has to confirm. */
-export const CONFIRM_MINUTES = 15;
-
 export type ActionSource = "admin_chat" | "admission_review" | "webhook";
+
+/** How long a person has to confirm. Nobody is watching when n8n asks. */
+const CONFIRM_MINUTES: Record<ActionSource, number> = {
+  admin_chat: 15,
+  admission_review: 15,
+  webhook: 24 * 60,
+};
 
 const LOG_PAGES = ["/admin/ai/actions"];
 
@@ -38,11 +43,23 @@ export async function proposeAction(
       preview: preview as Json,
       source,
       requested_by: requestedBy?.userId ?? null,
-      expires_at: new Date(Date.now() + CONFIRM_MINUTES * 60_000).toISOString(),
+      expires_at: new Date(Date.now() + CONFIRM_MINUTES[source] * 60_000).toISOString(),
     })
     .select("id")
     .single();
   if (error) throw error;
+
+  if (source === "webhook") {
+    // The change is saved and can be confirmed, also when the email fails.
+    try {
+      await sendChangeWaitingEmail({
+        title: preview.title,
+        hours: CONFIRM_MINUTES.webhook / 60,
+      });
+    } catch (mailError) {
+      console.error("Could not email the admin about a waiting change:", mailError);
+    }
+  }
   return data.id;
 }
 

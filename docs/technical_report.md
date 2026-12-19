@@ -1004,7 +1004,7 @@ Admin chat · Parent chat · WhatsApp and webhooks through n8n
 - **One function per piece of work.** Screens and AI tools call the same one, with the same checks. A test fails when a shared function has neither a tool nor a written reason to have none.
 - **Provider**: the admin picks Claude, OpenAI, Grok, DeepSeek or OpenRouter, a model (Basic, Medium or Good) and saves the key, which is stored encrypted.
 - **Switches**: all AI, parent chat, admin chat, WhatsApp. Everything works by hand when AI is off.
-- **Changes**: a tool only prepares a change. It runs once, after a person presses Confirm within 15 minutes, and is logged in `ai_actions`.
+- **Changes**: a tool only prepares a change. It runs once, after a person presses Confirm within 15 minutes (24 hours when n8n asked, and the admin is emailed), and is logged in `ai_actions`.
 - **Personal details**: the AI gets labels such as "Student 1"; the app puts the names back.
 - **Parents**: proven by a code to the confirmed guardian email (website) or by the confirmed guardian phone (WhatsApp). The server decides which student is visible, never the AI.
 

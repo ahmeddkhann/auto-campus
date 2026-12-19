@@ -12,7 +12,7 @@ import { createN8nKey, removeN8nKey } from "@/lib/services/ai-settings";
 import type { Actor } from "@/lib/services/core";
 import { fakeAi, type AiReply, type AiRequest } from "@/tests/fake-ai";
 import { fakeSupabase, uuid } from "@/tests/fake-supabase";
-import { resetCalls } from "./stand-ins.mjs";
+import { calls, resetCalls } from "./stand-ins.mjs";
 
 process.env.AI_KEYS_SECRET = "test-secret-that-is-long-enough-32";
 
@@ -153,6 +153,31 @@ test("the tool webhook starts with no tools", async () => {
   }
 });
 
+test("a change asked for by n8n emails the admin, and is kept when the email fails", async (t) => {
+  const { db } = school();
+  db.tables.students[0].full_name = "Ali <b>";
+  const before = process.env.ADMIN_NOTIFY_EMAIL;
+  process.env.ADMIN_NOTIFY_EMAIL = "office@school.test";
+  t.after(() => {
+    if (before === undefined) delete process.env.ADMIN_NOTIFY_EMAIL;
+    else process.env.ADMIN_NOTIFY_EMAIL = before;
+  });
+  const ask = () => runWebhookTool({ tool: "delete_student", input: { id: ALI } }, ["delete_student"]);
+
+  assert.ok((await ask()).ok);
+  assert.equal(calls.mails.length, 1);
+  const [mail] = calls.mails as { to: string; html: string }[];
+  assert.equal(mail.to, "office@school.test");
+  assert.match(mail.html, /Ali &lt;b&gt;/);
+  assert.match(mail.html, /24 hours/);
+  assert.match(mail.html, /\/admin\/ai\/actions/);
+
+  t.mock.method(console, "error", () => {});
+  (calls as { refuseMail?: unknown }).refuseMail = () => new Error("down");
+  assert.ok((await ask()).ok);
+  assert.equal(db.tables.ai_actions.length, 2);
+});
+
 test("an approved tool: children by number, changes wait for any admin", async () => {
   const { db } = school();
   const allowed = ["get_child_results", "delete_student", "update_my_profile", "create_test"];
@@ -170,6 +195,8 @@ test("an approved tool: children by number, changes wait for any admin", async (
   const [action] = db.tables.ai_actions;
   assert.equal(action.requested_by, null);
   assert.equal(action.source, "webhook");
+  const hoursLeft = (Date.parse(String(action.expires_at)) - Date.now()) / 3_600_000;
+  assert.ok(hoursLeft > 23.9 && hoursLeft <= 24);
   assert.ok((await confirmAction(ADMIN, { id: action.id })).ok);
   assert.equal(db.tables.students.length, 1);
 });

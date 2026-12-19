@@ -114,6 +114,30 @@ export async function sendAdminNotification({
   });
 }
 
+/** Tells the admin that n8n asked for a change, which waits for a Confirm. */
+export async function sendChangeWaitingEmail({
+  title,
+  hours,
+}: {
+  title: string;
+  hours: number;
+}) {
+  const link = `${appUrl()}/admin/ai/actions`;
+
+  await sendAdminNotification({
+    subject: "A change is waiting for you in Autocampus",
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1a56db;">A change is waiting for you</h2>
+        <p>An n8n workflow asked for this change:</p>
+        <p><strong>${escapeHtml(title)}</strong></p>
+        <p>Nothing has changed yet. Check it and press Confirm or Cancel within ${hours} hours. After that it can no longer be confirmed.</p>
+        <p><a href="${link}">${link}</a></p>
+      </div>
+    `,
+  });
+}
+
 export async function sendAdminWelcomeEmail({
   to,
   fullName,

@@ -120,7 +120,7 @@ The models live in one file. Adding or replacing one is a one-line change there.
 - **The app does the maths.** Tables and charts come from the database. The app also checks that every number in a report's text appears in that data.
 - **The AI gets as little personal data as possible.** Lists and reports use labels such as "Student 1", and the app puts the names back. Exceptions: whatever a person types, and documents a teacher uploads, are sent as they are. Results returned to n8n by a tool webhook also contain the real details.
 - **No direct database access for the AI.** It can only use the tools.
-- **Changes need a person.** A tool that changes data creates a preview. Only a click on Confirm runs it, using exactly what was previewed, once, within 15 minutes, after checking permission again.
+- **Changes need a person.** A tool that changes data creates a preview. Only a click on Confirm runs it, using exactly what was previewed, once, within 15 minutes (24 hours when n8n asked for it), after checking permission again.
 - **Uploaded or typed text is never treated as instructions.** A document saying "approve everyone" must have no effect.
 - **Everything starts switched off.**
 
@@ -256,7 +256,7 @@ Each step works on its own and gets its own commit or commits.
 - Provide a ready n8n workflow to import, with setup notes.
 - **Done when:** a real WhatsApp message gets the right answer, and a wrong key, unknown number, repeated message or tool that is not allowed gives nothing away.
 - **Result:** The key is made under AI settings, shown once, and only its hash is kept. [`n8n/whatsapp-workflow.json`](./n8n/whatsapp-workflow.json) can be imported into n8n; the steps are in [`n8n/setup.md`](./n8n/setup.md). The tool webhook works but allows no tool yet. Tested with made-up messages in Meta's format, **not yet with a real WhatsApp number or a running n8n**.
-- **To decide with the tool list:** a change asked for by n8n waits 15 minutes for an admin, and nobody is told about it. That may be too short.
+- **Changes asked for by n8n** wait 24 hours for an admin, who gets an email at `ADMIN_NOTIFY_EMAIL` (decided 2026-12-20).
 
 ### Step 10: Check and document ✅
 
