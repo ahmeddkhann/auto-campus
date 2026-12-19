@@ -70,8 +70,8 @@ test("every shared function has a tool or a reason to have none", async () => {
   for (const file of readdirSync(new URL("../lib/services/", import.meta.url))) {
     const area = file.replace(".ts", "");
     if (helpers.includes(area)) continue;
-    const module = await import(new URL(`../lib/services/${file}`, import.meta.url).href);
-    for (const [name, service] of Object.entries(module)) {
+    const services = await import(new URL(`../lib/services/${file}`, import.meta.url).href);
+    for (const [name, service] of Object.entries(services)) {
       if (typeof service !== "function") continue;
       const key = `${area}.${name}`;
       seen.push(key);
@@ -201,10 +201,9 @@ test("changing one field leaves every other field as it was", async () => {
     const before = structuredClone(db.tables[table][0]);
     const result = await confirmAction(ADMIN, { id: await propose(tool, input) });
     assert.ok(result.ok, !result.ok ? `${tool}: ${result.error}` : "");
-    const { id: _id, ...changed } = input;
-    const { updated_at: _time, ...after } = db.tables[table][0];
-    for (const [field, value] of Object.entries(after)) {
-      const expected = ({ ...before, ...changed } as Record<string, unknown>)[field];
+    for (const [field, value] of Object.entries(db.tables[table][0])) {
+      if (field === "updated_at") continue;
+      const expected = ({ ...before, ...input } as Record<string, unknown>)[field];
       if (expected !== undefined) assert.deepEqual(value, expected, `${tool}.${field}`);
     }
   }

@@ -81,6 +81,12 @@ const FOREVER = "This cannot be undone.";
 
 type Input = Record<string, unknown>;
 
+function without(input: Input, field: string): Input {
+  return Object.fromEntries(
+    Object.entries(input).filter(([name]) => name !== field)
+  );
+}
+
 type Definition = {
   name: string;
   group: ToolGroup;
@@ -132,8 +138,7 @@ function act(
     async prepare(actor, input) {
       const row = await loadRecord(record, String(input.id));
       if (!row) return { error: notFound(record, input.id) };
-      const { id: _id, ...fields } = input;
-      const prepared = await tool.prepare(actor, fields);
+      const prepared = await tool.prepare(actor, without(input, "id"));
       if ("error" in prepared) return prepared;
       return {
         input,
@@ -170,7 +175,7 @@ function update(
     async prepare(_actor: Actor, input: Input): Promise<Prepared> {
       const row = await loadRecord(record, String(input.id));
       if (!row) return { error: notFound(record, input.id) };
-      const { id: _id, ...changes } = input;
+      const changes = without(input, "id");
       if (Object.keys(changes).length === 0) {
         return { error: "Say which fields to change." };
       }
@@ -797,7 +802,7 @@ function paySalariesTool(): ChangeTool {
         input: {
           month,
           year,
-          entries: entries.map(({ name: _name, ...entry }) => entry),
+          entries: entries.map((entry) => without(entry, "name")),
         },
         preview: {
           title: "Pay salaries",
@@ -917,7 +922,7 @@ function updateTestTool(): ChangeTool {
     async prepare(actor, input) {
       const row = await own(actor, input.test_id);
       if (!row) return { error: "Test not found." };
-      const { test_id: _id, ...changes } = input;
+      const changes = without(input, "test_id");
       return (
         nothingToChange(changes) ?? {
           input,
