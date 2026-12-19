@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, useTransition } from "react";
 
-import { findWeakTopics, generatePaper } from "@/actions/papers";
+import { findWeakTopics, generatePaper, startMaterial } from "@/actions/papers";
 import {
   cardClassName,
   fieldClassName,
@@ -18,6 +18,7 @@ import {
   TYPE_LABELS,
   type Mix,
 } from "@/lib/papers/questions";
+import { sendFile } from "@/lib/utils/send-file";
 
 const SOURCES = [
   { value: "topic", label: "Whole class", help: "A test on a topic you choose." },
@@ -44,7 +45,9 @@ export function GenerateForm({
   subjects: { sectionId: string; subjectId: string; label: string }[];
   fileTypes: string[];
 }) {
-  const [state, action, pending] = useActionState(generatePaper, null);
+  const [state, action, writing] = useActionState(generatePaper, null);
+  const [sending, setSending] = useState(false);
+  const pending = sending || writing;
   const [source, setSource] = useState<(typeof SOURCES)[number]["value"]>("topic");
   const [chosen, setChosen] = useState(0);
   const [topic, setTopic] = useState("");
@@ -64,7 +67,26 @@ export function GenerateForm({
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        startTransition(() => action(data));
+        const file = data.get("file");
+        data.delete("file"); // It goes straight to the storage instead.
+        if (!(file instanceof File)) return startTransition(() => action(data));
+        void (async () => {
+          setFileError(undefined);
+          setSending(true);
+          try {
+            const { upload, error } = await startMaterial(file.type, file.size);
+            if (!upload) return setFileError(error);
+            if (!(await sendFile(upload, file))) {
+              return setFileError("The file could not be sent after 3 tries. Please check your connection and try again.");
+            }
+            data.set("file_path", upload.path);
+            startTransition(() => action(data));
+          } catch {
+            setFileError("There is no connection. Please try again.");
+          } finally {
+            setSending(false);
+          }
+        })();
       }}
     >
       <FormAlert error={state?.error} />
@@ -249,7 +271,7 @@ export function GenerateForm({
         disabled={pending}
         className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
       >
-        {pending ? "Writing the paper…" : "Write the paper"}
+        {sending ? "Sending the file…" : writing ? "Writing the paper…" : "Write the paper"}
       </button>
       {pending ? (
         <p role="status" className="text-sm text-zinc-500">

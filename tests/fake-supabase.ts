@@ -28,6 +28,10 @@ export function fakeSupabase(
     unique?: Record<string, string[]>;
     /** Return a failure to make a request fail. `n` counts from 0. */
     failWhen?: (request: FakeRequest, n: number) => Failure | undefined;
+    /** Files in storage, as `bucket/path`. A missing one cannot be downloaded. */
+    files?: Record<string, string | Uint8Array>;
+    /** Database functions. Throw an Error to make one refuse. */
+    rpc?: Record<string, (args: never, tables: Record<string, Row[]>) => unknown>;
     /** Answers requests to other websites, such as an AI provider. */
     other?: (url: URL, request: Request) => Response | Promise<Response>;
   } = {}
@@ -183,12 +187,31 @@ export function fakeSupabase(
     requests.push(entry);
     if (failure) return json(failure, 400);
 
+    if (url.pathname.startsWith("/rest/v1/rpc/")) {
+      const name = url.pathname.slice("/rest/v1/rpc/".length);
+      const work = options.rpc?.[name];
+      if (!work) throw new Error(`fake-supabase does not know the function ${name}`);
+      try {
+        return json(work(body as never, tables) ?? null);
+      } catch (error) {
+        return json({ message: (error as Error).message, code: "P0001" }, 400);
+      }
+    }
     if (url.pathname.startsWith("/rest/v1/")) return rest(request, url, body);
     if (url.pathname === "/auth/v1/admin/users") {
       return json({ id: uuid(nextId++), email: body.email });
     }
     if (url.pathname.startsWith("/auth/v1/admin/users/")) {
       return json({ id: url.pathname.split("/").at(-1) });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/upload/sign/")) {
+      return json({ url: `${url.pathname.slice("/storage/v1".length)}?token=upload-token` });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/") && request.method === "GET") {
+      const file = options.files?.[url.pathname.slice("/storage/v1/object/".length)];
+      return file === undefined
+        ? json({ message: "Object not found", statusCode: "404" }, 400)
+        : new Response(file as BodyInit);
     }
     if (url.pathname.startsWith("/storage/v1/object/")) {
       return json({ Key: url.pathname, Id: uuid(nextId++) });

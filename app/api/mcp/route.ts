@@ -17,14 +17,15 @@ const refuse = (status: number, message: string) =>
 export async function POST(request: Request) {
   try {
     if (!(await hasN8nKey(request))) return refuse(401, "Not allowed.");
-    if (!(await getAiSettings()).enabled) {
+    const { enabled, documents } = await getAiSettings();
+    if (!enabled) {
       return refuse(403, "AI features are switched off.");
     }
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true,
       maxRequestBodySize: 256 * 1024,
     });
-    await createToolServer({ role: "automation" }).connect(transport);
+    await createToolServer({ role: "automation" }, { documents }).connect(transport);
     return await transport.handleRequest(request);
   } catch (error) {
     console.error("MCP request failed:", error);

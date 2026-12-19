@@ -18,7 +18,11 @@ import { writePaper } from "@/lib/papers/write";
 import { done, fail, invalid, type Actor } from "@/lib/services/core";
 import { assignmentProblem, NO_TEACHER, teacherIdOf } from "@/lib/services/teacher";
 import { createTest } from "@/lib/services/tests";
-import { removeMaterial, uploadMaterial } from "@/lib/storage/study-material";
+import {
+  createMaterialUpload,
+  downloadMaterial,
+  removeMaterial,
+} from "@/lib/storage/study-material";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { contentMatchesType } from "@/lib/utils/file-type";
 import { plainError } from "@/lib/utils/plain-messages";
@@ -69,9 +73,11 @@ export async function findWeakTopics(
 
 /** Says what is wrong with the file, or turns it into input for the AI. */
 async function readMaterial(
-  file: File | null
+  path: string
 ): Promise<{ error: string } | { content: UserContent & object }> {
-  if (!file || file.size === 0) return { error: "Choose a file first." };
+  const file = await downloadMaterial(path);
+  if (!file) return { error: "The file did not arrive. Please try again." };
+  if (file.size === 0) return { error: "The file is empty." };
   const type = MATERIAL_TYPES[file.type];
   if (!type) return { error: "The file must be a PDF, JPG, PNG or plain text file." };
   if (file.size > MATERIAL_MAX_BYTES) return { error: "The file must be 10 MB or smaller." };
@@ -102,17 +108,69 @@ async function readMaterial(
   };
 }
 
-/** Writes a paper with AI and saves it for the teacher to check and change. */
-export async function generatePaper(actor: Actor, input: unknown, file: File | null = null) {
+/** Returns where the browser sends the study material for a new paper. */
+export async function startMaterial(actor: Actor, input: { type: unknown; size: unknown }) {
   const teacherId = await teacherIdOf(actor);
   if (!teacherId) return fail(NO_TEACHER);
+  if (typeof input.type !== "string" || !Object.hasOwn(MATERIAL_TYPES, input.type)) {
+    return fail("The file must be a PDF, JPG, PNG or plain text file.");
+  }
+  if (!(Number(input.size) > 0)) return fail("The file is empty.");
+  if (Number(input.size) > MATERIAL_MAX_BYTES) {
+    return fail("The file must be 10 MB or smaller.");
+  }
+  const upload = await createMaterialUpload(teacherId, input.type);
+  return upload ? done("", [], upload) : fail("The upload could not start. Please try again.");
+}
+
+/** Whether this is a file the teacher just sent, and no paper has it yet. */
+async function isNewMaterial(teacherId: string, path: string) {
+  const [folder, name, ...rest] = path.split("/");
+  if (folder !== teacherId || !/^[0-9a-f-]{36}\.[a-z]+$/.test(name ?? "") || rest.length > 0) {
+    return false;
+  }
+  const { data, error } = await createSupabaseAdmin()
+    .from("generated_papers")
+    .select("id")
+    .eq("source_path", path)
+    .limit(1);
+  return !error && data.length === 0;
+}
+
+/**
+ * Writes a paper with AI and saves it for the teacher to check and change.
+ * `path` is the study material, sent to the address from `startMaterial`.
+ */
+export async function generatePaper(actor: Actor, input: unknown, path: string | null = null) {
+  const teacherId = await teacherIdOf(actor);
+  if (!teacherId) return fail(NO_TEACHER);
+  if (path && !(await isNewMaterial(teacherId, path))) {
+    return fail("Please choose the file again.");
+  }
+  let result: Awaited<ReturnType<typeof writeAndSave>> | undefined;
+  try {
+    result = await writeAndSave(actor, teacherId, input, path);
+    return result;
+  } finally {
+    // A failed attempt leaves no file behind.
+    if (!result?.ok) await removeMaterial(path);
+  }
+}
+
+async function writeAndSave(
+  actor: Actor,
+  teacherId: string,
+  input: unknown,
+  path: string | null
+) {
   const parsed = generatePaperSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid paper.");
   const { section_id, subject_id, source, topic, difficulty, mix } = parsed.data;
   const problem = await assignmentProblem(teacherId, section_id, subject_id);
   if (problem) return fail(problem);
 
-  const material = source === "document" ? await readMaterial(file) : null;
+  if (source === "document" && !path) return fail("Choose a file first.");
+  const material = source === "document" ? await readMaterial(path!) : null;
   if (material && "error" in material) return fail(material.error);
 
   const [section, subject] = await Promise.all([
@@ -138,9 +196,6 @@ export async function generatePaper(actor: Actor, input: unknown, file: File | n
     return fail(await explainAiError(error));
   }
 
-  // Saved last, so a failed attempt leaves no file behind.
-  const source_path = material ? await uploadMaterial(teacherId, file!) : null;
-  if (material && !source_path) return fail("Could not save the file. Please try again.");
   const { data, error } = await createSupabaseAdmin()
     .from("generated_papers")
     .insert({
@@ -148,7 +203,7 @@ export async function generatePaper(actor: Actor, input: unknown, file: File | n
       section_id,
       subject_id,
       source,
-      source_path,
+      source_path: material ? path : null,
       topic: topic || null,
       title: paper.title || topic || "Question paper",
       questions: paper.questions,
@@ -156,10 +211,7 @@ export async function generatePaper(actor: Actor, input: unknown, file: File | n
     })
     .select("id")
     .single();
-  if (error) {
-    await removeMaterial(source_path);
-    return fail(plainError(error));
-  }
+  if (error) return fail(plainError(error));
   return done("Paper created.", ["/teacher/papers"], { id: data.id });
 }
 

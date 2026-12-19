@@ -201,6 +201,7 @@ export type Database = {
           daily_limit_staff: number
           daily_limit_total: number
           daily_limit_visitor: number
+          documents_enabled: boolean
           enabled: boolean
           id: string
           model_level: string
@@ -219,6 +220,7 @@ export type Database = {
           daily_limit_staff?: number
           daily_limit_total?: number
           daily_limit_visitor?: number
+          documents_enabled?: boolean
           enabled?: boolean
           id?: string
           model_level?: string
@@ -236,6 +238,7 @@ export type Database = {
           daily_limit_staff?: number
           daily_limit_total?: number
           daily_limit_visitor?: number
+          documents_enabled?: boolean
           enabled?: boolean
           id?: string
           model_level?: string
@@ -323,6 +326,42 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      document_pieces: {
+        Row: {
+          content: string
+          content_hash: string
+          document_id: string
+          embedding: string | null
+          id: number
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          content_hash: string
+          document_id: string
+          embedding?: string | null
+          id?: number
+          position: number
+        }
+        Update: {
+          content?: string
+          content_hash?: string
+          document_id?: string
+          embedding?: string | null
+          id?: number
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_pieces_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "school_documents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       exam_marks: {
         Row: {
@@ -845,6 +884,91 @@ export type Database = {
           year?: number
         }
         Relationships: []
+      }
+      school_documents: {
+        Row: {
+          attempts: number
+          audience: string
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          error: string | null
+          file_hash: string | null
+          file_name: string
+          id: string
+          locked_until: string | null
+          next_try_at: string
+          note: string | null
+          pieces_done: number
+          pieces_total: number
+          ready_at: string | null
+          replaces: string | null
+          run_id: string | null
+          size_bytes: number
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          audience?: string
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          error?: string | null
+          file_hash?: string | null
+          file_name: string
+          id?: string
+          locked_until?: string | null
+          next_try_at?: string
+          note?: string | null
+          pieces_done?: number
+          pieces_total?: number
+          ready_at?: string | null
+          replaces?: string | null
+          run_id?: string | null
+          size_bytes: number
+          status?: string
+          title: string
+        }
+        Update: {
+          attempts?: number
+          audience?: string
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          error?: string | null
+          file_hash?: string | null
+          file_name?: string
+          id?: string
+          locked_until?: string | null
+          next_try_at?: string
+          note?: string | null
+          pieces_done?: number
+          pieces_total?: number
+          ready_at?: string | null
+          replaces?: string | null
+          run_id?: string | null
+          size_bytes?: number
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_documents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "school_documents_replaces_fkey"
+            columns: ["replaces"]
+            isOneToOne: false
+            referencedRelation: "school_documents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       section_head_teachers: {
         Row: {
@@ -1802,6 +1926,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_school_document: {
+        Args: { p_run: string }
+        Returns: Database["public"]["Tables"]["school_documents"]["Row"][]
+      }
+      finish_school_document: {
+        Args: { p_document: string; p_run: string }
+        Returns: undefined
+      }
       get_teacher_id: { Args: Record<PropertyKey, never>; Returns: string }
       get_teacher_id_for_auth: {
         Args: Record<PropertyKey, never>
@@ -1816,6 +1948,41 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      reserve_school_document: {
+        Args: {
+          p_audience: string
+          p_created_by: string
+          p_file_name: string
+          p_replaces?: string
+          p_size: number
+          p_title: string
+        }
+        Returns: string
+      }
+      save_document_pieces: {
+        Args: {
+          p_document: string
+          p_note: string
+          p_pieces: Json
+          p_run: string
+        }
+        Returns: undefined
+      }
+      save_piece_vectors: {
+        Args: { p_document: string; p_run: string; p_vectors: Json }
+        Returns: undefined
+      }
+      search_school_documents: {
+        Args: { p_audiences: string[]; p_limit?: number; p_question: string }
+        Returns: {
+          content: string
+          document_id: string
+          piece_id: number
+          ready_at: string
+          similarity: number
+          title: string
+        }[]
+      }
     }
     Enums: {
       admission_status: "pending" | "approved" | "rejected"

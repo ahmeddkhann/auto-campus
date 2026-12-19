@@ -87,9 +87,9 @@ test("every shared function has a tool or a reason to have none", async () => {
 test("each role sees only its own tools", async () => {
   assert.equal(new Set(TOOLS.map((tool) => tool.name)).size, TOOLS.length);
   const names = (role: Caller["role"]) => toolsFor(role).map((tool) => tool.name).sort();
-  assert.deepEqual(names("visitor"), ["get_school_info"]);
-  assert.deepEqual(names("automation"), ["get_school_info"]);
-  assert.deepEqual(names("parent"), ["get_child_attendance", "get_child_results", "get_school_info", "list_my_children"]);
+  assert.deepEqual(names("visitor"), ["get_school_info", "search_school_documents"]);
+  assert.deepEqual(names("automation"), ["get_school_info", "search_school_documents"]);
+  assert.deepEqual(names("parent"), ["get_child_attendance", "get_child_results", "get_school_info", "list_my_children", "search_school_documents"]);
   for (const role of ["parent", "visitor", "automation"] as const) {
     assert.ok(toolsFor(role).every((tool) => tool.kind === "read"));
   }
@@ -317,7 +317,7 @@ test("a parent reaches only their own children", async () => {
 
 test("our chats reach the tools through the MCP server inside the app", async () => {
   school();
-  const { tools, close } = await openTools(ADMIN, chat);
+  const { tools, close } = await openTools(ADMIN, { ...chat, documents: true });
   assert.deepEqual(Object.keys(tools).sort(), toolsFor("admin").map((tool) => tool.name).sort());
   const { jsonSchema } = tools.update_student.inputSchema as unknown as {
     jsonSchema: { properties: Record<string, object>; required: string[] };

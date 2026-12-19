@@ -19,6 +19,8 @@ export type AiSettings = {
   parentChat: boolean;
   adminChat: boolean;
   whatsapp: boolean;
+  /** Whether the chats may answer from the school's documents. */
+  documents: boolean;
   provider: ProviderId | null;
   level: ModelLevel;
   limits: { staff: number; visitor: number; total: number };
@@ -39,6 +41,7 @@ export async function getAiSettings(): Promise<AiSettings> {
     parentChat: row?.chatbot_enabled ?? false,
     adminChat: row?.admin_chat_enabled ?? false,
     whatsapp: row?.whatsapp_enabled ?? false,
+    documents: row?.documents_enabled ?? false,
     provider: isProviderId(row?.provider) ? row.provider : null,
     level: isModelLevel(row?.model_level) ? row.model_level : "medium",
     limits: {

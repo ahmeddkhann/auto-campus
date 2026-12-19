@@ -75,6 +75,8 @@ export async function openAi(feature: AiFeature, caller: AiCaller) {
     }),
     choice,
     providerLabel: PROVIDERS[provider].label,
+    /** Whether this chat may answer from the school's documents. */
+    documents: settings.documents,
   };
 }
 

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       ? { role: "parent", studentIds: [studentId] }
       : { role: "visitor" };
     const mask = new Mask(namesIn(chat));
-    const { tools, close } = await openTools(caller, { mask });
+    const { tools, close } = await openTools(caller, { mask, documents: ai.documents });
 
     return await answerChat({
       chat,
@@ -27,6 +27,7 @@ export async function POST(request: Request) {
       mask,
       tools,
       instructions: parentRules({
+        documents: ai.documents,
         children: studentId ? 1 : 0,
         howToVerify:
           'press "Ask about my child" at the top of this chat. The school sends a code to the guardian\'s email.',

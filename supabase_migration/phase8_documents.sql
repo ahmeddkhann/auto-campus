@@ -84,11 +84,16 @@ BEGIN
      > 200 * 1024 * 1024 THEN
     RAISE EXCEPTION 'no_space';
   END IF;
-  IF p_replaces IS NOT NULL AND EXISTS (
-    SELECT 1 FROM school_documents
-    WHERE replaces = p_replaces AND deleted_at IS NULL
-  ) THEN
-    RAISE EXCEPTION 'already_replacing';
+  IF p_replaces IS NOT NULL THEN
+    -- An upload that broke off must not block the next one.
+    UPDATE school_documents SET deleted_at = now()
+    WHERE replaces = p_replaces AND status = 'uploading' AND deleted_at IS NULL;
+    IF EXISTS (
+      SELECT 1 FROM school_documents
+      WHERE replaces = p_replaces AND deleted_at IS NULL
+    ) THEN
+      RAISE EXCEPTION 'already_replacing';
+    END IF;
   END IF;
   INSERT INTO school_documents (title, audience, file_name, size_bytes, created_by, replaces)
   VALUES (p_title, p_audience, p_file_name, p_size, p_created_by, p_replaces)

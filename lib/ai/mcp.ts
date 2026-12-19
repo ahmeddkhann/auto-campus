@@ -12,6 +12,7 @@ import { z } from "zod";
 
 import type { Mask } from "@/lib/ai/mask";
 import { toolsFor } from "@/lib/ai/tools";
+import { DOCUMENT_TOOL } from "@/lib/ai/tools/lookups";
 import { callTool } from "@/lib/ai/tools/call";
 import type { Caller, Tool } from "@/lib/ai/tools/types";
 import type { ActionSource } from "@/lib/services/ai-actions";
@@ -19,6 +20,8 @@ import type { ActionSource } from "@/lib/services/ai-actions";
 type Options = {
   mask?: Mask;
   source?: ActionSource;
+  /** Whether the documents are switched on. Otherwise their tool is left out. */
+  documents?: boolean;
   /** Offers fewer tools than the caller's role has. Never more. */
   only?: (tool: Tool) => boolean;
 };
@@ -61,9 +64,11 @@ function describeTool({ name, description, input, kind }: Tool): McpTool {
  */
 export function createToolServer(
   caller: Caller,
-  { only = () => true, ...options }: Options = {}
+  { only = () => true, documents = false, ...options }: Options = {}
 ) {
-  const offered = toolsFor(caller.role).filter(only);
+  const offered = toolsFor(caller.role).filter(
+    (tool) => only(tool) && (documents || tool.name !== DOCUMENT_TOOL)
+  );
   const server = new Server(
     { name: "autocampus", version: "1.0.0" },
     { capabilities: { tools: {} } }

@@ -121,11 +121,12 @@ async function write({ id, phone, text }: WhatsAppMessage) {
     children.length > 0
       ? { role: "parent", studentIds: children.map((child) => child.id) }
       : { role: "visitor" },
-    { mask }
+    { mask, documents: ai.documents }
   );
   const result = await generateText({
     model: ai.model,
     instructions: parentRules({
+      documents: ai.documents,
       children: children.length,
       howToVerify:
         "the school office has to confirm this WhatsApp number as the guardian's first, so please contact the office.",

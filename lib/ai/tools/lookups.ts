@@ -10,6 +10,7 @@ import {
   type Row,
 } from "@/lib/ai/tools/records";
 import type { Caller, ReadTool } from "@/lib/ai/tools/types";
+import { getAiSettings } from "@/lib/dal/ai";
 import * as admissionsDal from "@/lib/dal/admissions";
 import * as attendanceDal from "@/lib/dal/attendance";
 import { listClassesWithSections } from "@/lib/dal/classes";
@@ -47,10 +48,14 @@ import { getTeacherIdByProfile, listTeachers } from "@/lib/dal/teachers";
 import { getTestForTeacher, listTestMarks, listTestsForTeacher } from "@/lib/dal/tests";
 import { listVehicles } from "@/lib/dal/vehicles";
 import { Constants } from "@/lib/types/database";
+import { audiencesFor, searchDocuments } from "@/lib/documents/search";
 import { getFinancialReport } from "@/lib/reports/finance";
 import { listFacts, LISTS, runList } from "@/lib/reports/lists";
 import { findWeakTopics } from "@/lib/services/papers";
 import { siteContentFromRow } from "@/lib/website/content";
+
+/** Offered only while the admin has the documents switched on. */
+export const DOCUMENT_TOOL = "search_school_documents";
 
 const id = z.uuid();
 const month = z.number().int().min(1).max(12).optional();
@@ -597,6 +602,45 @@ export const LOOKUP_TOOLS: ReadTool[] = [
           submitted: row.submitted_at.slice(0, 10),
         }))
       );
+    },
+  }),
+
+  // School documents --------------------------------------------------------------
+  read({
+    name: DOCUMENT_TOOL,
+    group: "documents",
+    description:
+      "Searches the documents the school uploaded, such as fee rules, transport, uniform, holidays and other rules. Returns the parts that fit best. They can still be about something else, so read them before you answer.",
+    roles: ["admin", "parent", "visitor", "automation"],
+    input: z.object({
+      questions: z
+        .array(z.string().trim().min(2).max(300))
+        .min(1)
+        .max(3)
+        .describe(
+          "The question as a full sentence. When it is not in English, give it twice: as asked, and in English."
+        ),
+    }),
+    async run(caller, { questions }) {
+      if (!(await getAiSettings()).documents) {
+        return { error: "The school does not use documents for answers." };
+      }
+      // Only who is asking decides this. Nothing in a message can change it.
+      const found = await searchDocuments(
+        questions,
+        audiencesFor(caller.role)
+      ).catch((error) => {
+        console.error("Searching documents for a chat failed:", error);
+        return null;
+      });
+      if (!found) {
+        return {
+          error: "The documents could not be checked now. Say so, and do not guess what they say.",
+        };
+      }
+      return {
+        parts: found.map(({ title, date, text }) => ({ document: title, uploaded: date, text })),
+      };
     },
   }),
 

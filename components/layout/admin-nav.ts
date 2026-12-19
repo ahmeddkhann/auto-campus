@@ -310,6 +310,12 @@ export const adminModules: AdminModule[] = [
         exact: true,
       },
       {
+        href: "/admin/ai/documents",
+        label: "Documents",
+        icon: FileText,
+        exact: true,
+      },
+      {
         href: "/admin/ai/actions",
         label: "AI requests",
         icon: ClipboardCheck,

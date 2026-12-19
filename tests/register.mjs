@@ -14,6 +14,10 @@ const STAND_INS = new Set([
 
 registerHooks({
   resolve(specifier, context, next) {
+    // The real model is a big download. tests/embed.test.ts tries it.
+    if (specifier === "@/lib/documents/embed" && !process.env.REAL_MODEL) {
+      return next(new URL("tests/fake-embed.ts", root).href, context);
+    }
     if (STAND_INS.has(specifier)) {
       return next(new URL("tests/stand-ins.mjs", root).href, context);
     }

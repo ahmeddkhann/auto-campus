@@ -7,16 +7,34 @@ import { MATERIAL_TYPES } from "@/lib/papers/questions";
 const BUCKET = "study-material";
 const LINK_SECONDS = 60 * 60;
 
-export async function uploadMaterial(teacherId: string, file: File) {
-  const path = `${teacherId}/${crypto.randomUUID()}.${MATERIAL_TYPES[file.type].extension}`;
-  const { error } = await createSupabaseAdmin()
+/**
+ * A one-time address for the browser to send the file to. The file does not
+ * pass through our server, because Vercel refuses requests above 4.5 MB.
+ */
+export async function createMaterialUpload(teacherId: string, type: string) {
+  const path = `${teacherId}/${crypto.randomUUID()}.${MATERIAL_TYPES[type].extension}`;
+  const { data, error } = await createSupabaseAdmin()
     .storage.from(BUCKET)
-    .upload(path, file, { contentType: file.type });
+    // Sending it again after a lost connection must not fail.
+    .createSignedUploadUrl(path, { upsert: true });
   if (error) {
-    console.error("Study material upload failed:", error.message);
+    console.error("Study material upload address failed:", error.message);
     return null;
   }
-  return path;
+  return { bucket: BUCKET, path, token: data.token };
+}
+
+/** The type comes from the name we gave the file, not from the browser. */
+export async function downloadMaterial(path: string) {
+  const type = Object.keys(MATERIAL_TYPES).find((key) =>
+    path.endsWith(`.${MATERIAL_TYPES[key].extension}`)
+  );
+  const { data, error } = await createSupabaseAdmin().storage.from(BUCKET).download(path);
+  if (error) {
+    console.error("Reading study material failed:", error.message);
+    return null;
+  }
+  return new File([data], "study-material", { type });
 }
 
 export async function removeMaterial(path: string | null) {

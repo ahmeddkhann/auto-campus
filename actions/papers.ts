@@ -12,7 +12,7 @@ export async function generatePaper(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  const file = formData.get("file");
+  const path = formData.get("file_path");
   const result = await papers.generatePaper(
     await teacherActor(),
     {
@@ -31,11 +31,17 @@ export async function generatePaper(
         ])
       ),
     },
-    file instanceof File ? file : null
+    typeof path === "string" && path ? path : null
   );
   const state = finishForm(result);
   if (!result.ok) return state;
   redirect(`/teacher/papers/${result.data.id}`);
+}
+
+/** Asks where to send the study material. The browser sends it there itself. */
+export async function startMaterial(type: string, size: number) {
+  const result = await papers.startMaterial(await teacherActor(), { type, size });
+  return result.ok ? { upload: result.data } : { error: result.error };
 }
 
 export async function findWeakTopics(sectionId: string, subjectId: string) {

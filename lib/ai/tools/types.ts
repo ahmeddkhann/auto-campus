@@ -25,6 +25,8 @@ export const TOOL_GROUPS = {
   admissions: "Admission applications",
   reports:
     "The financial report, and lists across the school: attendance, marks, unpaid fees, fines, students, teachers",
+  documents:
+    "Documents the school uploaded: rules, policies, how fees and transport work, holidays, staff guidelines",
   website: "The public website and your own profile",
   teaching: "A teacher's own sections, tests, exams and marks",
   family: "A parent's own children",

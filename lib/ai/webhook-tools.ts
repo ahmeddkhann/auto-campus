@@ -29,8 +29,9 @@ export async function runWebhookTool(
   }
 
   let caller: Caller;
-  if (tool.roles.includes("admin")) caller = N8N;
-  else if (tool.roles.includes("automation")) caller = { role: "automation" };
+  // First, so that n8n never gets more from a tool than it needs.
+  if (tool.roles.includes("automation")) caller = { role: "automation" };
+  else if (tool.roles.includes("admin")) caller = N8N;
   else if (tool.roles.includes("parent")) {
     // About a child: the number says which children, n8n cannot name one.
     const children = phone ? await listChildrenOfPhone(phone) : [];
