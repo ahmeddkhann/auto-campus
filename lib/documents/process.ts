@@ -56,8 +56,6 @@ async function saveVectors(documentId: string, run: string) {
   const vectors: { id: number; embedding: string }[] = [];
   for (const { id, content } of data) {
     vectors.push({ id, embedding: JSON.stringify(await embedPassage(content)) });
-    // Lets other requests on this server go on in between.
-    await new Promise((resolve) => setImmediate(resolve));
   }
   const saved = await supabase.rpc("save_piece_vectors", {
     p_document: documentId,

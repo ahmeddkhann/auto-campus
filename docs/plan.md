@@ -529,6 +529,12 @@ Theme injection via CSS variables:
 
 ---
 
+## Phase 8: School Documents for the AI
+
+The AI answers from PDFs the admin uploads. Plan and result: [`phase8_plan.md`](./phase8_plan.md).
+
+---
+
 ## Cross-Cutting Concerns (Throughout All Phases)
 
 ### Error Handling
@@ -586,6 +592,7 @@ Theme injection via CSS variables:
 | `GMAIL_USER`                     | Phase 2     | Gmail account   |
 | `GMAIL_APP_PASSWORD`             | Phase 2     | Gmail settings  |
 | `AI_KEYS_SECRET`                | Phase 7     | Generated       |
+| `CRON_SECRET`                   | Phase 8     | Generated       |
 | `NEXT_PUBLIC_APP_URL`            | Phase 1     | Dev/Prod URL    |
 
 ---

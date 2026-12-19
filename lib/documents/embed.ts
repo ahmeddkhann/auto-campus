@@ -59,6 +59,9 @@ async function embed(text: string) {
   const output = await session.run(
     Object.fromEntries(Object.entries(all).filter(([name]) => session.inputNames.includes(name)))
   );
+  // The model keeps the server busy for up to a few seconds. This short pause
+  // lets other requests go on, and closed connections be noticed.
+  await new Promise((resolve) => setTimeout(resolve, 5));
   const { data, dims } = output[session.outputNames[0]];
   const values = data as Float32Array;
   const size = dims[2];

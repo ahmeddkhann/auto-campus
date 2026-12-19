@@ -1,6 +1,6 @@
 # Auto Campus — Progress Tracker
 
-> Last updated: Dec 19, 2026
+> Last updated: Dec 20, 2026
 
 ---
 
@@ -14,15 +14,18 @@
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
 | 6     | Customizable Website     | ✅ Complete    | 100%     |
-| 7     | AI Integration           | 🔄 In Progress | 10%      |
+| 7     | AI Integration           | ✅ Built, to be tried live | 100% |
+| 8     | School documents for the AI | ✅ Built, to be tried live | 100% |
 
-**Overall Progress**: ~95% — Phases 1 to 7 built. Remaining: trying the AI features live (provider key, WhatsApp number, n8n).
+**Overall Progress**: ~95% — Phases 1 to 8 built. Remaining: trying the AI features live (provider key, WhatsApp number, n8n, school documents on Vercel).
 
 ---
 
 ## Changelog
 
 ### Dec 20, 2026
+- ✅ Phase 8: Admin → AI → Documents. PDFs marked Public or Admin only, read by a free model inside the app, searched by the parent chat, WhatsApp and the admin chat; only changed pieces are processed; retries and a daily check ([`phase8_plan.md`](./phase8_plan.md)). Needs `supabase_migration/phase8_documents.sql` and `CRON_SECRET`
+- ✅ Teachers' study material goes straight from the browser to the storage, because Vercel refuses requests above 4.5 MB
 - ✅ `/signup` only works while there is no admin; later admins are added under Admin → Admins
 - ✅ Website: every home page section can be edited, hidden, moved and added in `/admin/website`, and is saved in `site_settings`; public pages, admission form and parent chat in English and Urdu; a click in the preview opens that part
 - ✅ Raw database and form errors replaced by plain messages; simpler wording in all panels; Delete asks first and says why it was refused; forms keep what was typed when a save is refused
@@ -324,11 +327,23 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 
 ---
 
+## Phase 8: School Documents for the AI
+
+- [x] Database tables, limits, search and the free local model
+- [x] Documents page with direct upload
+- [x] Reading, vectors, retries and the daily check
+- [x] Answers in the chats, by kind of document
+- [x] Direct upload for teachers' study material
+- [ ] Run `supabase_migration/phase8_documents.sql` and set `CRON_SECRET`
+- [ ] Try it on Vercel and with real documents in English and Urdu
+
+---
+
 ## Known Issues / Blockers
 
 | #  | Issue | Status | Notes |
 | -- | ----- | ------ | ----- |
-|    | —     | —      | No issues yet |
+| 1  | The admission form sends up to 3 files of 5 MB through our server, but Vercel accepts 4.5 MB per request | Open | Use the direct upload from Phase 8 there too |
 
 ---
 

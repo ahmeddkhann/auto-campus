@@ -1133,6 +1133,16 @@ All staff types (teachers, support staff, principal) have base salaries stored o
 
 ---
 
+### 7.6 School Documents for the AI
+
+See [`phase8_plan.md`](./phase8_plan.md). An admin uploads PDFs under Admin → AI → Documents and marks each as Public or Admin only.
+
+- **Upload:** the browser sends the file straight to the private bucket `school-documents` with a one-time address. The server then checks size, type and whether the same file is already there.
+- **Processing:** `lib/documents/process.ts` reads the text, splits it and makes a vector per piece with a model inside the app (`lib/documents/embed.ts`; `scripts/get-model.mjs` downloads it before `dev` and `build`). Finished pieces are saved at once, and a text that already has a vector is never processed again. The Documents page calls `/api/documents/process` while something waits; `/api/cron/documents` finishes the rest once a day.
+- **Search:** the tool `search_school_documents` calls one database function that returns only the kinds of document the person may use. Only signed-in admins get Admin only documents; n8n never does.
+
+---
+
 ## 8. File Storage (Supabase Storage)
 
 Images and documents are stored in Supabase Storage buckets, **not** in database tables. Tables only store the public/signed URL references (e.g., `avatar_url`, `logo_url`, `hero_image_url`, `documents` JSONB). Uploads and downloads happen via the Supabase browser client (`supabase.storage.from('bucket').upload(...)`) on the client side.
@@ -1235,6 +1245,9 @@ SESSION_SECRET=<generated_secret>
 
 # Unlocks the AI provider keys saved in the admin panel
 AI_KEYS_SECRET=<generated_secret>
+
+# Protects the daily check of school documents
+CRON_SECRET=<generated_secret>
 
 # Email (SMTP)
 SMTP_HOST=smtp.gmail.com

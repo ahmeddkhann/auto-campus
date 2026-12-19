@@ -1,6 +1,6 @@
 # Phase 8 Plan: School Documents for the AI
 
-> Created: Dec 20, 2026 · Status: 🚧 Approved Dec 20, 2026, being built
+> Created: Dec 20, 2026 · Status: ✅ Built Dec 20, 2026; needs the migration, `CRON_SECRET`, a test on Vercel and real documents
 
 ## Goal
 
@@ -31,11 +31,13 @@ Tested on Dec 20, 2026 on the development Mac, with 14 made-up school texts (12 
 | English | 14 of 14 | 14 of 14 |
 | Urdu | 11 of 14 | 13 of 14 |
 | Urdu in English letters | 10 of 14 | 12 of 14 |
+| Urdu, searched in Urdu and English | 13 of 14 | 14 of 14 |
+| Urdu in English letters, searched in both | 14 of 14 | 14 of 14 |
 
-- **To improve Urdu,** the chat AI also searches with the question put into English, where the test found everything. The AI reads the best few pieces, not only the first.
+- **To improve Urdu,** the chat AI also searches with the question put into English. The last two rows show the result. The AI reads the best few pieces, not only the first.
 - **Speed:** about 1 second per piece, so a 20-page PDF should take under 2 minutes. The first question after a quiet time waits about 3 seconds longer while the model loads.
 - **Vercel's free time:** filling all 5,000 pieces once would use about 1.7 of the 4 free processor hours a month. Normal use is far below that.
-- **Size:** about 150 MB (model 118 MB, word list 17 MB, engine 14 MB) of the 250 MB Vercel allows for one function. It takes no space in Supabase or GitHub. While running it used about 750 MB of memory in the test, and free Vercel gives 2 GB. It is downloaded when the app is built, because it is too big for GitHub. **This has not been tried on Vercel yet**, so step 1 checks it before anything else is built on it.
+- **Size:** about 150 MB (model 118 MB, word list 17 MB, engine 14 MB) of the 250 MB Vercel allows for one function. It takes no space in Supabase or GitHub. While running it used about 750 MB of memory in the test, and free Vercel gives 2 GB. It is downloaded when the app is built, because it is too big for GitHub. In the finished build, the biggest function is 155 MB. **It has not been tried on Vercel itself yet.**
 
 | Other free options | Why not first |
 | --- | --- |
@@ -82,7 +84,7 @@ Parent chat, WhatsApp, admin chat ─► search_school_documents ─────
 
 1. The browser sends the file **straight to Supabase** using a one-time link from our server. It does not pass through Vercel, so the 4.5 MB limit does not apply.
 2. The server checks the real size and type of the file, then reads its text.
-3. The text is split into pieces of about 250 words, kept under their heading where possible.
+3. The text is split into pieces of about 150 to 200 words, kept under their heading where possible.
 4. The local model turns each piece into a vector, in small batches.
 5. The document becomes Ready only when every piece is done.
 
@@ -164,6 +166,12 @@ The new tables and functions can be used by the server only.
 ## Steps
 
 Each step works on its own and gets its own commit.
+
+> **Result of all steps:** built as planned. The code is in `lib/documents/`, the page in `app/admin/ai/documents/`, the daily check in `vercel.json`. The migration and its limits were run on a separate real Postgres, and the whole flow (upload, a failed upload that was tried again, reading, replacing, changing the kind, both chats, a 9 MB teacher upload) in a browser with made-up data and a stand-in for the chat AI. Not tried yet: the live project, Vercel, a real chat provider and real school documents.
+>
+> **Found while building:**
+> - In Urdu PDFs the numbers of a line are stored in another order, so "by the 10th, fine 50" was read as "by the 50th, fine 10". The app now puts each line together from the place of every word (`lib/documents/lines.ts`).
+> - PDFs in **Nastaliq fonts** (Jameel Noori, Noto Nastaliq) lose many letters. They are refused with a message that asks for another font, such as Arial.
 
 ### Step 1: Model check, database and limits
 
