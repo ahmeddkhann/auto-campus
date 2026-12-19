@@ -90,44 +90,218 @@ export type Database = {
           },
         ]
       }
-      ai_settings: {
+      ai_actions: {
         Row: {
-          chatbot_enabled: boolean
-          chatbot_webhook: string | null
-          enabled: boolean
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          error: string | null
+          expires_at: string
+          finished_at: string | null
           id: string
-          n8n_webhook_url: string | null
-          recommendations_enabled: boolean
-          recommendations_webhook: string | null
-          updated_at: string
+          input: Json
+          preview: Json
+          requested_by: string | null
+          result: Json | null
+          source: string
+          status: string
+          tool: string
         }
         ComputedFields: never
         Insert: {
-          chatbot_enabled?: boolean
-          chatbot_webhook?: string | null
-          enabled?: boolean
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at: string
+          finished_at?: string | null
           id?: string
-          n8n_webhook_url?: string | null
-          recommendations_enabled?: boolean
-          recommendations_webhook?: string | null
-          updated_at?: string
+          input: Json
+          preview?: Json
+          requested_by?: string | null
+          result?: Json | null
+          source: string
+          status?: string
+          tool: string
         }
         Update: {
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          error?: string | null
+          expires_at?: string
+          finished_at?: string | null
+          id?: string
+          input?: Json
+          preview?: Json
+          requested_by?: string | null
+          result?: Json | null
+          source?: string
+          status?: string
+          tool?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_actions_confirmed_by_fkey"
+            columns: ["confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_actions_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_provider_keys: {
+        Row: {
+          created_at: string
+          encrypted_key: string
+          last_four: string
+          provider: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          encrypted_key: string
+          last_four: string
+          provider: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          encrypted_key?: string
+          last_four?: string
+          provider?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_provider_keys_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_settings: {
+        Row: {
+          admin_chat_enabled: boolean
+          chatbot_enabled: boolean
+          chatbot_webhook: string | null
+          daily_limit_staff: number
+          daily_limit_total: number
+          daily_limit_visitor: number
+          enabled: boolean
+          id: string
+          model_level: string
+          n8n_webhook_url: string | null
+          provider: string | null
+          recommendations_enabled: boolean
+          recommendations_webhook: string | null
+          updated_at: string
+          whatsapp_enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          admin_chat_enabled?: boolean
           chatbot_enabled?: boolean
           chatbot_webhook?: string | null
+          daily_limit_staff?: number
+          daily_limit_total?: number
+          daily_limit_visitor?: number
           enabled?: boolean
           id?: string
+          model_level?: string
           n8n_webhook_url?: string | null
+          provider?: string | null
           recommendations_enabled?: boolean
           recommendations_webhook?: string | null
           updated_at?: string
+          whatsapp_enabled?: boolean
+        }
+        Update: {
+          admin_chat_enabled?: boolean
+          chatbot_enabled?: boolean
+          chatbot_webhook?: string | null
+          daily_limit_staff?: number
+          daily_limit_total?: number
+          daily_limit_visitor?: number
+          enabled?: boolean
+          id?: string
+          model_level?: string
+          n8n_webhook_url?: string | null
+          provider?: string | null
+          recommendations_enabled?: boolean
+          recommendations_webhook?: string | null
+          updated_at?: string
+          whatsapp_enabled?: boolean
         }
         Relationships: []
+      }
+      ai_usage: {
+        Row: {
+          cost_usd: number
+          created_at: string
+          feature: string
+          id: string
+          input_tokens: number
+          model: string
+          output_tokens: number
+          provider: string
+          user_id: string | null
+          visitor_hash: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cost_usd?: number
+          created_at?: string
+          feature: string
+          id?: string
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          provider: string
+          user_id?: string | null
+          visitor_hash?: string | null
+        }
+        Update: {
+          cost_usd?: number
+          created_at?: string
+          feature?: string
+          id?: string
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          provider?: string
+          user_id?: string | null
+          visitor_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       classes: {
         Row: {
           created_at: string
           id: string
+          max_age: number | null
+          min_age: number | null
           name: string
           sort_order: number
         }
@@ -135,12 +309,16 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          max_age?: number | null
+          min_age?: number | null
           name: string
           sort_order: number
         }
         Update: {
           created_at?: string
           id?: string
+          max_age?: number | null
+          min_age?: number | null
           name?: string
           sort_order?: number
         }
@@ -327,6 +505,120 @@ export type Database = {
           },
         ]
       }
+      generated_papers: {
+        Row: {
+          created_at: string
+          id: string
+          questions: Json
+          section_id: string | null
+          source: string
+          source_path: string | null
+          subject_id: string | null
+          teacher_id: string
+          test_id: string | null
+          title: string
+          topic: string | null
+          total_marks: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          questions?: Json
+          section_id?: string | null
+          source: string
+          source_path?: string | null
+          subject_id?: string | null
+          teacher_id: string
+          test_id?: string | null
+          title: string
+          topic?: string | null
+          total_marks: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          questions?: Json
+          section_id?: string | null
+          source?: string
+          source_path?: string | null
+          subject_id?: string | null
+          teacher_id?: string
+          test_id?: string | null
+          title?: string
+          topic?: string | null
+          total_marks?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "generated_papers_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "sections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_papers_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_papers_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "teachers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "generated_papers_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          key_hash: string
+          last_four: string
+          last_used_at: string | null
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          key_hash: string
+          last_four: string
+          last_used_at?: string | null
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          key_hash?: string
+          last_four?: string
+          last_used_at?: string | null
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_keys_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maintenance_costs: {
         Row: {
           amount: number
@@ -391,6 +683,57 @@ export type Database = {
           used?: boolean
         }
         Relationships: []
+      }
+      parent_verifications: {
+        Row: {
+          attempts: number
+          code_hash: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          locked_until: string | null
+          session_expires_at: string | null
+          session_hash: string | null
+          student_id: string | null
+          verified_at: string | null
+          visitor_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash?: string | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          locked_until?: string | null
+          session_expires_at?: string | null
+          session_hash?: string | null
+          student_id?: string | null
+          verified_at?: string | null
+          visitor_hash: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          locked_until?: string | null
+          session_expires_at?: string | null
+          session_hash?: string | null
+          student_id?: string | null
+          verified_at?: string | null
+          visitor_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parent_verifications_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       principal: {
         Row: {
@@ -601,6 +944,7 @@ export type Database = {
       }
       sections: {
         Row: {
+          capacity: number | null
           class_id: string
           created_at: string
           id: string
@@ -608,12 +952,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          capacity?: number | null
           class_id: string
           created_at?: string
           id?: string
           name: string
         }
         Update: {
+          capacity?: number | null
           class_id?: string
           created_at?: string
           id?: string
@@ -972,6 +1318,10 @@ export type Database = {
           father_name: string | null
           full_name: string
           gender: string | null
+          guardian_email: string | null
+          guardian_email_confirmed_at: string | null
+          guardian_phone: string | null
+          guardian_phone_confirmed_at: string | null
           id: string
           mother_name: string | null
           phone: string | null
@@ -994,6 +1344,10 @@ export type Database = {
           father_name?: string | null
           full_name: string
           gender?: string | null
+          guardian_email?: string | null
+          guardian_email_confirmed_at?: string | null
+          guardian_phone?: string | null
+          guardian_phone_confirmed_at?: string | null
           id?: string
           mother_name?: string | null
           phone?: string | null
@@ -1015,6 +1369,10 @@ export type Database = {
           father_name?: string | null
           full_name?: string
           gender?: string | null
+          guardian_email?: string | null
+          guardian_email_confirmed_at?: string | null
+          guardian_phone?: string | null
+          guardian_phone_confirmed_at?: string | null
           id?: string
           mother_name?: string | null
           phone?: string | null
@@ -1327,6 +1685,7 @@ export type Database = {
           teacher_id: string
           test_date: string | null
           title: string
+          topic: string | null
           total_marks: number
         }
         ComputedFields: never
@@ -1338,6 +1697,7 @@ export type Database = {
           teacher_id: string
           test_date?: string | null
           title: string
+          topic?: string | null
           total_marks: number
         }
         Update: {
@@ -1348,6 +1708,7 @@ export type Database = {
           teacher_id?: string
           test_date?: string | null
           title?: string
+          topic?: string | null
           total_marks?: number
         }
         Relationships: [
@@ -1405,6 +1766,31 @@ export type Database = {
           name?: string
           registration_number?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      whatsapp_messages: {
+        Row: {
+          answer: string | null
+          created_at: string
+          message: string
+          message_id: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          created_at?: string
+          message: string
+          message_id: string
+          phone: string
+        }
+        Update: {
+          answer?: string | null
+          created_at?: string
+          message?: string
+          message_id?: string
+          phone?: string
         }
         Relationships: []
       }

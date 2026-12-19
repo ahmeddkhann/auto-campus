@@ -10,6 +10,11 @@ type Failure = { message: string; code?: string };
 
 export type FakeRequest = { method: string; path: string; body?: unknown };
 
+/** Times compare as times, whatever their format. Other text compares as text. */
+function comparable(value: string) {
+  return /^\d{4}-\d\d-\d\dT/.test(value) ? new Date(value).toISOString() : value;
+}
+
 const URL_BASE = "http://supabase.test";
 
 export function uuid(n: number) {
@@ -23,12 +28,16 @@ export function fakeSupabase(
     unique?: Record<string, string[]>;
     /** Return a failure to make a request fail. `n` counts from 0. */
     failWhen?: (request: FakeRequest, n: number) => Failure | undefined;
+    /** Answers requests to other websites, such as an AI provider. */
+    other?: (url: URL, request: Request) => Response | Promise<Response>;
   } = {}
 ) {
   process.env.NEXT_PUBLIC_SUPABASE_URL = URL_BASE;
   process.env.SUPABASE_SECRET_KEY = "test-key";
   process.env.SMTP_HOST = "smtp.test";
   process.env.SMTP_FROM = "school@example.com";
+
+  process.env.SESSION_SECRET = "a-session-secret-for-tests-only-0123456789";
 
   const tables: Record<string, Row[]> = structuredClone(seed);
   const requests: FakeRequest[] = [];
@@ -40,18 +49,33 @@ export function fakeSupabase(
       headers: { "content-type": "application/json" },
     });
 
+  function passes(value: unknown, rule: string): boolean {
+    if (rule.startsWith("not.")) return !passes(value, rule.slice(4));
+    const [, operator, operand] = rule.match(/^(\w+)\.([^]*)$/) ?? [];
+    if (operator === "is") return String(value ?? null) === operand;
+    if (operator === "in") {
+      return operand.slice(1, -1).replaceAll('"', "").split(",").includes(String(value));
+    }
+    if (operator === "eq") return String(value) === operand;
+    if (operator === "neq") return value != null && String(value) !== operand;
+    if (["gt", "gte", "lt", "lte"].includes(operator)) {
+      if (value == null) return false;
+      const isNumber = typeof value === "number";
+      const a = isNumber ? value : comparable(String(value));
+      const b = isNumber ? Number(operand) : comparable(operand);
+      if (operator === "gt") return a > b;
+      if (operator === "gte") return a >= b;
+      return operator === "lt" ? a < b : a <= b;
+    }
+    throw new Error(`fake-supabase does not know the filter ${rule}`);
+  }
+
   function matches(row: Row, params: URLSearchParams) {
-    return [...params].every(([column, rule]) => {
-      if (["select", "order", "limit", "offset", "columns"].includes(column)) {
-        return true;
-      }
-      const value = String(row[column]);
-      if (rule.startsWith("eq.")) return value === rule.slice(3);
-      if (rule.startsWith("in.(")) {
-        return rule.slice(4, -1).replaceAll('"', "").split(",").includes(value);
-      }
-      throw new Error(`fake-supabase does not know the filter ${column}=${rule}`);
-    });
+    return [...params].every(
+      ([column, rule]) =>
+        ["select", "order", "limit", "offset", "columns", "on_conflict"].includes(column) ||
+        passes(row[column], rule)
+    );
   }
 
   function rest(request: Request, url: URL, body: unknown) {
@@ -62,7 +86,16 @@ export function fakeSupabase(
 
     if (request.method === "POST") {
       const unique = options.unique?.[table];
-      const added = ([] as Row[]).concat(body as Row | Row[]);
+      const all = ([] as Row[]).concat(body as Row | Row[]);
+      // An upsert changes the row that is already there.
+      const merge =
+        unique && request.headers.get("prefer")?.includes("resolution=merge-duplicates");
+      const added = all.filter((row) => {
+        const old =
+          merge && rows.find((item) => unique.every((column) => item[column] === row[column]));
+        if (old) Object.assign(old, row);
+        return !old;
+      });
       for (const row of added) {
         if (
           unique &&
@@ -74,7 +107,8 @@ export function fakeSupabase(
           );
         }
       }
-      result = added.map((row) => ({ id: uuid(nextId++), ...row }));
+      const created_at = new Date().toISOString();
+      result = added.map((row) => ({ id: uuid(nextId++), created_at, ...row }));
       rows.push(...result);
     } else if (request.method === "PATCH") {
       for (const row of found) Object.assign(row, body);
@@ -83,13 +117,31 @@ export function fakeSupabase(
     }
 
     if (
-      request.method !== "GET" &&
+      !["GET", "HEAD"].includes(request.method) &&
       !request.headers.get("prefer")?.includes("return=representation")
     ) {
       return json(undefined, request.method === "POST" ? 201 : 204);
     }
-    const limit = url.searchParams.get("limit");
-    if (limit) result = result.slice(0, Number(limit));
+    if (request.method === "HEAD") {
+      return new Response(null, {
+        headers: { "content-range": `0-0/${found.length}` },
+      });
+    }
+    const order = url.searchParams.get("order");
+    if (order) {
+      const rules = order.split(",").map((rule) => rule.split("."));
+      result = [...result].sort((one, two) => {
+        for (const [column, direction] of rules) {
+          const [a, b] = [one[column], two[column]] as [string, string];
+          if (a !== b) return (a > b ? 1 : -1) * (direction === "desc" ? -1 : 1);
+        }
+        return 0;
+      });
+    }
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? 1000);
+    // Like the real service, never more than 1,000 rows at a time.
+    result = result.slice(offset, offset + Math.min(limit, 1000));
     if (!request.headers.get("accept")?.includes("vnd.pgrst.object")) {
       return json(result);
     }
@@ -108,7 +160,10 @@ export function fakeSupabase(
   globalThis.fetch = async (input, init) => {
     const request = new Request(input, init);
     const url = new URL(request.url);
-    if (url.origin !== URL_BASE) throw new Error(`Unexpected request: ${url}`);
+    if (url.origin !== URL_BASE) {
+      if (options.other) return options.other(url, request);
+      throw new Error(`Unexpected request: ${url}`);
+    }
 
     const isJson = request.headers.get("content-type")?.includes("json");
     const text = isJson ? await request.text() : "";

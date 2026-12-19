@@ -10,6 +10,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Shield,
+  Sparkles,
   UserCircle,
   UserCog,
   Users,
@@ -35,6 +36,7 @@ export type AdminModuleId =
   | "management"
   | "finance"
   | "website"
+  | "ai"
   | "profiles";
 
 export type AdminModule = {
@@ -260,6 +262,20 @@ export const adminModules: AdminModule[] = [
     ],
   },
   {
+    id: "ai",
+    label: "AI",
+    icon: Sparkles,
+    href: "/admin/ai",
+    links: [
+      {
+        href: "/admin/ai",
+        label: "AI settings",
+        icon: Sparkles,
+        exact: true,
+      },
+    ],
+  },
+  {
     id: "profiles",
     label: "Profiles",
     icon: UserCircle,
@@ -314,6 +330,7 @@ export function primaryModuleForPath(pathname: string): AdminModuleId | null {
   if (pathname.startsWith("/admin/subjects")) return "courses";
 
   if (pathname.startsWith("/admin/website")) return "website";
+  if (pathname.startsWith("/admin/ai")) return "ai";
   if (pathname.startsWith("/admin/profile")) return "profiles";
   if (pathname.startsWith("/admin/admins")) return "profiles";
 

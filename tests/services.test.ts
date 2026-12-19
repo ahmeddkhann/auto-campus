@@ -4,6 +4,7 @@ import { beforeEach, test } from "node:test";
 
 import * as admins from "@/lib/services/admins";
 import * as admissions from "@/lib/services/admissions";
+import * as aiSettings from "@/lib/services/ai-settings";
 import * as attendance from "@/lib/services/attendance";
 import * as classes from "@/lib/services/classes";
 import type { Actor } from "@/lib/services/core";
@@ -33,7 +34,7 @@ const [SUBJECT, OTHER_SUBJECT, STUDENT, STUDENT_2, BUS] = [15, 16, 17, 18, 19].m
 const ROW = uuid(50);
 
 const ADMIN_SERVICES = {
-  admins, classes, fees, fines, maintenance, salaries, scholarships,
+  admins, aiSettings, classes, fees, fines, maintenance, salaries, scholarships,
   sections, staff, students, subjects, teachers, vehicles, website,
 };
 

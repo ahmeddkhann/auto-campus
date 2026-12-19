@@ -11,8 +11,17 @@
     "gen:types": "supabase gen types typescript --project-id gtohzjvixvetzivcbzbq > lib/types/database.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.125",
+    "@ai-sdk/deepseek": "^3.0.102",
+    "@ai-sdk/mcp": "^2.0.119",
+    "@ai-sdk/openai": "^4.0.141",
+    "@ai-sdk/react": "^4.0.211",
+    "@ai-sdk/xai": "^5.0.67",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "ai": "^7.1.15",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.15",
     "lucide-react": "^1.69.0",

@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Step 1 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 and 2 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -65,7 +65,7 @@ WhatsApp ─► n8n ──┘   (provider and        ▲
 
 We use one library, the AI SDK, which has packages for all five providers and works with our versions of Next.js and Zod. The rest of the app asks for "the chosen model" and never needs to know which provider it is.
 
-The models live in one file. Adding or replacing one is a one-line change there. Proposed list, checked Dec 16, 2026, with prices per million tokens read / written:
+The models live in one file. Adding or replacing one is a one-line change there. Proposed list, checked Dec 19, 2026, with prices per million tokens read / written:
 
 | Provider | Basic | Medium | Good |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ The models live in one file. Adding or replacing one is a one-line change there.
 | OpenAI | `gpt-6-luna` · $0.10 / $0.50 | `gpt-6.1-terra` · $1 / $5 | `gpt-6.2-sol` · $2 / $10 |
 | Grok | `grok-4.3` · $1.25 / $2.50 | `grok-4.5` · $2 / $6 | `grok-4.7` · $2 / $6 |
 | DeepSeek | `deepseek-flash` · $0.15 / $0.60 | `deepseek-flash` with deeper thinking · same price, more tokens | `deepseek-v4-pro` · $0.66 / $1.98 |
-| OpenRouter | `qwen/qwen3.8-flash-next` · $0.15 / $0.50 | `google/gemini-4-hydrogen` · $1.50 / $7.50 | `google/gemini-4-carbon` · $4 / $20 |
+| OpenRouter | `qwen/qwen3.8-flash` · $0.15 / $0.47 | `google/gemini-4-hydrogen` · $1.50 / $7.50 | `google/gemini-4-carbon` · $4 / $20 |
 
 - **DeepSeek offers only two models**, so its Medium is the Basic model set to think longer. DeepSeek charges double at busy hours.
 - **OpenAI has a stronger model**, `gpt-6.3-astra`, at $8 / $40. It can replace `gpt-6.2-sol` if needed.
@@ -139,7 +139,8 @@ The models live in one file. Adding or replacing one is a one-line change there.
 
 ### What you need to provide
 
-- The migration run in Supabase before step 2: [`phase7_ai.sql`](../supabase_migration/phase7_ai.sql).
+- ~~The migration run in Supabase before step 2~~ (done): [`phase7_ai.sql`](../supabase_migration/phase7_ai.sql).
+- `AI_KEYS_SECRET` on the server, at least 32 random characters. Create one with `openssl rand -base64 32`.
 - An account with credit and a monthly spending limit at each provider you want to use. One is enough to start; testing all 15 models needs all five.
 - For WhatsApp: a WhatsApp Business number set up with Meta, an n8n instance, and our site on a public HTTPS address.
 - The list of tools n8n should be able to call.
@@ -191,11 +192,12 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** every screen behaves as before, tests cover each area, and no form handler reads or writes the database itself. Login stays as it is.
 - **Result:** the shared functions are in `lib/services/`. Old and new handlers were compared in 1,391 runs, including failed requests and wrong roles. The only difference is deliberate: deleting a teacher now stops if their record cannot be deleted, instead of also trying to delete their profile and login.
 
-### Step 2: AI settings and providers
+### Step 2: AI settings and providers ✅
 
 - Build Admin → AI settings with the switches, provider, key, model, limits and usage.
 - Connect all five providers and test each model with a tool call.
 - **Done when:** the admin can change provider and model without a code change, a wrong key is refused, and switching AI off blocks every AI request.
+- **Result:** the page is Admin → AI. The code is in `lib/ai/` and `lib/services/ai-settings.ts`. Tests run the real provider libraries against stand-in replies. Real keys have not been tried yet: use **Test all three models** on the page for each provider. That test and saving a key send one fixed sentence and no school data, so they also work while AI is off.
 
 ### Step 3: Tools and MCP server
 
