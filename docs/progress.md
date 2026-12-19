@@ -1,6 +1,6 @@
 # Auto Campus — Progress Tracker
 
-> Last updated: Dec 16, 2026
+> Last updated: Dec 19, 2026
 
 ---
 
@@ -14,7 +14,7 @@
 | 4     | Teacher Panel            | ✅ Complete    | 100%     |
 | 5     | Admission System         | ✅ Complete    | 100%     |
 | 6     | Customizable Website     | ✅ Complete    | 100%     |
-| 7     | AI Integration           | 🔲 Not Started | 0%       |
+| 7     | AI Integration           | 🔄 In Progress | 10%      |
 
 **Overall Progress**: ~85% — Phases 1 to 6 complete. Remaining: AI features (Phase 7, scope in [`AI_Features.md`](./AI_Features.md)).
 
@@ -22,7 +22,13 @@
 
 ## Changelog
 
+### Dec 19, 2026
+- ✅ Phase 7 decisions approved
+- ✅ Phase 7 step 1: the work of every admin and teacher action moved from the form handlers into shared functions (`lib/services/`), which the AI tools will also use; no visible change; automated tests for each area
+- ⏳ `supabase_migration/phase7_ai.sql` is written and still has to be run in Supabase before step 2
+
 ### Dec 16, 2026
+- ✅ Phase 7 planned in [`phase7_plan.md`](./phase7_plan.md); shared functions for screens and AI tools (MCP), five AI providers chosen in the admin panel, WhatsApp through n8n
 - ✅ Phase 6 step 2: the public pages use the saved primary, secondary and accent colours (`lib/utils/site-theme.ts`); only `#rrggbb` is accepted; text and button colours adjust so any palette stays readable in light and dark mode
 - ✅ Phase 6 step 3: `/admin/website` replaces `/admin/settings` (old address redirects); logo and main image upload to `school-assets`, replaced images are deleted after saving; editable intro text and social links
 - ✅ Phase 6 step 4: up to 10 custom home page sections (add, reorder, remove) and on/off switches for Features, Made for everyone and the Admissions band
@@ -285,11 +291,13 @@
 ---
 
 ## Phase 7: AI Integration
-**Status**: 🔲 Not Started
+**Status**: 🔄 In Progress
 
-Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Decide these first: AI provider (n8n vs direct model calls), parent verification method, new tables.
+Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, step 1 done.
 
-- [ ] Shared basics: AI settings panel (global + per-feature toggles) and PDF generation
+- [x] Shared functions for the screens and the AI tools (step 1)
+- [ ] AI settings panel: provider, model, key and switches (step 2)
+- [ ] MCP tools with preview and Confirm (step 3)
 - [ ] AI financial report (admin)
 - [ ] AI lists and reports (admin)
 - [ ] AI test generator (teacher)

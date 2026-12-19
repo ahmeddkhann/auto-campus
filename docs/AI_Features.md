@@ -1,6 +1,6 @@
 # Auto Campus — Agentic AI Features
 
-> Created: Dec 3, 2026 · Status: 🔲 Planned (replaces the earlier Phase 7 "chatbot + content recommendations" scope)
+> Created: Dec 3, 2026 · Status: 🔲 Planned (replaces the earlier Phase 7 "chatbot + content recommendations" scope) · Build plan: [`phase7_plan.md`](./phase7_plan.md)
 
 This file lists the AI features planned for Auto Campus. Each feature says who uses it, what it does, which existing data it reads, and the safety rules it must follow.
 
@@ -123,25 +123,19 @@ This file lists the AI features planned for Auto Campus. Each feature says who u
 
 | Building block | Used by features |
 | -------------- | ---------------- |
-| AI settings panel (global on/off + per-feature toggles, in `ai_settings`) | All |
+| Shared functions and MCP tools | All |
+| AI settings panel (provider, model, key, and switches for AI features, parent chat and admin chat) | All |
 | PDF generation service (tests, papers, reports) | 1, 2, 5, 7 |
 | Document upload + text extraction | 2 |
-| Parent verification (roll number + OTP) | 3 |
+| Parent verification (website: roll number + emailed code; WhatsApp: confirmed phone) | 3 |
 | Approved-actions list + confirm-before-act + action log | 4, 6 |
 | Email sending (existing Nodemailer setup) | 3, 4 |
 | Safe read-only data queries for reports | 5, 6, 7 |
 
-## Open decisions
+## Decisions and build order
 
-- **AI provider:** n8n webhooks (original plan) vs. calling an AI model directly from the app. For actions (feature 4) and document reading (feature 2), direct tool calling is likely simpler.
-- **Parent verification method:** emailed OTP vs. SMS (the system currently stores parent phone, and email only for some students).
-- **New tables needed:** AI action log, generated tests/papers, parent chat sessions.
+Both are in [`phase7_plan.md`](./phase7_plan.md), which wins wherever this file differs. In short (Dec 16, 2026):
 
-## Suggested build order
-
-1. Shared basics: AI settings panel and PDF generation
-2. Feature 7 (financial report) and feature 5 (lists and reports), which are read-only and lowest risk
-3. Features 1 and 2 (teacher test and paper generators)
-4. Feature 6 (admission review), once admissions Phase 5 is finished
-5. Feature 4 (admin agent) with confirm-before-act
-6. Feature 3 (public parent chatbot) last, after parent verification is built and tested
+- The screens and the AI tools (MCP) call the same shared functions.
+- The admin picks the provider (Grok, OpenAI, Claude, DeepSeek or OpenRouter), the model and the API key in the admin panel.
+- Parents can also ask on WhatsApp. n8n passes the messages, and our site runs the AI.

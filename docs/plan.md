@@ -483,7 +483,7 @@ Theme injection via CSS variables:
 ## Phase 7: AI Integration (n8n Webhooks)
 **Duration**: 2–3 days
 
-> **Superseded (Dec 3, 2026):** the AI scope is now defined in [`AI_Features.md`](./AI_Features.md) (7 agentic features, shared building blocks, open decisions and build order). The sections below are the original plan, kept for reference.
+> **Superseded (Dec 3, 2026):** the AI scope is now defined in [`AI_Features.md`](./AI_Features.md) (7 agentic features, shared building blocks, open decisions and build order), and the step-by-step plan is in [`phase7_plan.md`](./phase7_plan.md). The sections below are the original plan, kept for reference.
 
 ### 7.1 AI Settings Panel (Admin)
 
@@ -573,7 +573,7 @@ Theme injection via CSS variables:
 
 1. **Supabase Project**: ✅ Connected (`gtohzjvixvetzivcbzbq`)
 2. **Gmail Account**: Needed for SMTP (with App Password enabled)
-3. **n8n Instance**: Needed for Phase 7 (can be n8n Cloud or self-hosted)
+3. **n8n Instance**: Needed only for WhatsApp in Phase 7, step 9 (can be n8n Cloud or self-hosted)
 
 ### Required Environment Variables
 
@@ -585,7 +585,7 @@ Theme injection via CSS variables:
 | `SESSION_SECRET`                 | Phase 2     | Generated       |
 | `GMAIL_USER`                     | Phase 2     | Gmail account   |
 | `GMAIL_APP_PASSWORD`             | Phase 2     | Gmail settings  |
-| `N8N_BASE_WEBHOOK_URL`          | Phase 7     | n8n instance    |
+| `AI_KEYS_SECRET`                | Phase 7     | Generated       |
 | `NEXT_PUBLIC_APP_URL`            | Phase 1     | Dev/Prod URL    |
 
 ---
