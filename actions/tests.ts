@@ -17,6 +17,7 @@ export async function createTest(
     subject_id: formData.get("subject_id"),
     total_marks: formData.get("total_marks"),
     test_date: formData.get("test_date") || "",
+    topic: formData.get("topic") || "",
   });
   const state = finishForm(result);
   if (!result.ok) return state;

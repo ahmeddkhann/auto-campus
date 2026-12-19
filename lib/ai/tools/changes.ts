@@ -31,6 +31,7 @@ import * as exams from "@/lib/services/exams";
 import * as fees from "@/lib/services/fees";
 import * as fines from "@/lib/services/fines";
 import * as maintenance from "@/lib/services/maintenance";
+import * as papers from "@/lib/services/papers";
 import * as profile from "@/lib/services/profile";
 import * as salaries from "@/lib/services/salaries";
 import * as scholarships from "@/lib/services/scholarships";
@@ -72,6 +73,7 @@ import {
   createTestSchema,
   updateTestSchema,
 } from "@/validations/test";
+import { updatePaperSchema } from "@/lib/papers/questions";
 import { vehicleSchema } from "@/validations/vehicle";
 
 const id = z.uuid();
@@ -667,6 +669,35 @@ export const CHANGE_TOOLS: ChangeTool[] = [
     input: bulkTestMarksSchema,
   }),
   change({
+    name: "update_paper",
+    group: "teaching",
+    title: "Change a paper",
+    description:
+      "Replaces the title and all questions of one of the teacher's own papers. Read it first with get_my_paper.",
+    service: papers.updatePaper,
+    roles: ["teacher"],
+    input: updatePaperSchema,
+  }),
+  change({
+    name: "save_paper_as_test",
+    group: "teaching",
+    title: "Save a paper as a test",
+    description: "Makes a test from one of the teacher's own papers, so that marks can be entered.",
+    service: papers.savePaperAsTest,
+    roles: ["teacher"],
+    input: z.object({ paper_id: id, test_date: date.optional() }),
+  }),
+  change({
+    name: "delete_paper",
+    group: "teaching",
+    title: "Delete a paper",
+    warning: FOREVER,
+    description: "Deletes one of the teacher's own papers. A test made from it stays.",
+    service: papers.deletePaper,
+    roles: ["teacher"],
+    input: z.object({ paper_id: id }),
+  }),
+  change({
     name: "create_exam",
     group: "teaching",
     title: "Create an exam",
@@ -910,7 +941,7 @@ function updateTestTool(): ChangeTool {
     const teacher = row && (await loadRecord("teacher", String(row.teacher_id)));
     return teacher?.profile_id === actor.userId ? row : null;
   };
-  const saved = columns("title", "total_marks", "test_date");
+  const saved = columns("title", "total_marks", "test_date", "topic");
   return {
     kind: "change",
     name: "update_test",

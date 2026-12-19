@@ -14,6 +14,9 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/teacher/tests/new")) return "Create test";
   if (pathname.startsWith("/teacher/tests/")) return "Test marks";
   if (pathname.startsWith("/teacher/tests")) return "Tests";
+  if (pathname.startsWith("/teacher/papers/new")) return "New paper";
+  if (pathname.startsWith("/teacher/papers/")) return "Paper";
+  if (pathname.startsWith("/teacher/papers")) return "Papers";
   if (pathname.startsWith("/teacher/exams/new")) return "Create exam";
   if (pathname.startsWith("/teacher/exams/")) return "Exam marks";
   if (pathname.startsWith("/teacher/exams")) return "Exams";

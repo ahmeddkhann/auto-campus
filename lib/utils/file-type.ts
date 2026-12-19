@@ -20,6 +20,8 @@ export async function contentMatchesType(file: File): Promise<boolean> {
       return b[0] === 0x89 && ascii(1, 4) === "PNG";
     case "image/webp":
       return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+    case "text/plain":
+      return !new Uint8Array(await file.arrayBuffer()).includes(0);
     default:
       return false;
   }

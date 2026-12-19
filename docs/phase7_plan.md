@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 3 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 5 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -214,13 +214,14 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** every total matches a hand check, both list examples in `AI_Features.md` return the right people, and a request we don't support says so instead of guessing.
 - **Result:** Admin → Reports has the financial report and "Lists and reports". The financial report works with AI off; its summary is written only when someone presses the button. The app works out every figure, and text with a figure that is not in the data is refused (`lib/reports/commentary.ts`). For lists, the AI only picks one of the eight lists in `lib/reports/lists.ts` and its filters. Terms are not stored, so their dates are typed in. "Save as PDF or print" uses the shared layout in `components/reports/print-sheet.tsx`.
 
-### Step 5: Tests and papers (features 1 and 2)
+### Step 5: Tests and papers (features 1 and 2) ✅
 
 - Add a topic to the test form.
 - **Test generator:** for a whole class, or for weak students on the topics they struggle with.
 - **Paper generator:** from an uploaded PDF, JPG, PNG or plain text file, in private storage, with a chosen mix of multiple choice, short and long questions.
 - The teacher edits the questions, prints the paper and a separate answer key, and can save it as a normal test.
 - **Done when:** marks add up to the chosen total, a teacher cannot reach another teacher's sections or papers, and a document containing hidden instructions does not change the result.
+- **Result:** Teacher → Papers. The teacher sets how many questions of each type and the marks for each; the app gives the marks, so the total is always right (`lib/papers/`). "Weak students" are those below 50% in the teacher's own tests and exams, and the AI gets only the topics. The page offers only the file types the chosen model can read. Once a paper is saved as a test, its total cannot change. Admins have no screen for papers or study material.
 
 ### Step 6: Admission review (feature 6)
 

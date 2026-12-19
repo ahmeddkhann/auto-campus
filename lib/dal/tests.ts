@@ -10,6 +10,7 @@ export async function listTestsForTeacher(teacherId: string) {
       `
       id,
       title,
+      topic,
       total_marks,
       test_date,
       created_at,
@@ -34,6 +35,7 @@ export async function getTestForTeacher(testId: string, teacherId: string) {
       `
       id,
       title,
+      topic,
       total_marks,
       test_date,
       section_id,

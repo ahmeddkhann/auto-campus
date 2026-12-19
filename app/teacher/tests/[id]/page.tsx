@@ -46,6 +46,7 @@ export default async function TeacherTestDetailPage({
         <h2 className="mt-2 text-xl font-semibold">{test.title}</h2>
         <p className="mt-1 text-sm text-zinc-500">
           {subject?.name ?? "Subject"} · {classRow?.name ?? ""} {section?.name ?? ""}
+          {test.topic ? ` · ${test.topic}` : ""}
           {test.test_date ? ` · ${test.test_date}` : ""}
         </p>
       </div>

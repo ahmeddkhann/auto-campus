@@ -114,6 +114,23 @@ export function TestForm({
         </select>
       </div>
 
+      <div>
+        <label htmlFor="topic" className={labelClassName}>
+          Topic (optional)
+        </label>
+        <input
+          id="topic"
+          name="topic"
+          maxLength={200}
+          className={fieldClassName}
+          placeholder="Fractions"
+          aria-describedby="topic-help"
+        />
+        <p id="topic-help" className="mt-1 text-xs text-zinc-500">
+          With a topic, the app can later find the topics students struggle with.
+        </p>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="total_marks" className={labelClassName}>

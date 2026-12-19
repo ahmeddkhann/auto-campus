@@ -8,7 +8,7 @@ import {
   type ModelChoice,
   type ProviderId,
 } from "@/lib/ai/catalogue";
-import { AiError } from "@/lib/ai/errors";
+import { AiError, aiErrorMessage } from "@/lib/ai/errors";
 import { decryptKey } from "@/lib/ai/keys";
 import { createModel } from "@/lib/ai/providers";
 import { getAiSettings, getEncryptedKey, type AiSettings } from "@/lib/dal/ai";
@@ -37,6 +37,12 @@ export function isFeatureOn(settings: AiSettings, feature: AiFeature) {
   if (feature === "parent_chat") return settings.parentChat;
   if (feature === "whatsapp") return settings.whatsapp;
   return true;
+}
+
+/** Says why an AI request failed, with the name of the provider in use. */
+export async function explainAiError(error: unknown) {
+  const { provider } = await getAiSettings();
+  return aiErrorMessage(error, provider ? PROVIDERS[provider].label : undefined);
 }
 
 /**

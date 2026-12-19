@@ -28,6 +28,7 @@ import {
   listSectionSubjects,
   listSectionTeachers,
 } from "@/lib/dal/sections";
+import { getPaper, listPapers } from "@/lib/dal/papers";
 import { getPublicSite, getSiteSettings } from "@/lib/dal/settings";
 import { getPrincipal, listSupportStaff } from "@/lib/dal/staff";
 import {
@@ -48,6 +49,7 @@ import { listVehicles } from "@/lib/dal/vehicles";
 import { Constants } from "@/lib/types/database";
 import { getFinancialReport } from "@/lib/reports/finance";
 import { listFacts, LISTS, runList } from "@/lib/reports/lists";
+import { findWeakTopics } from "@/lib/services/papers";
 import { siteContentFromRow } from "@/lib/website/content";
 
 const id = z.uuid();
@@ -720,6 +722,53 @@ export const LOOKUP_TOOLS: ReadTool[] = [
         search,
       });
       return list(rows.map(studentRow));
+    },
+  }),
+  read({
+    name: "list_my_papers",
+    group: "teaching",
+    description: "Lists the teacher's own papers with their ids.",
+    roles: ["teacher"],
+    input: z.object({}),
+    async run(caller) {
+      const rows = await listPapers(await ownTeacherId(caller));
+      return list(
+        rows.map((row) => ({
+          paper_id: row.id,
+          title: row.title,
+          topic: row.topic,
+          subject: textAt(row, "subjects.name"),
+          section: sectionOf(row, "sections"),
+          out_of: Number(row.total_marks),
+          saved_as_test: row.test_id !== null,
+        }))
+      );
+    },
+  }),
+  read({
+    name: "get_my_paper",
+    group: "teaching",
+    description: "Shows the questions and answers of one of the teacher's own papers.",
+    roles: ["teacher"],
+    input: z.object({ paper_id: id }),
+    async run(caller, { paper_id }) {
+      const paper = await getPaper(paper_id, await ownTeacherId(caller));
+      return paper
+        ? { title: paper.title, questions: paper.questions }
+        : notFound("Paper");
+    },
+  }),
+  read({
+    name: "get_weak_topics",
+    group: "teaching",
+    description:
+      "Finds the students below 50% in a section and subject the teacher teaches, and the topics they struggle with.",
+    roles: ["teacher"],
+    input: z.object({ section_id: id, subject_id: id }),
+    async run(caller, input) {
+      if (caller.role !== "teacher") return notFound("Section");
+      const result = await findWeakTopics(caller, input);
+      return result.ok ? result.data : { error: result.error };
     },
   }),
   read({

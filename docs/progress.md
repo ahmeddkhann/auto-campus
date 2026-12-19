@@ -27,6 +27,7 @@
 - ✅ Phase 7 step 1: the work of every admin and teacher action moved from the form handlers into shared functions (`lib/services/`), which the AI tools will also use; no visible change; automated tests for each area
 - ✅ `supabase_migration/phase7_ai.sql` run on the live project and checked
 - ✅ Phase 7 step 2: Admin → AI with the switches, five providers with three models each, encrypted API keys that are tried before saving, limits and estimated cost; needs `AI_KEYS_SECRET` on the server
+- ✅ Phase 7 step 5: Teacher → Papers writes a test for a class, for weak students or from a PDF, picture or text file; the teacher edits it, prints the paper and answer key, and can save it as a test; tests have an optional topic
 - ✅ Phase 7 step 4: Admin → Reports with a financial report (tables, charts, optional AI summary) and lists made from a typed request; both can be saved as PDF; lists longer than 1,000 rows are now complete everywhere
 - ✅ Phase 7 step 3: one list of tools on top of the shared functions, an MCP server for our chats and n8n, preview and Confirm for every change, an action log, and labels instead of personal details for the AI
 
@@ -296,15 +297,15 @@
 ## Phase 7: AI Integration
 **Status**: 🔄 In Progress
 
-Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, steps 1 to 3 done.
+Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned in 10 steps in [`phase7_plan.md`](./phase7_plan.md); all decisions approved, steps 1 to 5 done.
 
 - [x] Shared functions for the screens and the AI tools (step 1)
 - [x] AI settings panel: provider, model, key and switches (step 2)
 - [x] MCP tools with preview and Confirm (step 3)
-- [ ] AI financial report (admin)
-- [ ] AI lists and reports (admin)
-- [ ] AI test generator (teacher)
-- [ ] Paper generator from uploaded documents (teacher)
+- [x] AI financial report (admin) (step 4)
+- [x] AI lists and reports (admin) (step 4)
+- [x] AI test generator (teacher) (step 5)
+- [x] Paper generator from uploaded documents (teacher) (step 5)
 - [ ] AI admission review (admin)
 - [ ] Admin agent chatbot with confirm-before-act
 - [ ] Public parent chatbot (after parent verification)

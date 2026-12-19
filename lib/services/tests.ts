@@ -21,7 +21,8 @@ export async function createTest(actor: Actor, input: unknown) {
   const parsed = createTestSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid test data.");
 
-  const { title, section_id, subject_id, total_marks, test_date } = parsed.data;
+  const { title, section_id, subject_id, total_marks, test_date, topic } =
+    parsed.data;
   const problem = await assignmentProblem(teacherId, section_id, subject_id);
   if (problem) return fail(problem);
 
@@ -34,6 +35,7 @@ export async function createTest(actor: Actor, input: unknown) {
       teacher_id: teacherId,
       total_marks,
       test_date,
+      topic: topic || null,
     })
     .select("id")
     .single();
@@ -44,7 +46,7 @@ export async function createTest(actor: Actor, input: unknown) {
 
 export async function updateTest(
   actor: Actor,
-  input: { test_id: string; title: unknown; total_marks: unknown; test_date: unknown }
+  input: { test_id: string; title: unknown; total_marks: unknown; test_date: unknown; topic?: unknown }
 ) {
   const teacherId = await teacherIdOf(actor);
   if (!teacherId) return fail(NO_TEACHER);
@@ -61,6 +63,7 @@ export async function updateTest(
       title: parsed.data.title,
       total_marks: parsed.data.total_marks,
       test_date: parsed.data.test_date,
+      ...(parsed.data.topic !== undefined && { topic: parsed.data.topic || null }),
     })
     .eq("id", input.test_id)
     .eq("teacher_id", teacherId);

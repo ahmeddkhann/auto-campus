@@ -10,6 +10,8 @@ export const createTestSchema = z.object({
     .optional()
     .or(z.literal(""))
     .transform((v) => (v ? v : null)),
+  /** Undefined means "leave it as it is", so older callers keep working. */
+  topic: z.string().trim().max(200).optional(),
 });
 
 export const updateTestSchema = createTestSchema.omit({

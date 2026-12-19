@@ -2,12 +2,9 @@ import "server-only";
 
 import { generateText, isStepCount, type StopCondition, type ToolSet } from "ai";
 
-import { PROVIDERS } from "@/lib/ai/catalogue";
-import { aiErrorMessage } from "@/lib/ai/errors";
 import { Mask, unmask } from "@/lib/ai/mask";
 import { openTools } from "@/lib/ai/mcp";
-import { openAi } from "@/lib/ai/open";
-import { getAiSettings } from "@/lib/dal/ai";
+import { explainAiError, openAi } from "@/lib/ai/open";
 import { writeCommentary } from "@/lib/reports/commentary";
 import { getFinancialReport } from "@/lib/reports/finance";
 import { listFacts, LISTS, runList, type ListReport } from "@/lib/reports/lists";
@@ -16,11 +13,6 @@ import { done, fail, requireRole, type Actor } from "@/lib/services/core";
 
 /** The AI sees this many rows of a list. The person sees all of them. */
 const ROWS_FOR_AI = 100;
-
-async function explain(error: unknown) {
-  const { provider } = await getAiSettings();
-  return fail(aiErrorMessage(error, provider ? PROVIDERS[provider].label : undefined));
-}
 
 /** Writes the text under the financial report. It gets totals only. */
 export async function summariseFinances(actor: Actor, input: Period) {
@@ -36,7 +28,7 @@ export async function summariseFinances(actor: Actor, input: Period) {
     );
     return done("The summary is ready.", [], { text });
   } catch (error) {
-    return explain(error);
+    return fail(await explainAiError(error));
   }
 }
 
@@ -114,11 +106,11 @@ export async function createList(
         commentary = await describeList(model, request, report);
       } catch (error) {
         // The list itself is right, so it is shown without the text.
-        problem = (await explain(error)).error;
+        problem = await explainAiError(error);
       }
     }
   } catch (error) {
-    return explain(error);
+    return fail(await explainAiError(error));
   }
   return done("The list is ready.", [], { ...report, commentary, problem });
 }
