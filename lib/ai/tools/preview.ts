@@ -43,6 +43,10 @@ const LABELS: Record<string, string> = {
   max_age: "Oldest age",
   capacity: "Places",
   overdue: "Only past the due date",
+  guardian_email: "Guardian's email",
+  email_confirmed: "Email is confirmed",
+  guardian_phone: "Guardian's phone",
+  phone_confirmed: "Phone is confirmed",
 };
 
 export class UnknownRecord extends Error {}

@@ -9,6 +9,7 @@ import {
   Globe,
   GraduationCap,
   LayoutDashboard,
+  Mail,
   Shield,
   Sparkles,
   UserCircle,
@@ -225,6 +226,12 @@ export const adminModules: AdminModule[] = [
         exact: true,
       },
       {
+        href: "/admin/fees/reminders",
+        label: "Fee reminders",
+        icon: Mail,
+        exact: true,
+      },
+      {
         href: "/admin/fees/reports",
         label: "Fee reports",
         icon: CreditCard,
@@ -341,6 +348,7 @@ export function primaryModuleForPath(pathname: string): AdminModuleId | null {
   if (
     pathname.startsWith("/admin/fees/collection") ||
     pathname.startsWith("/admin/fees/generate") ||
+    pathname.startsWith("/admin/fees/reminders") ||
     pathname.startsWith("/admin/fees/reports")
   ) {
     return "finance";

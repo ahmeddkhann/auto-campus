@@ -21,6 +21,7 @@ import type {
 } from "@/lib/ai/tools/types";
 import { listTeachersForAttendance } from "@/lib/dal/attendance";
 import { listSalaryBases, listSalaryPayments } from "@/lib/dal/salaries";
+import { planReminders } from "@/lib/fees/reminders";
 import { getSiteSettings } from "@/lib/dal/settings";
 import { listActiveStudentsInSection } from "@/lib/dal/teacher-panel";
 import * as admissions from "@/lib/services/admissions";
@@ -30,6 +31,7 @@ import { fail, type Actor } from "@/lib/services/core";
 import * as exams from "@/lib/services/exams";
 import * as fees from "@/lib/services/fees";
 import * as fines from "@/lib/services/fines";
+import * as guardians from "@/lib/services/guardians";
 import * as maintenance from "@/lib/services/maintenance";
 import * as papers from "@/lib/services/papers";
 import * as profile from "@/lib/services/profile";
@@ -69,7 +71,7 @@ import { processSalariesSchema } from "@/validations/salary";
 import { grantScholarshipSchema } from "@/validations/scholarship";
 import * as sectionRules from "@/validations/section";
 import { principalSchema, supportStaffSchema } from "@/validations/staff";
-import { createStudentSchema } from "@/validations/student";
+import { createStudentSchema, guardianContactSchema } from "@/validations/student";
 import { subjectSchema } from "@/validations/subject";
 import { createTeacherSchema, updateTeacherSchema } from "@/validations/teacher";
 import {
@@ -275,6 +277,7 @@ export const CHANGE_TOOLS: ChangeTool[] = [
     record: "student",
     warning: FOREVER,
   }),
+  guardianContactTool(),
   change({
     name: "create_teacher",
     group: "people",
@@ -491,10 +494,13 @@ export const CHANGE_TOOLS: ChangeTool[] = [
     group: "money",
     title: "Generate monthly fees",
     description:
-      "Creates the tuition and transport fees of a month for all active students. Fees that already exist are skipped.",
+      "Creates the tuition and transport fees of a month for the active students of one class (`class_id`) or of the whole school. Fees that already exist are skipped. list_tuition_fees shows the academic years.",
     service: fees.generateStudentFees,
     input: generateFeesSchema.extend({ due_date: date }),
+    warning: async ({ class_id }) =>
+      class_id ? undefined : "This is for every class in the school.",
   }),
+  feeRemindersTool(),
   change({
     name: "record_fee_payment",
     group: "money",
@@ -757,6 +763,111 @@ export const CHANGE_TOOLS: ChangeTool[] = [
 ];
 
 // Tools that need more than the helpers above -------------------------------------
+
+function guardianContactTool(): ChangeTool {
+  return {
+    kind: "change",
+    name: "set_guardian_contact",
+    group: "people",
+    description:
+      "Saves the email or phone of a student's guardian. Set email_confirmed or phone_confirmed only when the person says the school has checked that it belongs to the guardian. Phones need a country code, such as +923001234567.",
+    roles: ["admin"],
+    service: guardians.saveGuardianContact,
+    input: guardianContactSchema,
+    async prepare(_actor, given) {
+      const parsed = guardianContactSchema.safeParse(given);
+      if (!parsed.success) return { error: z.prettifyError(parsed.error) };
+      const { student_id, ...input } = parsed.data;
+      const row = await loadRecord("student", student_id);
+      if (!row) return { error: notFound("student", student_id) };
+      const before = {
+        guardian_email: row.guardian_email,
+        email_confirmed: Boolean(row.guardian_email_confirmed_at),
+        guardian_phone: row.guardian_phone,
+        phone_confirmed: Boolean(row.guardian_phone_confirmed_at),
+      };
+      // A new value is not confirmed unless the person says so.
+      const changes: Input = { ...input };
+      if (input.guardian_email !== undefined && input.guardian_email !== (row.guardian_email ?? "")) {
+        changes.email_confirmed ??= false;
+      }
+      if (input.guardian_phone !== undefined && input.guardian_phone !== (row.guardian_phone ?? "")) {
+        changes.phone_confirmed ??= false;
+      }
+      return (
+        nothingToChange(changes) ?? {
+          input: { student_id, ...changes },
+          preview: {
+            title: `Change the guardian contact: ${labelOf("student", row)}`,
+            ...(await describeInput(changes, before)),
+            ...(Boolean(changes.email_confirmed || changes.phone_confirmed) && {
+              warning:
+                "Whoever has a confirmed email or phone can see this child's marks and attendance. Please make sure it belongs to the guardian.",
+            }),
+          },
+        }
+      );
+    },
+    run: guardians.saveGuardianContact,
+  };
+}
+
+/** The confirmed input names the exact fees, so nobody else can be emailed. */
+function feeRemindersTool(): ChangeTool {
+  return {
+    kind: "change",
+    name: "send_fee_reminders",
+    group: "money",
+    description:
+      "Emails the parents of all students with overdue fees (fee defaulters), or only those of one class or one student. It finds them itself. Parents reminded in the last 7 days, or without a confirmed email, are left out.",
+    roles: ["admin"],
+    service: fees.sendFeeReminders,
+    input: z.object({ class_id: id.optional(), student_id: id.optional() }),
+    async prepare(_actor, input) {
+      const plan = await planReminders({
+        classId: input.class_id as string | undefined,
+        studentId: input.student_id as string | undefined,
+      });
+      if ("error" in plan) return plan;
+      const { parents, waiting, noEmail, reminded } = plan;
+      if (parents.length === 0) {
+        return {
+          error: `There is nobody to email. Students with overdue fees but no confirmed guardian email: ${noEmail.length}. Already reminded in the last 7 days: ${reminded.length}.`,
+        };
+      }
+      const notes = [
+        noEmail.length > 0 &&
+          `Left out, no confirmed guardian email: ${noEmail.join("; ")}.`,
+        reminded.length > 0 &&
+          `Left out, already reminded in the last 7 days: ${reminded.join("; ")}.`,
+        waiting > 0 && `${waiting} more parent(s) have to wait for the next run.`,
+      ].filter(Boolean);
+      return {
+        input: {
+          student_fee_ids: parents.flatMap((parent) =>
+            parent.fees.map((fee) => fee.id)
+          ),
+        },
+        preview: {
+          title: "Email fee reminders",
+          details: [
+            { label: "Parents", value: String(parents.length) },
+            {
+              label: "Total overdue",
+              value: money(parents.reduce((sum, { total }) => sum + total, 0)),
+            },
+          ],
+          items: parents.map(
+            ({ email, students, total }) =>
+              `${email}: ${students.join(", ")}, ${money(total)}`
+          ),
+          ...(notes.length > 0 && { warning: notes.join(" ") }),
+        },
+      };
+    },
+    run: fees.sendFeeReminders,
+  };
+}
 
 /** Pays the saved salaries, so the AI never decides an amount except a bonus. */
 function paySalariesTool(): ChangeTool {

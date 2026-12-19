@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { GuardianForm } from "@/app/admin/students/[id]/guardian-form";
 import { StudentForm } from "@/components/forms/student-form";
 import { cardClassName } from "@/components/ui/field";
 import { listSections } from "@/lib/dal/classes";
@@ -234,6 +235,22 @@ export default async function StudentDetailPage({
             </table>
           </div>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <h3 className="text-base font-semibold">Guardian contact</h3>
+        <p className="text-sm text-zinc-500">
+          A confirmed email receives fee reminders. Whoever has a confirmed email
+          or phone can also see this student&apos;s marks and attendance, so tick
+          a box only after checking that it belongs to the guardian.
+        </p>
+        <GuardianForm
+          studentId={student.id}
+          email={student.guardian_email ?? ""}
+          emailConfirmed={Boolean(student.guardian_email_confirmed_at)}
+          phone={student.guardian_phone ?? ""}
+          phoneConfirmed={Boolean(student.guardian_phone_confirmed_at)}
+        />
       </section>
 
       <section className="space-y-3">

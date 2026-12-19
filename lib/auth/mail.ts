@@ -2,6 +2,8 @@ import "server-only";
 
 import nodemailer from "nodemailer";
 
+import type { ReminderFee } from "@/lib/fees/reminders";
+import { formatMoney } from "@/lib/reports/period";
 import { escapeHtml } from "@/lib/utils/escape-html";
 
 let transporter: ReturnType<typeof nodemailer.createTransport> | null = null;
@@ -204,4 +206,67 @@ export async function sendStudentEnrollmentEmail({
       </div>
     `,
   });
+}
+
+export async function sendFeeReminderEmail({
+  to,
+  schoolName,
+  fees,
+}: {
+  to: string;
+  schoolName: string;
+  fees: ReminderFee[];
+}) {
+  const { from } = getSmtpConfig();
+  const cell = "padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: left;";
+  const total = fees.reduce((sum, fee) => sum + fee.left, 0);
+
+  await getTransporter().sendMail({
+    from,
+    to,
+    subject: `Fee reminder from ${schoolName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #1a56db;">${escapeHtml(schoolName)}</h2>
+        <p>Dear parent or guardian,</p>
+        <p>The following fees are past their due date:</p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <tr>
+            ${["Student", "Fee", "Due date", "Amount left"]
+              .map((title) => `<th style="${cell}">${title}</th>`)
+              .join("")}
+          </tr>
+          ${fees
+            .map(
+              (fee) =>
+                `<tr>${[fee.student, fee.name, fee.due, formatMoney(fee.left)]
+                  .map((value) => `<td style="${cell}">${escapeHtml(value)}</td>`)
+                  .join("")}</tr>`
+            )
+            .join("")}
+        </table>
+        <p><strong>Total: ${formatMoney(total)}</strong></p>
+        <p>If you have already paid, please ignore this email. For questions, please contact the school office.</p>
+      </div>
+    `,
+  });
+}
+
+/**
+ * True when an email certainly did not go out, so it is safe to send it again.
+ * A connection lost half way is not certain.
+ */
+export function wasNotSent(error: unknown) {
+  const { responseCode, command, code } = error as {
+    responseCode?: number;
+    command?: string;
+    code?: string;
+  };
+  return (
+    // Not configured, refused by the server, or never connected.
+    (!code && !command) ||
+    responseCode !== undefined ||
+    command === "CONN" ||
+    ["EAUTH", "EDNS", "EENVELOPE"].includes(code ?? "")
+  );
 }

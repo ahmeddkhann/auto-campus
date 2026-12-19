@@ -16,6 +16,11 @@ export const generateFeesSchema = z.object({
   month: z.coerce.number().int().min(1).max(12),
   year: z.coerce.number().int().min(2000).max(2100),
   due_date: z.string().min(1),
+  class_id: z.uuid().optional().or(z.literal("")),
+});
+
+export const feeRemindersSchema = z.object({
+  student_fee_ids: z.array(z.uuid()).min(1, "There is nobody to remind."),
 });
 
 export const feePaymentSchema = z.object({

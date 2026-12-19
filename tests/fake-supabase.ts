@@ -70,9 +70,15 @@ export function fakeSupabase(
     throw new Error(`fake-supabase does not know the filter ${rule}`);
   }
 
-  function matches(row: Row, params: URLSearchParams) {
+  function matches(row: Row, params: URLSearchParams): boolean {
     return [...params].every(
       ([column, rule]) =>
+        // or=(a.is.null,a.lt.2026-01-01)
+        (column === "or" &&
+          rule.slice(1, -1).split(",").some((part) => {
+            const dot = part.indexOf(".");
+            return passes(row[part.slice(0, dot)], part.slice(dot + 1));
+          })) ||
         ["select", "order", "limit", "offset", "columns", "on_conflict"].includes(column) ||
         passes(row[column], rule)
     );

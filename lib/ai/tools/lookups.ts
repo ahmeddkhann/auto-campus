@@ -235,6 +235,10 @@ export const LOOKUP_TOOLS: ReadTool[] = [
         email: row.email,
         phone: row.phone,
         address: row.address,
+        guardian_email: row.guardian_email,
+        guardian_email_confirmed: Boolean(row.guardian_email_confirmed_at),
+        guardian_phone: row.guardian_phone,
+        guardian_phone_confirmed: Boolean(row.guardian_phone_confirmed_at),
         vehicle: at(row, "vehicles.name"),
         subjects: ((row.student_subjects ?? []) as Row[]).map((item) =>
           at(item, "subjects.name")

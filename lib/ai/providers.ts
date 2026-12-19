@@ -52,7 +52,16 @@ export function createModel(
         createAnthropic({ apiKey })(id),
         // When a safety check stops an answer by mistake, Claude tries again
         // with another Claude model. Haiku does not offer this.
-        level === "basic" ? undefined : { anthropic: { fallbacks: "default" } }
+        level === "basic"
+          ? undefined
+          : {
+              anthropic: {
+                fallbacks: "default",
+                // The admin chat adds tools while it works. Without this,
+                // Claude refuses its own earlier thoughts after such a change.
+                thinking: { blockBinding: { prefixMismatchBehavior: "drop_block" } },
+              },
+            }
       );
     case "openai":
       // `store: false` asks OpenAI not to keep the conversation.

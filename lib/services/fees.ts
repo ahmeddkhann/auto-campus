@@ -10,8 +10,13 @@ import {
   type Actor,
 } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/supabase/all-rows";
+import { sendFeeReminderEmail, wasNotSent } from "@/lib/auth/mail";
+import { planReminders, REMIND_AGAIN_DAYS, type Reminder } from "@/lib/fees/reminders";
+import { getSchool } from "@/lib/reports/school";
 import {
   feePaymentSchema,
+  feeRemindersSchema,
   feeStructureSchema,
   feeStructureUpdateSchema,
   generateFeesSchema,
@@ -19,6 +24,7 @@ import {
 
 const STRUCTURE_PAGES = ["/admin/fees/structures"];
 const FEE_PAGES = ["/admin/fees/collection", "/admin/fees/reports"];
+const REMINDER_PAGES = ["/admin/fees/reminders"];
 
 export async function createFeeStructure(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
@@ -73,40 +79,59 @@ export async function deleteFeeStructure(actor: Actor, input: { id: unknown }) {
   return done("Fee structure deleted.", STRUCTURE_PAGES);
 }
 
-/** Creates tuition and transport fees for a month. Existing ones are skipped. */
+/**
+ * Creates tuition and transport fees for a month, for one class or all of them.
+ * Existing ones are skipped.
+ */
 export async function generateStudentFees(actor: Actor, input: unknown) {
   requireRole(actor, "admin");
   const parsed = generateFeesSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid generate input.");
 
-  const { academic_year, month, year, due_date } = parsed.data;
+  const { academic_year, month, year, due_date, class_id } = parsed.data;
   const admin = createSupabaseAdmin();
-  const { data: structures, error: structureError } = await admin
+  let structureQuery = admin
     .from("fee_structures")
     .select("*")
     .eq("academic_year", academic_year)
     .eq("fee_type", "tuition");
+  if (class_id) structureQuery = structureQuery.eq("class_id", class_id);
+  const { data: structures, error: structureError } = await structureQuery;
   if (structureError) return fail(structureError.message);
   if (!structures?.length) {
-    return fail("No tuition fee structures found for that academic year.");
+    return fail(
+      class_id
+        ? "This class has no tuition fee for that academic year."
+        : "No tuition fee structures found for that academic year."
+    );
   }
 
-  const { data: students, error: studentError } = await admin
-    .from("students")
-    .select(
-      "id, vehicle_id, section_id, sections(class_id), vehicles(id, monthly_fee, is_active)"
-    )
-    .eq("status", "active");
-  if (studentError) return fail(studentError.message);
-
-  const { data: scholarships } = await admin
-    .from("student_scholarships")
-    .select("student_id, scholarship_percent")
-    .eq("academic_year", academic_year)
-    .eq("is_active", true);
+  const loaded = await Promise.all([
+    allRows((from, to) =>
+      admin
+        .from("students")
+        .select(
+          "id, vehicle_id, section_id, sections(class_id), vehicles(id, monthly_fee, is_active)"
+        )
+        .eq("status", "active")
+        .order("id")
+        .range(from, to)
+    ),
+    allRows((from, to) =>
+      admin
+        .from("student_scholarships")
+        .select("student_id, scholarship_percent")
+        .eq("academic_year", academic_year)
+        .eq("is_active", true)
+        .order("id")
+        .range(from, to)
+    ),
+  ]).catch((error: Error) => error);
+  if (loaded instanceof Error) return fail(loaded.message);
+  const [students, scholarships] = loaded;
 
   const scholarshipByStudent = new Map(
-    (scholarships ?? []).map((s) => [
+    scholarships.map((s) => [
       s.student_id,
       Number(s.scholarship_percent),
     ])
@@ -116,12 +141,12 @@ export async function generateStudentFees(actor: Actor, input: unknown) {
   let created = 0;
   let skipped = 0;
 
-  for (const student of students ?? []) {
+  for (const student of students) {
     const section = Array.isArray(student.sections)
       ? student.sections[0]
       : student.sections;
     const classId = section?.class_id;
-    if (!classId) continue;
+    if (!classId || (class_id && classId !== class_id)) continue;
 
     const fees = structures
       .filter((structure) => structure.class_id === classId)
@@ -212,4 +237,92 @@ export async function recordFeePayment(actor: Actor, input: unknown) {
     .eq("id", fee.id);
 
   return done("Payment recorded.", FEE_PAGES);
+}
+
+/** Emails sent at the same moment. More would upset many mail servers. */
+const EMAILS_AT_ONCE = 5;
+
+/**
+ * Emails parents about the given overdue fees, one email per parent. Each fee is
+ * marked as reminded before its email goes out, so a second click, a retry or a
+ * run by another admin never emails the same parent twice.
+ */
+export async function sendFeeReminders(actor: Actor, input: unknown) {
+  requireRole(actor, "admin");
+  const parsed = feeRemindersSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error, "Invalid reminders.");
+
+  // Planned again, so a fee that was paid in the meantime is left out.
+  const plan = await planReminders({ feeIds: parsed.data.student_fee_ids });
+  if ("error" in plan) return fail(plan.error);
+  if (plan.parents.length === 0) {
+    return fail("Nobody is left to remind. These fees were paid or already reminded.");
+  }
+
+  const { name: schoolName } = await getSchool();
+  const outcomes: ("sent" | "taken" | "failed" | "unsure")[] = [];
+  for (let start = 0; start < plan.parents.length; start += EMAILS_AT_ONCE) {
+    outcomes.push(
+      ...(await Promise.all(
+        plan.parents
+          .slice(start, start + EMAILS_AT_ONCE)
+          .map((parent) => remind(parent, schoolName))
+      ))
+    );
+  }
+
+  const namesOf = (outcome: string) =>
+    plan.parents
+      .filter((_, index) => outcomes[index] === outcome)
+      .flatMap((parent) => parent.students)
+      .join(", ");
+  const count = outcomes.filter((outcome) => outcome === "sent").length;
+  const failed = namesOf("failed");
+  const unsure = namesOf("unsure");
+  const message = [
+    `Sent ${count} reminder email(s).`,
+    failed && `Not sent, please try again: the parent of ${failed}.`,
+    unsure &&
+      `The mail server gave no clear answer, so these may or may not have arrived: the parent of ${unsure}.`,
+    plan.waiting > 0 && `${plan.waiting} parent(s) are left for the next run.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return count > 0 || unsure
+    ? done(message, REMINDER_PAGES)
+    : fail(message, REMINDER_PAGES);
+}
+
+async function remind(parent: Reminder, schoolName: string) {
+  const fees = createSupabaseAdmin().from("student_fees");
+  const ids = parent.fees.map((fee) => fee.id);
+  const before = new Date(Date.now() - REMIND_AGAIN_DAYS * 86_400_000);
+  const { data: claimed, error } = await fees
+    .update({ reminded_at: new Date().toISOString() })
+    .in("id", ids)
+    .or(`reminded_at.is.null,reminded_at.lt.${before.toISOString()}`)
+    .select("id");
+  if (error) {
+    console.error("Marking a fee reminder failed:", error.message);
+    return "failed";
+  }
+  const own = new Set(claimed.map((fee) => fee.id));
+  if (own.size === 0) return "taken";
+
+  try {
+    await sendFeeReminderEmail({
+      to: parent.email,
+      schoolName,
+      fees: parent.fees.filter((fee) => own.has(fee.id)),
+    });
+    return "sent";
+  } catch (cause) {
+    console.error("Sending a fee reminder failed:", cause);
+    if (!wasNotSent(cause)) return "unsure";
+    const { error: undoError } = await fees
+      .update({ reminded_at: null })
+      .in("id", [...own]);
+    if (undoError) console.error("Undoing a reminder failed:", undoError.message);
+    return undoError ? "unsure" : "failed";
+  }
 }

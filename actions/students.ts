@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { adminActor } from "@/lib/dal/auth";
+import * as guardians from "@/lib/services/guardians";
 import * as students from "@/lib/services/students";
 import type { ActionState } from "@/lib/utils/action-state";
 import { finishButton, finishForm } from "@/lib/utils/form-action";
@@ -52,5 +53,20 @@ export async function updateStudent(
 export async function deleteStudent(formData: FormData): Promise<void> {
   finishButton(
     await students.deleteStudent(await adminActor(), { id: formData.get("id") })
+  );
+}
+
+export async function saveGuardianContact(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
+    await guardians.saveGuardianContact(await adminActor(), {
+      student_id: formData.get("student_id"),
+      guardian_email: formData.get("guardian_email") ?? "",
+      email_confirmed: formData.get("email_confirmed") === "on",
+      guardian_phone: formData.get("guardian_phone") ?? "",
+      phone_confirmed: formData.get("phone_confirmed") === "on",
+    })
   );
 }

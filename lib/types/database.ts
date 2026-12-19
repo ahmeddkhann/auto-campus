@@ -1102,6 +1102,7 @@ export type Database = {
           id: string
           month: number
           net_amount: number
+          reminded_at: string | null
           scholarship_discount: number
           status: Database["public"]["Enums"]["fee_status"]
           student_id: string
@@ -1119,6 +1120,7 @@ export type Database = {
           id?: string
           month: number
           net_amount: number
+          reminded_at?: string | null
           scholarship_discount?: number
           status?: Database["public"]["Enums"]["fee_status"]
           student_id: string
@@ -1135,6 +1137,7 @@ export type Database = {
           id?: string
           month?: number
           net_amount?: number
+          reminded_at?: string | null
           scholarship_discount?: number
           status?: Database["public"]["Enums"]["fee_status"]
           student_id?: string

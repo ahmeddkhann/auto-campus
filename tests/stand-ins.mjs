@@ -1,5 +1,5 @@
 // Stand-ins for Next.js and email in tests. `calls` records what was asked.
-export const calls = { pages: [], tags: [], redirects: [], mails: [], cookies: {} };
+export const calls = { pages: [], tags: [], redirects: [], mails: [], cookies: {}, refuseMail: undefined };
 
 export function resetCalls() {
   calls.pages = [];
@@ -7,6 +7,7 @@ export function resetCalls() {
   calls.redirects = [];
   calls.mails = [];
   calls.cookies = {};
+  calls.refuseMail = undefined;
 }
 
 // next/cache
@@ -34,6 +35,8 @@ export const cookies = async () => ({
 const nodemailer = {
   createTransport: () => ({
     sendMail: async (mail) => {
+      const problem = calls.refuseMail?.(mail);
+      if (problem) throw problem;
       calls.mails.push(mail);
     },
   }),

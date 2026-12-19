@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { ChatWidget } from "@/components/ai/chat-widget";
 import { AdminHeader } from "@/components/layout/admin-header";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 
@@ -38,6 +39,7 @@ function titleFromPath(pathname: string) {
   if (pathname.startsWith("/admin/fees/structures")) return "Tuition fees";
   if (pathname.startsWith("/admin/fees/generate")) return "Generate fees";
   if (pathname.startsWith("/admin/fees/collection")) return "Fee collection";
+  if (pathname.startsWith("/admin/fees/reminders")) return "Fee reminders";
   if (pathname.startsWith("/admin/fees/reports")) return "Fee reports";
   if (pathname.startsWith("/admin/fees")) return "Fees";
   if (pathname.startsWith("/admin/salaries/payments")) return "Salary payments";
@@ -55,14 +57,23 @@ function titleFromPath(pathname: string) {
   return "Admin";
 }
 
+const CHAT_EXAMPLES = [
+  "Send emails to all fee defaulters",
+  "Mark all teachers present today",
+  "Generate this month's fees for class 5",
+  "Show me students with attendance below 75%",
+];
 
 export function AdminShell({
   userName,
   avatarUrl,
+  chat,
   children,
 }: {
   userName: string;
   avatarUrl: string | null;
+  /** Whether the AI chat is switched on. */
+  chat: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -78,8 +89,23 @@ export function AdminShell({
           avatarUrl={avatarUrl}
           onMenuClick={() => setOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6 print:p-0">{children}</main>
+        <main
+          // Room below, so the chat button never covers the last row.
+          className={`flex-1 p-4 sm:p-6 print:p-0 ${chat ? "pb-24 sm:pb-24" : ""}`}
+        >
+          {children}
+        </main>
       </div>
+      {chat ? (
+        <ChatWidget
+          button="Ask AI"
+          buttonClassName="bg-blue-600 text-white hover:bg-blue-700"
+          api="/api/admin-chat"
+          title="Ask AI"
+          intro="Ask about the school, or say what should be done. You see every change first, and nothing happens until you press Confirm."
+          examples={CHAT_EXAMPLES}
+        />
+      ) : null}
     </div>
   );
 }

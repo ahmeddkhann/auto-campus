@@ -20,3 +20,28 @@ export const createStudentSchema = z.object({
 export const updateStudentSchema = createStudentSchema.extend({
   id: z.string().uuid(),
 });
+
+/** Accepts spaces, dashes and a leading 00, and keeps +923001234567. */
+const internationalPhone = z
+  .string()
+  .max(50)
+  .transform((value) => value.replace(/[\s().-]/g, "").replace(/^00/, "+"))
+  .refine((value) => value === "" || /^\+[1-9][0-9]{7,14}$/.test(value), {
+    message:
+      "Start the guardian's phone with + and the country code, such as +92 300 1234567.",
+  });
+
+export const guardianContactSchema = z.object({
+  student_id: z.uuid(),
+  guardian_email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(
+      z.email("Please enter a valid email for the guardian.").or(z.literal(""))
+    )
+    .optional(),
+  email_confirmed: z.boolean().optional(),
+  guardian_phone: internationalPhone.optional(),
+  phone_confirmed: z.boolean().optional(),
+});

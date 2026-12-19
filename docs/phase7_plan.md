@@ -1,6 +1,6 @@
 # Phase 7 Plan: AI Features
 
-> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 6 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
+> Created: Dec 16, 2026 · Updated: Dec 16, 2026 (shared functions, MCP tools, five providers, WhatsApp through n8n), Dec 19, 2026 (decisions approved, step 1) · Status: 🔄 Steps 1 to 7 done · Covers the 7 features in [`AI_Features.md`](./AI_Features.md)
 
 ## Goal
 
@@ -232,12 +232,13 @@ Each step works on its own and gets its own commit or commits.
 - **Done when:** nothing changes before Confirm, and approving creates the same student record as today's approve button.
 - **Result:** Admissions → Review with AI. Ages and places are set under Classes. The app itself checks the ages of the class and the free places, whatever the AI says, and sends only the kind of each document because a file name can hold the child's name. Confirm uses the same tools and functions as the buttons, and every decision is in the action log. Two approvals at the same moment can no longer make two students.
 
-### Step 7: Admin chat (feature 4)
+### Step 7: Admin chat (feature 4) ✅
 
 - A chat panel in the admin area that can use all the admin tools.
 - Add the class filter to fee generation, the guardian contact fields and the fee reminder email.
 - Reminders go out in batches with a limit per run. The result is saved per parent, so a retry never emails anyone twice. Students without a confirmed guardian email are listed as skipped.
 - **Done when:** all four examples in `AI_Features.md` work, and a double click or an expired preview changes nothing.
+- **Result:** "Ask AI" in the corner of every admin page, only while the admin chat is switched on. The AI sees labels instead of names, and loads its tools one area at a time. Fee generation has a class filter. The guardian's email and phone are on the student's page, and a changed one has to be confirmed again. Finance → Fee reminders sends the same reminders by hand: one email per parent, at most 50 parents per run, and at most once a week for the same fee. This needs one more SQL file: `supabase_migration/phase7_fee_reminders.sql`.
 
 ### Step 8: Parent chat on the website (feature 3)
 

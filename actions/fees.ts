@@ -56,6 +56,7 @@ export async function generateStudentFees(
       month: formData.get("month"),
       year: formData.get("year"),
       due_date: formData.get("due_date"),
+      class_id: formData.get("class_id") || undefined,
     })
   );
 }
@@ -70,6 +71,17 @@ export async function recordFeePayment(
       amount_paid: formData.get("amount_paid"),
       payment_date: formData.get("payment_date"),
       remarks: formData.get("remarks") || "",
+    })
+  );
+}
+
+export async function sendFeeReminders(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
+    await fees.sendFeeReminders(await adminActor(), {
+      student_fee_ids: formData.getAll("student_fee_id"),
     })
   );
 }

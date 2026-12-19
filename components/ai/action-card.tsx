@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { cancelAiAction, confirmAiAction } from "@/actions/ai-actions";
 import {
@@ -35,12 +35,16 @@ export function ActionCard({
   const [password, setPassword] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [busy, startTransition] = useTransition();
+  // Stops a second click that comes before the buttons are switched off.
+  const decided = useRef(false);
 
   const items = preview.items ?? [];
   const shown = showAll ? items : items.slice(0, VISIBLE_ITEMS);
   const open = action.status === "proposed" && !outcome;
 
   function decide(decision: () => Promise<ActionState>) {
+    if (decided.current) return;
+    decided.current = true;
     startTransition(async () => {
       // Without an answer nobody knows how far it got, so it is not tried again.
       const result = (await decision().catch(() => null)) ?? {

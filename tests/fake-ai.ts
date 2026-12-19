@@ -13,6 +13,28 @@ const json = (body: unknown, status = 200) =>
     headers: { "content-type": "application/json" },
   });
 
+/** A Claude answer in small pieces, the way the chats receive it. */
+export function claudeStream({ text = "", tool }: AiReply, id: string, model: unknown) {
+  const block = tool
+    ? { type: "tool_use", id, name: tool.name, input: {} }
+    : { type: "text", text: "" };
+  const deltas = tool
+    ? [{ type: "input_json_delta", partial_json: JSON.stringify(tool.input) }]
+    : (text.match(/[^]{1,7}/g) ?? []).map((piece) => ({ type: "text_delta", text: piece }));
+  const events = [
+    { type: "message_start", message: { id: "msg_1", type: "message", role: "assistant", model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: USAGE.input, output_tokens: 1 } } },
+    { type: "content_block_start", index: 0, content_block: block },
+    ...deltas.map((delta) => ({ type: "content_block_delta", index: 0, delta })),
+    { type: "content_block_stop", index: 0 },
+    { type: "message_delta", delta: { stop_reason: tool ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: USAGE.output } },
+    { type: "message_stop" },
+  ];
+  return new Response(
+    events.map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join(""),
+    { headers: { "content-type": "text/event-stream" } }
+  );
+}
+
 export function fakeAi(
   reply: (request: AiRequest, n: number) => AiReply | { status: number }
 ) {
@@ -37,6 +59,7 @@ export function fakeAi(
     const model = entry.body.model;
 
     if (url.pathname.endsWith("/messages")) {
+      if (entry.body.stream) return claudeStream(answer, id, model);
       return json({
         id: "msg_1", type: "message", role: "assistant", model,
         content: tool
