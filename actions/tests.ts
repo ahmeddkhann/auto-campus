@@ -1,11 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { teacherActor } from "@/lib/dal/auth";
 import * as tests from "@/lib/services/tests";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 export async function createTest(
   _prev: ActionState,
@@ -21,7 +19,7 @@ export async function createTest(
   });
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect(`/teacher/tests/${result.data.id}`);
+  return goTo(`/teacher/tests/${result.data.id}`, result.message);
 }
 
 export async function updateTest(

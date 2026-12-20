@@ -1,11 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { adminActor } from "@/lib/dal/auth";
 import * as admins from "@/lib/services/admins";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 export async function createAdmin(
   _prev: ActionState,
@@ -19,5 +17,5 @@ export async function createAdmin(
   });
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect("/admin/admins");
+  return goTo("/admin/admins", result.message);
 }

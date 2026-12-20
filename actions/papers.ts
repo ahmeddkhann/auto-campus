@@ -1,12 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { teacherActor } from "@/lib/dal/auth";
 import { QUESTION_TYPES, type Question } from "@/lib/papers/questions";
 import * as papers from "@/lib/services/papers";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 export async function generatePaper(
   _prev: ActionState,
@@ -35,7 +33,7 @@ export async function generatePaper(
   );
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect(`/teacher/papers/${result.data.id}`);
+  return goTo(`/teacher/papers/${result.data.id}`, result.message);
 }
 
 /** Asks where to send the study material. The browser sends it there itself. */
@@ -76,6 +74,6 @@ export async function deletePaper(paperId: string): Promise<ActionState> {
   const state = finishForm(
     await papers.deletePaper(await teacherActor(), { paper_id: paperId })
   );
-  if (state?.error) return state;
-  redirect("/teacher/papers");
+  if (!state?.success) return state;
+  return goTo("/teacher/papers", state.success);
 }

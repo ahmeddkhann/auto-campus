@@ -1,7 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { adminActor } from "@/lib/dal/auth";
 import * as maintenance from "@/lib/services/maintenance";
 import type { ActionState } from "@/lib/utils/action-state";
@@ -46,11 +44,9 @@ export async function deleteMaintenanceCost(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  const state = finishForm(
+  return finishForm(
     await maintenance.deleteMaintenanceCost(await adminActor(), {
       id: formData.get("id"),
     })
   );
-  if (state?.error) return state;
-  redirect("/admin/maintenance");
 }

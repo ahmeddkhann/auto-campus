@@ -7,6 +7,7 @@ import {
   buttonSecondaryClassName,
 } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { toast } from "@/components/ui/toaster";
 import type { ActionState } from "@/lib/utils/action-state";
 
 /**
@@ -35,6 +36,8 @@ export function ConfirmButton({
     async (previous: ActionState, formData: FormData) => {
       const result = await action(previous, formData);
       if (!result?.error) dialog.current?.close();
+      // The dialog is gone, and often the row too.
+      if (result?.success) toast(result.success);
       return result;
     },
     null

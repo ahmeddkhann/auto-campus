@@ -1,12 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { getVisitorHash } from "@/lib/auth/parent";
 import { adminActor } from "@/lib/dal/auth";
 import * as admissions from "@/lib/services/admissions";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 import type { Upload } from "@/lib/utils/send-file";
 import type { ChosenDocument, SentDocument } from "@/validations/admission";
 
@@ -57,7 +55,7 @@ export async function approveAdmission(
   });
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect(`/admin/students/${result.data.studentId}`);
+  return goTo(`/admin/students/${result.data.studentId}`, result.message);
 }
 
 export async function rejectAdmission(

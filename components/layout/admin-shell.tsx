@@ -8,6 +8,7 @@ import { AdminHeader } from "@/components/layout/admin-header";
 import { AdminSidebar } from "@/components/layout/admin-sidebar";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { adminTitle } from "@/components/layout/page-titles";
+import { Toaster } from "@/components/ui/toaster";
 
 const CHAT_EXAMPLES = [
   "Send emails to all fee defaulters",
@@ -59,6 +60,7 @@ export function AdminShell({
           examples={CHAT_EXAMPLES}
         />
       ) : null}
+      <Toaster />
     </div>
   );
 }

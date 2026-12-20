@@ -1,12 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { adminActor } from "@/lib/dal/auth";
 import * as guardians from "@/lib/services/guardians";
 import * as students from "@/lib/services/students";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 function readStudentForm(formData: FormData) {
   return {
@@ -35,7 +33,7 @@ export async function createStudent(
   );
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect("/admin/students");
+  return goTo("/admin/students", result.message);
 }
 
 export async function updateStudent(

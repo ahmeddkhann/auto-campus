@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { teacherTitle } from "@/components/layout/page-titles";
 import { TeacherHeader } from "@/components/layout/teacher-header";
 import { TeacherSidebar } from "@/components/layout/teacher-sidebar";
+import { Toaster } from "@/components/ui/toaster";
 
 export function TeacherShell({
   userName,
@@ -41,6 +42,7 @@ export function TeacherShell({
           {children}
         </main>
       </div>
+      <Toaster />
     </div>
   );
 }

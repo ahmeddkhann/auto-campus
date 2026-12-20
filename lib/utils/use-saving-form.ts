@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useRef } from "react";
 import { requestFormReset } from "react-dom";
 
+import { toast } from "@/components/ui/toaster";
 import type { ActionState } from "@/lib/utils/action-state";
 
 /**
@@ -23,6 +24,8 @@ export function useSavingForm(
       if (element && !result?.error) {
         startTransition(() => requestFormReset(element));
       }
+      // The message in a long form can be out of sight.
+      if (result?.success) toast(result.success);
       return result;
     },
     null as ActionState

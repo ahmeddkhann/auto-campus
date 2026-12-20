@@ -1,11 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { teacherActor } from "@/lib/dal/auth";
 import * as exams from "@/lib/services/exams";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 export async function createExam(
   _prev: ActionState,
@@ -18,7 +16,7 @@ export async function createExam(
   });
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect(`/teacher/exams/${result.data.id}`);
+  return goTo(`/teacher/exams/${result.data.id}`, result.message);
 }
 
 export async function saveExamMarks(

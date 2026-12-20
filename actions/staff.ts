@@ -1,12 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { adminActor } from "@/lib/dal/auth";
 import * as staff from "@/lib/services/staff";
 import { readAvatarChange } from "@/lib/storage/avatars";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 function readStaffForm(formData: FormData) {
   return {
@@ -27,7 +25,7 @@ export async function createSupportStaff(
   );
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect("/admin/staff");
+  return goTo("/admin/staff", result.message);
 }
 
 export async function updateSupportStaff(

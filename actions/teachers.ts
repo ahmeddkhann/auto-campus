@@ -1,11 +1,9 @@
 "use server";
 
-import { redirect } from "next/navigation";
-
 import { adminActor } from "@/lib/dal/auth";
 import * as teachers from "@/lib/services/teachers";
 import type { ActionState } from "@/lib/utils/action-state";
-import { finishForm } from "@/lib/utils/form-action";
+import { finishForm, goTo } from "@/lib/utils/form-action";
 
 export async function createTeacher(
   _prev: ActionState,
@@ -22,7 +20,7 @@ export async function createTeacher(
   });
   const state = finishForm(result);
   if (!result.ok) return state;
-  redirect("/admin/teachers");
+  return goTo("/admin/teachers", result.message);
 }
 
 export async function updateTeacher(
