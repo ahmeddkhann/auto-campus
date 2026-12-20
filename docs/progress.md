@@ -25,6 +25,7 @@
 ## Changelog
 
 ### Dec 21, 2026
+- ✅ Groq added as a sixth AI provider; `migrations.sql` must be run again on databases made before this, or its key cannot be saved
 - ✅ Switching AI on also ticks the admin and parent chat; the chat button is now on the sign-in pages too, so every screen has it
 - ✅ The Filter buttons are gone: filters apply as soon as something is picked or typed (`components/ui/filter-form.tsx`)
 

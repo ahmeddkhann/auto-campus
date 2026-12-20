@@ -137,5 +137,5 @@ This file lists the AI features planned for Auto Campus. Each feature says who u
 Both are in [`phase7_plan.md`](./phase7_plan.md), which wins wherever this file differs. In short (Dec 16, 2026):
 
 - The screens and the AI tools (MCP) call the same shared functions.
-- The admin picks the provider (Grok, OpenAI, Claude, DeepSeek or OpenRouter), the model and the API key in the admin panel.
+- The admin picks the provider (Grok, OpenAI, Claude, DeepSeek, OpenRouter or Groq), the model and the API key in the admin panel.
 - Parents can also ask on WhatsApp. n8n passes the messages, and our site runs the AI.

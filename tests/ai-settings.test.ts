@@ -82,6 +82,9 @@ test("every provider and model gets the right key, model name and privacy option
       if (provider === "openrouter") {
         assert.deepEqual(body.provider, { data_collection: "deny", require_parameters: true });
       }
+      if (provider === "groq") {
+        assert.ok(Number(body.max_tokens ?? body.max_completion_tokens) <= 4000);
+      }
       if (provider === "claude") {
         assert.equal(body.fallbacks, body.model === "claude-haiku-5-5" ? undefined : "default");
       }

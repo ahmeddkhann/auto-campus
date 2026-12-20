@@ -74,6 +74,7 @@ The models live in one file. Adding or replacing one is a one-line change there.
 | Grok | `grok-4.3` · $1.25 / $2.50 | `grok-4.5` · $2 / $6 | `grok-4.7` · $2 / $6 |
 | DeepSeek | `deepseek-flash` · $0.15 / $0.60 | `deepseek-flash` with deeper thinking · same price, more tokens | `deepseek-v4-pro` · $0.66 / $1.98 |
 | OpenRouter | `qwen/qwen3.8-flash` · $0.15 / $0.47 | `google/gemini-4-hydrogen` · $1.50 / $7.50 | `google/gemini-4-carbon` · $4 / $20 |
+| Groq (added Dec 21, 2026) | `openai/gpt-oss-20b` · $0.17 / $0.36 | `openai/gpt-oss-120b` · $0.33 / $0.71 | `openai/gpt-oss-120b` with deeper thinking · same price, more tokens |
 
 - **DeepSeek offers only two models**, so its Medium is the Basic model set to think longer. DeepSeek charges double at busy hours.
 - **OpenAI has a stronger model**, `gpt-6.3-astra`, at $8 / $40. It can replace `gpt-6.2-sol` if needed.

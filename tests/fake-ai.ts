@@ -1,5 +1,5 @@
 /**
- * Stand-ins for the five AI providers. They answer in each provider's own
+ * Stand-ins for the AI providers. They answer in each provider's own
  * format, so tests run the real libraries without a key or any cost.
  */
 export type AiRequest = { host: string; key: string; body: Record<string, unknown> };

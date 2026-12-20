@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createDeepSeek } from "@ai-sdk/deepseek";
+import { createGroq } from "@ai-sdk/groq";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createXai } from "@ai-sdk/xai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
@@ -15,6 +16,8 @@ import {
 
 /** Room for thinking as well as the answer. Callers may ask for more. */
 const MAX_OUTPUT_TOKENS = 8_000;
+/** Groq counts this room as used, and its free plan has 8,000 a minute. */
+const GROQ_OUTPUT_TOKENS = 4_000;
 
 type DefaultSettings = Parameters<
   typeof defaultSettingsMiddleware
@@ -31,7 +34,7 @@ export function createModel(
 ) {
   const { id, reasoning } = PROVIDERS[provider].models[level];
   const settings: DefaultSettings = {
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    maxOutputTokens: provider === "groq" ? GROQ_OUTPUT_TOKENS : MAX_OUTPUT_TOKENS,
     ...(reasoning && { reasoning }),
   };
 
@@ -76,5 +79,7 @@ export function createModel(
           provider: { data_collection: "deny", require_parameters: true },
         })
       );
+    case "groq":
+      return wrap(createGroq({ apiKey })(id));
   }
 }

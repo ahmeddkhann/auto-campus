@@ -346,7 +346,7 @@ School transport vehicles. Monthly fee is billed to assigned students on generat
 | chatbot_enabled | boolean | DEFAULT false     | Parent chat on the website         |
 | admin_chat_enabled | boolean | DEFAULT false  | Admin chat                         |
 | whatsapp_enabled | boolean | DEFAULT false    | WhatsApp answers through n8n       |
-| provider        | text    | NULLABLE          | `claude`, `openai`, `grok`, `deepseek` or `openrouter` |
+| provider        | text    | NULLABLE          | `claude`, `openai`, `grok`, `deepseek`, `openrouter` or `groq` |
 | model_level     | text    | DEFAULT 'medium'  | `basic`, `medium` or `good`        |
 | daily_limit_staff, daily_limit_visitor, daily_limit_total | integer | DEFAULT 200, 30, 1000 | AI requests per 24 hours |
 | updated_at      | timestamptz | DEFAULT now() | Last update time                   |
@@ -1019,7 +1019,7 @@ Admin chat · Teacher chat · Parent chat · WhatsApp and webhooks through n8n
 ```
 
 - **One function per piece of work.** Screens and AI tools call the same one, with the same checks. A test fails when a shared function has neither a tool nor a written reason to have none.
-- **Provider**: the admin picks Claude, OpenAI, Grok, DeepSeek or OpenRouter, a model (Basic, Medium or Good) and saves the key, which is stored encrypted.
+- **Provider**: the admin picks Claude, OpenAI, Grok, DeepSeek, OpenRouter or Groq, a model (Basic, Medium or Good) and saves the key, which is stored encrypted.
 - **Switches**: all AI, parent chat, admin chat, WhatsApp. The teacher chat has none: it is on while AI is on. Everything works by hand when AI is off.
 - **Changes**: a tool only prepares a change. It runs once, after a person presses Confirm within 15 minutes (24 hours when n8n asked, and the admin is emailed), and is logged in `ai_actions`.
 - **Personal details**: the AI gets labels such as "Student 1"; the app puts the names back.

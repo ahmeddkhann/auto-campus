@@ -629,7 +629,7 @@ ALTER TABLE public.ai_settings
   ADD COLUMN IF NOT EXISTS whatsapp_enabled boolean NOT NULL DEFAULT false,
   -- Empty until the admin picks one.
   ADD COLUMN IF NOT EXISTS provider text
-    CHECK (provider IN ('claude', 'openai', 'grok', 'deepseek', 'openrouter')),
+    CHECK (provider IN ('claude', 'openai', 'grok', 'deepseek', 'openrouter', 'groq')),
   ADD COLUMN IF NOT EXISTS model_level text NOT NULL DEFAULT 'medium'
     CHECK (model_level IN ('basic', 'medium', 'good')),
   -- Requests per day: for one staff member, one parent or visitor, and everyone.
@@ -643,13 +643,23 @@ ALTER TABLE public.ai_settings
 -- One API key per provider, encrypted by the app with AI_KEYS_SECRET.
 CREATE TABLE IF NOT EXISTS public.ai_provider_keys (
   provider text PRIMARY KEY
-    CHECK (provider IN ('claude', 'openai', 'grok', 'deepseek', 'openrouter')),
+    CHECK (provider IN ('claude', 'openai', 'grok', 'deepseek', 'openrouter', 'groq')),
   encrypted_key text NOT NULL,
   last_four text NOT NULL,
   updated_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Databases made before Groq was added only accept the first five providers.
+ALTER TABLE public.ai_settings
+  DROP CONSTRAINT IF EXISTS ai_settings_provider_check,
+  ADD CONSTRAINT ai_settings_provider_check
+    CHECK (provider IN ('claude', 'openai', 'grok', 'deepseek', 'openrouter', 'groq'));
+ALTER TABLE public.ai_provider_keys
+  DROP CONSTRAINT IF EXISTS ai_provider_keys_provider_check,
+  ADD CONSTRAINT ai_provider_keys_provider_check
+    CHECK (provider IN ('claude', 'openai', 'grok', 'deepseek', 'openrouter', 'groq'));
 
 -- What each AI request used. Never the text of a message.
 CREATE TABLE IF NOT EXISTS public.ai_usage (

@@ -39,6 +39,9 @@ export function aiErrorMessage(thrown: unknown, provider = "The AI provider") {
   if (status === 404) {
     return `${provider} does not offer this model to your account. Please pick another model in AI settings.`;
   }
+  if (status === 413) {
+    return `This is too much at once for your ${provider} plan. Try something shorter, or an admin can move to a bigger plan on ${provider}'s website.`;
+  }
   if (status === 429) {
     return `${provider} is limiting requests, or the account has no credit left. Please try again in a minute.`;
   }

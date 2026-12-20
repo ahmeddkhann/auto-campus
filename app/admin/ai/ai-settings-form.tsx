@@ -129,9 +129,13 @@ export function AiSettingsForm({
           </h2>
           <fieldset className="mt-4">
             <legend className={labelClassName}>Provider</legend>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-2 xl:gap-3">
               {PROVIDER_IDS.map((id) => (
-                <label key={id} className={choiceClassName}>
+                <label
+                  key={id}
+                  // Six in a row are narrow on a small laptop.
+                  className={`${choiceClassName} lg:flex-col lg:gap-1 lg:p-2 xl:flex-row xl:gap-3 xl:p-3`}
+                >
                   <input
                     type="radio"
                     name="provider"

@@ -2,7 +2,7 @@
  * The AI providers and models the admin can pick from. To add or replace a
  * model, change it here. This file holds no secrets, so screens may use it.
  *
- * Model names and prices were checked on Dec 19, 2026. Prices are US dollars
+ * Model names and prices were checked on Dec 19, 2026 (Groq on Dec 21). Prices are US dollars
  * per million tokens and are used only for the estimate on the settings page.
  */
 export const PROVIDER_IDS = [
@@ -11,6 +11,7 @@ export const PROVIDER_IDS = [
   "grok",
   "deepseek",
   "openrouter",
+  "groq",
 ] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
@@ -152,6 +153,32 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
         id: "google/gemini-4-carbon",
         price: { input: 4, output: 20 },
         reads: ["image", "pdf"],
+      },
+    },
+  },
+  // Not the same company as Grok.
+  groq: {
+    label: "Groq",
+    keysUrl: "https://console.groq.com/keys",
+    note: "Groq is not Grok: it is another company, which runs open models very fast. Its free plan is small, so longer chats, reports and papers may need a paid plan.",
+    models: {
+      basic: {
+        id: "openai/gpt-oss-20b",
+        price: { input: 0.17, output: 0.36 },
+        reads: [],
+      },
+      medium: {
+        id: "openai/gpt-oss-120b",
+        price: { input: 0.33, output: 0.71 },
+        reads: [],
+        reasoning: "medium",
+      },
+      // The strongest model Groq does not call a preview, thinking longer.
+      good: {
+        id: "openai/gpt-oss-120b",
+        price: { input: 0.33, output: 0.71 },
+        reads: [],
+        reasoning: "high",
       },
     },
   },
