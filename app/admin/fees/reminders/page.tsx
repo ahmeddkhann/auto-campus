@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { SendReminders } from "@/app/admin/fees/reminders/send-reminders";
 import { cardClassName, fieldClassName } from "@/components/ui/field";
+import { FilterForm } from "@/components/ui/filter-form";
 import { listClassesWithSections } from "@/lib/dal/classes";
 import { planReminders, PARENTS_PER_RUN } from "@/lib/fees/reminders";
 import { formatMoney } from "@/lib/reports/period";
@@ -27,7 +28,7 @@ export default async function FeeRemindersPage({
         all their children. A parent hears about the same fee at most once a week.
       </p>
 
-      <form className="flex flex-col gap-3 sm:flex-row">
+      <FilterForm className="flex flex-col gap-3 sm:flex-row">
         <select
           name="class"
           aria-label="Class"
@@ -41,13 +42,7 @@ export default async function FeeRemindersPage({
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-900"
-        >
-          Filter
-        </button>
-      </form>
+      </FilterForm>
 
       {"error" in plan ? (
         <p role="alert" className={`${cardClassName} text-sm break-words`}>

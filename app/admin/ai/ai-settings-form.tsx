@@ -32,12 +32,12 @@ const SWITCHES = [
   {
     name: "adminChat",
     label: "Admin chat",
-    hint: "An assistant in the admin panel.",
+    hint: "An Ask AI button on every page of the admin panel.",
   },
   {
     name: "parentChat",
     label: "Parent chat",
-    hint: "A chat button on the public website.",
+    hint: "A chat button on every page of the public website and on the sign-in pages.",
   },
   {
     name: "whatsapp",
@@ -84,13 +84,21 @@ export function AiSettingsForm({
               type="checkbox"
               name="enabled"
               checked={enabled}
-              onChange={(event) => setEnabled(event.target.checked)}
+              onChange={(event) => {
+                const { checked } = event.target;
+                setEnabled(checked);
+                // Switching AI on shows the chats, unless one was chosen before.
+                if (checked && !on.adminChat && !on.parentChat) {
+                  setOn({ ...on, adminChat: true, parentChat: true });
+                }
+              }}
               className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
             />
             <span>
               <span className="font-medium">AI features</span>
               <span className="block text-zinc-500">
                 The main switch. Off means no AI anywhere, whatever is set below.
+                On also shows the Ask AI button to teachers.
               </span>
             </span>
           </label>

@@ -6,6 +6,7 @@ import {
   fieldClassName,
   labelClassName,
 } from "@/components/ui/field";
+import { FilterForm } from "@/components/ui/filter-form";
 import { listStudentAttendanceHistory } from "@/lib/dal/attendance";
 import { getTeacherIdForAuth } from "@/lib/dal/auth";
 import {
@@ -38,15 +39,15 @@ export default async function TeacherStudentAttendanceHistoryPage({
       ? params.sectionId
       : headSections[0].sectionId;
 
-  const [students, rows] = await Promise.all([
-    listActiveStudentsInSection(sectionId),
-    listStudentAttendanceHistory({
-      sectionId,
-      studentId: params.studentId || undefined,
-      from: params.from || undefined,
-      to: params.to || undefined,
-    }),
-  ]);
+  const students = await listActiveStudentsInSection(sectionId);
+  // Picking another section must not keep looking for a student of the old one.
+  const studentId = students.find(({ id }) => id === params.studentId)?.id;
+  const rows = await listStudentAttendanceHistory({
+    sectionId,
+    studentId,
+    from: params.from || undefined,
+    to: params.to || undefined,
+  });
 
   return (
     <div className="space-y-6">
@@ -62,7 +63,7 @@ export default async function TeacherStudentAttendanceHistoryPage({
         </Link>
       </div>
 
-      <form className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:grid-cols-2 lg:grid-cols-5">
+      <FilterForm className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="sectionId" className={labelClassName}>
             Section
@@ -87,7 +88,7 @@ export default async function TeacherStudentAttendanceHistoryPage({
           <select
             id="studentId"
             name="studentId"
-            defaultValue={params.studentId ?? ""}
+            defaultValue={studentId ?? ""}
             className={fieldClassName}
           >
             <option value="">All students</option>
@@ -122,15 +123,7 @@ export default async function TeacherStudentAttendanceHistoryPage({
             className={fieldClassName}
           />
         </div>
-        <div className="flex items-end">
-          <button
-            type="submit"
-            className="w-full rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700"
-          >
-            Filter
-          </button>
-        </div>
-      </form>
+      </FilterForm>
 
       <div className={cardClassName}>
         {rows.length === 0 ? (

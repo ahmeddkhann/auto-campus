@@ -24,6 +24,10 @@
 
 ## Changelog
 
+### Dec 21, 2026
+- ✅ Switching AI on also ticks the admin and parent chat; the chat button is now on the sign-in pages too, so every screen has it
+- ✅ The Filter buttons are gone: filters apply as soon as something is picked or typed (`components/ui/filter-form.tsx`)
+
 ### Dec 20, 2026
 - ✅ All database files are now one: `supabase_migration/migrations.sql`. It is safe to run again and adds only what is missing. The older names below are part of it
 - ✅ Made-up data for trying the app: `supabase_migration/dummy_data.sql` adds it and `remove_dummy_data.sql` takes it out. Both were tested on a local copy of the database, not on the live project.

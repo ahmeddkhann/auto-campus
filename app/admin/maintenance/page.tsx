@@ -1,6 +1,7 @@
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteMaintenanceCost } from "@/actions/maintenance";
 import { cardClassName, fieldClassName } from "@/components/ui/field";
+import { FilterForm } from "@/components/ui/filter-form";
 import {
   getMaintenanceMonthlySummary,
   listMaintenanceCosts,
@@ -37,7 +38,7 @@ export default async function MaintenancePage({
 
       <MaintenanceForm />
 
-      <form className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:grid-cols-4">
+      <FilterForm className="grid gap-3 sm:grid-cols-3">
         <input
           name="month"
           type="number"
@@ -60,13 +61,7 @@ export default async function MaintenancePage({
           defaultValue={params.category ?? ""}
           className={fieldClassName}
         />
-        <button
-          type="submit"
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700"
-        >
-          Filter
-        </button>
-      </form>
+      </FilterForm>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={cardClassName}>
