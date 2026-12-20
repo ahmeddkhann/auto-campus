@@ -159,10 +159,30 @@ test("an old, cancelled or someone else's preview changes nothing", async () => 
 
   const foreign = await propose("impose_fine", input);
   assert.equal((await confirmAction(ADMIN_2, { id: foreign })).ok, false);
-  await assert.rejects(confirmAction(TEACHER, { id: foreign }), { name: "ForbiddenError" });
+  for (const other of [ADMIN_2, TEACHER]) assert.equal((await cancelAction(other, { id: foreign })).ok, false);
+  assert.equal((await confirmAction(TEACHER, { id: foreign })).ok, false);
+  assert.equal(db.tables.ai_actions.at(-1)!.status, "proposed");
 
   db.tables.ai_settings[0].enabled = false;
   assert.equal((await confirmAction(ADMIN, { id: foreign })).ok, false);
+  assert.equal(db.tables.student_fines, undefined);
+});
+
+test("a teacher decides only about their own requests, and n8n's are for admins", async () => {
+  const db = school();
+  const phone = await propose("update_my_profile", { phone: "0333" }, TEACHER);
+  assert.equal((await confirmAction(ADMIN, { id: phone })).ok, false);
+  assert.ok((await confirmAction(TEACHER, { id: phone })).ok);
+  assert.equal(db.tables.profiles[0].phone, "0333");
+
+  const result = await callTool(ADMIN, "impose_fine", { student_id: ALI, amount: 5, reason: "Late" }, { source: "webhook" });
+  assert.ok(result.ok);
+  const { action_id: id } = result.data as { action_id: string };
+  assert.equal((await confirmAction(TEACHER, { id })).ok, false);
+  assert.equal((await cancelAction(TEACHER, { id })).ok, false);
+  // Their own request, but for a tool that teachers do not have.
+  db.tables.ai_actions.at(-1)!.requested_by = TEACHER.userId;
+  assert.equal((await confirmAction(TEACHER, { id })).ok, false);
   assert.equal(db.tables.student_fines, undefined);
 });
 

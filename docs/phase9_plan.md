@@ -1,6 +1,6 @@
 # Phase 9 Plan: AI Chat for Teachers
 
-> Created: Dec 20, 2026 · Status: ⏳ Waiting for approval. Nothing is built yet
+> Created: Dec 20, 2026 · Status: ✅ Approved Dec 20, 2026. Being built
 
 ## Goal
 
@@ -14,28 +14,36 @@ Examples:
 - "Fractions test: Ali 17, Sara 12, Bilal 9."
 - "When was my last salary paid?"
 
-## Decisions needed from you
+## Decisions
 
-| # | Question | My recommendation |
-| - | -------- | ----------------- |
-| 1 | Should it have its own on/off switch? | **Yes**, "Teacher chat" in Admin → AI. It starts off |
-| 2 | May the AI prepare changes, or only answer questions? | **Both.** Every change needs the teacher's own Confirm, as in the admin chat |
-| 3 | Which school documents may it answer from? | **Public ones only.** "Admin only" documents stay closed to teachers. A third kind, "Staff", can be added later for things like the leave policy |
-| 4 | Can a whole new question paper be written inside the chat? | **No.** The chat points to Papers → New paper, which handles files, question types and marks. It can read, change, delete and save existing papers as tests |
-| 5 | How many requests a day? | **The staff limit you already have** (200 per person unless you changed it), and the school's total limit |
+| # | Question | Decision |
+| - | -------- | -------- |
+| 1 | Its own on/off switch? | **No**, not in the admin panel either. The chat is there whenever the admin has AI switched on and has chosen a provider |
+| 2 | Only answers, or changes too? | **Both.** Every change needs the teacher's own Confirm |
+| 3 | Which documents may it answer from? | **The teacher's own documents and the Public school documents.** Never "Admin only" ones, and never another teacher's |
+| 4 | Can a new paper be written inside the chat? | **Yes**, from a topic, for weak students, or from one of the teacher's own documents |
+| 5 | How many requests a day? | **The staff limit that already exists**, and the school's total limit |
 
 ## What a teacher can do with it
 
-The 18 tools already exist, each built on the same function the screens use. Two small ones are new.
+18 tools already exist, each built on the same function the screens use. Five are added.
 
 | Area | Look up | Change, after Confirm |
 | --- | --- | --- |
 | Classes and students | Own sections, subjects and students | – |
 | Tests and exams | Own tests, exams and saved marks; weak students and topics | Create a test or exam, change a test, save marks |
-| Papers | Own papers with questions | Change, delete, save as a test |
+| Papers | Own papers with questions | **New:** write a paper; change, delete, save as a test |
 | Attendance | **New:** own attendance; **new:** attendance of the section they head | Mark students, only as the section's head teacher |
 | Own details | Salary payments | Name and phone |
-| School documents | Public ones, when documents are switched on | – |
+| Documents | **New:** the list of own documents; **new for teachers:** answers from own and Public documents, when the admin has documents switched on | – |
+
+### My documents
+
+Until now a teacher's file was only used once, for one paper, and could not be searched. So the teacher panel gets a page **My documents**, built from the same parts as the admin's Documents page:
+
+- Upload PDFs, see when they are ready, try again, remove.
+- Only that teacher's chat uses them. No parent, no other teacher and no admin chat does.
+- One teacher can keep 20 MB, all teachers together 100 MB. This counts towards the 200 MB for all documents, so the school always keeps at least half. The admin sees how much teachers use, not the documents.
 
 ### What it can never do
 
@@ -62,48 +70,35 @@ Ask AI (teacher panel) ─► /api/teacher-chat ─► teacher's tools ─► lo
 
 1. **Confirm works for admins only today.** It will also accept a teacher, but only for that teacher's own request and only for a teacher tool.
 2. **Previews for teachers need a check that is missing.** Some tools check whose section or student it is only when the change runs. Until then the preview could show names from another class to someone who has that class's internal id. No teacher can reach this today, because there is no teacher chat. I will fix it before the chat opens.
-3. **The document search does not accept teachers yet.** It will, for Public documents only.
+3. **The document search does not accept teachers yet.** It will, for Public documents and the teacher's own.
+4. **Saving marks does not check the student's section.** A teacher's own test could get marks for a student of another class, if somebody has that student's internal id. I will fix this in the shared function, so the screens are covered too.
 
 ## Database change
 
-One small file, `supabase_migration/phase9_teacher_chat.sql`, for you to review and run:
+One file, `supabase_migration/phase9_teacher_chat.sql`, for you to run. It deletes nothing, and running it twice does no harm.
 
 | Change | Used for |
 | --- | --- |
-| `ai_settings`: one new switch, off | "Teacher chat" |
 | `ai_actions`: one more allowed source | Telling teachers' requests apart from the admin chat |
+| `school_documents`: one more kind, "teacher" | Teachers' own documents |
+| Three document functions | The limits for teachers, and searching one's own documents |
 
-Until you run it, the teacher chat stays off and everything else keeps working.
+Run it **before** the new version goes live. Without it the chat can look things up, but it cannot prepare changes, and My documents cannot take files.
 
 ## Steps
 
 Each step gets its own commit.
 
-### Step 1: Database, switch and safe Confirm
-
-- Write the SQL file, add the switch to Admin → AI, and open Confirm and Cancel to teachers for their own requests.
-- **Done when:** tests show a teacher cannot confirm or cancel anybody else's request, and an admin's Confirm works as before.
-
-### Step 2: Tools
-
-- Check the section, student, test and paper **before** a preview is made. Add the two attendance lookups and the document search for teachers.
-- **Done when:** for every teacher tool, a test with another teacher's data is refused and shows no names.
-
-### Step 3: The chat
-
-- Move the shared chat code to one place, add the teacher's address and instructions, and put the button in the teacher panel in its green colour.
-- **Done when:** the five examples above work in tests with a stand-in AI, the chat is refused to admins, parents and people who are switched off, and the admin chat's tests still pass.
-
-### Step 4: Final checks and docs
-
-- Try it in a browser with made-up data, on laptop and phone, in English and Urdu. Run all tests, lint and the production build. Update the docs.
-- **Done when:** everything passes and the docs are up to date.
+1. **Database and safe Confirm.** The SQL file, and Confirm and Cancel for teachers, for their own requests only.
+2. **Tools.** Every section, student, test, paper and document is checked before a preview is made. The new lookups and the tool that writes a paper.
+3. **My documents.** The page, and the search in own documents.
+4. **The chat.** The code both chats need moves to one place. The teacher's address, instructions and button.
+5. **Final checks and docs.** Browser (laptop, phone, English, Urdu), all tests, lint and the production build.
 
 ## What you need to do
 
-1. Approve this plan, with your answers to the five questions.
-2. Run the SQL file when step 1 is ready.
-3. Switch on "Teacher chat" and try it with a test teacher. This needs a saved AI provider key.
+1. Run the SQL file.
+2. Try the chat with a test teacher. This needs a saved AI provider key.
 
 **Not proven until then:** how well a real AI model picks the right tool and understands Urdu. No AI provider has been tried with this app yet, so I suggest trying the admin chat first.
 
@@ -111,7 +106,7 @@ Each step gets its own commit.
 
 | Left out | Why |
 | --- | --- |
-| Writing a new paper from a file inside the chat | Papers → New paper already does it |
+| Attaching a file inside the chat window | Upload it once under My documents, then name it in the chat |
 | Sending messages to parents | Teachers have no such screen either |
 | Deleting tests or exams | There is no such function in the app yet |
 | Voice, and keeping old chats after the page closes | The admin chat does not have them either |

@@ -1978,7 +1978,12 @@ export type Database = {
         Returns: undefined
       }
       search_school_documents: {
-        Args: { p_audiences: string[]; p_limit?: number; p_question: string }
+        Args: {
+          p_audiences: string[]
+          p_limit?: number
+          p_owner?: string
+          p_question: string
+        }
         Returns: {
           content: string
           document_id: string

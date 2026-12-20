@@ -7,7 +7,6 @@ import { getAiSettings } from "@/lib/dal/ai";
 import {
   done,
   fail,
-  requireRole,
   rowId,
   type Actor,
   type ServiceResult,
@@ -15,11 +14,16 @@ import {
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/types/database";
 
-export type ActionSource = "admin_chat" | "admission_review" | "webhook";
+export type ActionSource = 
+  | "admin_chat"
+  | "teacher_chat"
+  | "admission_review"
+  | "webhook";
 
 /** How long a person has to confirm. Nobody is watching when n8n asks. */
 const CONFIRM_MINUTES: Record<ActionSource, number> = {
   admin_chat: 15,
+  teacher_chat: 15,
   admission_review: 15,
   webhook: 24 * 60,
 };
@@ -64,6 +68,25 @@ export async function proposeAction(
 }
 
 /**
+ * The waiting request, when this person may decide about it: the one who asked,
+ * or any admin when nobody in particular did, as with n8n.
+ */
+async function loadForDecision(actor: Actor, id: string) {
+  const { data: action, error } = await createSupabaseAdmin()
+    .from("ai_actions")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error || !action) return fail("Action not found.");
+  const isOwn = action.requested_by
+    ? action.requested_by === actor.userId
+    : actor.role === "admin";
+  return isOwn
+    ? done("", [], action)
+    : fail("Only the person who asked for this can decide about it.");
+}
+
+/**
  * Runs a proposed action exactly as it was previewed. Only one click can win:
  * the row is claimed before anything runs.
  */
@@ -71,23 +94,16 @@ export async function confirmAction(
   actor: Actor,
   input: { id: unknown; secret?: unknown }
 ): Promise<ServiceResult<unknown>> {
-  requireRole(actor, "admin");
   const id = rowId(input);
   if (!id) return fail("Action not found.");
   if (!(await getAiSettings()).enabled) {
     return fail("AI features are switched off.");
   }
 
+  const found = await loadForDecision(actor, id);
+  if (!found.ok) return found;
+  const action = found.data;
   const supabase = createSupabaseAdmin();
-  const { data: action, error: loadError } = await supabase
-    .from("ai_actions")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
-  if (loadError || !action) return fail("Action not found.");
-  if (action.requested_by && action.requested_by !== actor.userId) {
-    return fail("Only the admin who asked for this can confirm it.");
-  }
   const tool = findTool(action.tool);
   if (tool?.kind !== "change" || !tool.roles.includes(actor.role)) {
     return fail("This action is not allowed.");
@@ -144,9 +160,10 @@ export async function confirmAction(
 }
 
 export async function cancelAction(actor: Actor, input: { id: unknown }) {
-  requireRole(actor, "admin");
   const id = rowId(input);
   if (!id) return fail("Action not found.");
+  const found = await loadForDecision(actor, id);
+  if (!found.ok) return found;
 
   const { data, error } = await createSupabaseAdmin()
     .from("ai_actions")

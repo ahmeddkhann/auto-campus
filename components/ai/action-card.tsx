@@ -48,7 +48,7 @@ export function ActionCard({
     startTransition(async () => {
       // Without an answer nobody knows how far it got, so it is not tried again.
       const result = (await decision().catch(() => null)) ?? {
-        error: "There was no answer. Check the action log before trying again.",
+        error: "There was no answer. Check what was saved before trying again.",
       };
       setOutcome(result);
       onDone?.(result);

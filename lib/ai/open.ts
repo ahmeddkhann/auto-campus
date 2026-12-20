@@ -17,6 +17,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 /** What the AI is used for. Also the name shown under Usage. */
 export const AI_FEATURES = {
   admin_chat: "Admin chat",
+  teacher_chat: "Teacher chat",
   parent_chat: "Parent chat",
   whatsapp: "WhatsApp",
   reports: "Reports",

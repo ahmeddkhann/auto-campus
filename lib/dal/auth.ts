@@ -75,6 +75,17 @@ export async function teacherActor(): Promise<Actor> {
   return { role: "teacher", userId: session.sub };
 }
 
+/** The signed-in admin or teacher. The service decides what each may do. */
+export async function staffActor(): Promise<Actor> {
+  const { user, profile } = await verifySession();
+  if (profile && (user.role === "admin" || user.role === "teacher")) {
+    return { role: user.role, userId: user.sub };
+  }
+  const err = new Error("Please sign in again.");
+  err.name = "ForbiddenError";
+  throw err;
+}
+
 /**
  * Gets the `teachers.id` for the currently authenticated user.
  */

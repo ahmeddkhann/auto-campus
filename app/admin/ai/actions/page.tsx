@@ -11,6 +11,7 @@ export const instant = false;
 
 const SOURCES: Record<string, string> = {
   admin_chat: "Admin chat",
+  teacher_chat: "Teacher chat",
   admission_review: "Admission review",
   webhook: "n8n",
 };
