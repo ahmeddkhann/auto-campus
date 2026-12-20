@@ -3,19 +3,26 @@ import { cardClassName } from "@/components/ui/field";
 import { PageActions } from "@/components/ui/page-actions";
 import { verifySession } from "@/lib/dal/auth";
 import { listAdmins } from "@/lib/dal/users";
+import { SortFields, SortHeader } from "@/components/ui/sort-header";
+import { sortRows, type SortParams } from "@/lib/utils/sort-rows";
 
 export const instant = false;
 
 export default async function AdminAdminsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string } & SortParams>;
 }) {
   const params = await searchParams;
   const [admins, { profile: me }] = await Promise.all([
     listAdmins(params.q),
     verifySession(),
   ]);
+  const sorted = sortRows(admins, params, {
+    name: (row) => row.full_name,
+    email: (row) => row.email,
+    created: (row) => row.created_at,
+  });
 
   return (
     <div className="space-y-6">
@@ -28,6 +35,7 @@ export default async function AdminAdminsPage({
       </div>
 
       <form className="flex gap-2">
+        <SortFields {...params} />
         <input
           name="q"
           defaultValue={params.q ?? ""}
@@ -50,15 +58,15 @@ export default async function AdminAdminsPage({
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Email</th>
+                  <SortHeader column="name" label="Name" params={params} />
+                  <SortHeader column="email" label="Email" params={params} />
                   <th className="px-3 py-2 font-medium">Phone</th>
-                  <th className="px-3 py-2 font-medium">Created</th>
+                  <SortHeader column="created" label="Created" params={params} />
                   <th className="px-3 py-2 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {admins.map((admin) => (
+                {sorted.map((admin) => (
                   <tr
                     key={admin.id}
                     className="border-b border-zinc-100 dark:border-zinc-900"

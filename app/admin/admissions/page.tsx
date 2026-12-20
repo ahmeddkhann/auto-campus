@@ -5,13 +5,15 @@ import {
   listAdmissions,
   listClassesForAdmission,
 } from "@/lib/dal/admissions";
+import { SortFields, SortHeader } from "@/components/ui/sort-header";
+import { sortRows, type SortParams } from "@/lib/utils/sort-rows";
 
 export const instant = false;
 
 export default async function AdmissionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; classId?: string }>;
+  searchParams: Promise<{ status?: string; classId?: string } & SortParams>;
 }) {
   const params = await searchParams;
   const [admissions, classes] = await Promise.all([
@@ -21,6 +23,12 @@ export default async function AdmissionsPage({
     }),
     listClassesForAdmission(),
   ]);
+  const sorted = sortRows(admissions, params, {
+    student: (row) => row.student_name,
+    class: (row) => row.classes?.name,
+    status: (row) => row.status,
+    submitted: (row) => row.submitted_at,
+  });
 
   return (
     <div className="space-y-6">
@@ -30,6 +38,7 @@ export default async function AdmissionsPage({
       </p>
 
       <form className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:grid-cols-3">
+        <SortFields {...params} />
         <select
           name="status"
           defaultValue={params.status ?? ""}
@@ -68,15 +77,15 @@ export default async function AdmissionsPage({
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Student</th>
-                  <th className="px-3 py-2 font-medium">Class</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Submitted</th>
+                  <SortHeader column="student" label="Student" params={params} />
+                  <SortHeader column="class" label="Class" params={params} />
+                  <SortHeader column="status" label="Status" params={params} />
+                  <SortHeader column="submitted" label="Submitted" params={params} />
                   <th className="px-3 py-2 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {admissions.map((row) => {
+                {sorted.map((row) => {
                   const classRow = Array.isArray(row.classes)
                     ? row.classes[0]
                     : row.classes;

@@ -9,13 +9,15 @@ import {
   listAssignedSections,
   listStudentsInAssignedSections,
 } from "@/lib/dal/teacher-panel";
+import { SortFields, SortHeader } from "@/components/ui/sort-header";
+import { sortRows, type SortParams } from "@/lib/utils/sort-rows";
 
 export const instant = false;
 
 export default async function TeacherStudentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; sectionId?: string }>;
+  searchParams: Promise<{ q?: string; sectionId?: string } & SortParams>;
 }) {
   const params = await searchParams;
   const teacherId = await getTeacherIdForAuth();
@@ -28,6 +30,13 @@ export default async function TeacherStudentsPage({
       sectionId: params.sectionId,
     }),
   ]);
+  const sorted = sortRows(students, params, {
+    name: (row) => row.full_name,
+    roll: (row) => row.roll_number,
+    email: (row) => row.email,
+    class: (row) =>
+      row.sections ? `${row.sections.classes?.name ?? ""} ${row.sections.name}` : null,
+  });
 
   return (
     <div className="space-y-6">
@@ -36,6 +45,7 @@ export default async function TeacherStudentsPage({
       </p>
 
       <form className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950 sm:grid-cols-3">
+        <SortFields {...params} />
         <input
           name="q"
           defaultValue={params.q ?? ""}
@@ -70,14 +80,14 @@ export default async function TeacherStudentsPage({
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Roll</th>
-                  <th className="px-3 py-2 font-medium">Email</th>
-                  <th className="px-3 py-2 font-medium">Class / Section</th>
+                  <SortHeader column="name" label="Name" params={params} />
+                  <SortHeader column="roll" label="Roll" params={params} />
+                  <SortHeader column="email" label="Email" params={params} />
+                  <SortHeader column="class" label="Class / Section" params={params} />
                 </tr>
               </thead>
               <tbody>
-                {students.map((student) => {
+                {sorted.map((student) => {
                   const section = Array.isArray(student.sections)
                     ? student.sections[0]
                     : student.sections;

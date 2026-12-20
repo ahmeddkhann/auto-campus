@@ -9,16 +9,23 @@ import {
 } from "@/components/ui/field";
 import { PageActions } from "@/components/ui/page-actions";
 import { listSupportStaff } from "@/lib/dal/staff";
+import { SortFields, SortHeader } from "@/components/ui/sort-header";
+import { sortRows, type SortParams } from "@/lib/utils/sort-rows";
 
 export const instant = false;
 
 export default async function SupportStaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string } & SortParams>;
 }) {
   const params = await searchParams;
   const staff = await listSupportStaff(params.q);
+  const sorted = sortRows(staff, params, {
+    name: (row) => row.full_name,
+    designation: (row) => row.designation,
+    salary: (row) => Number(row.salary),
+  });
 
   return (
     <div className="space-y-6">
@@ -38,6 +45,7 @@ export default async function SupportStaffPage({
       </div>
 
       <form className="flex gap-2">
+        <SortFields {...params} />
         <input
           name="q"
           defaultValue={params.q ?? ""}
@@ -60,15 +68,15 @@ export default async function SupportStaffPage({
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
                 <tr>
-                  <th className="px-3 py-2 font-medium">Name</th>
-                  <th className="px-3 py-2 font-medium">Designation</th>
+                  <SortHeader column="name" label="Name" params={params} />
+                  <SortHeader column="designation" label="Designation" params={params} />
                   <th className="px-3 py-2 font-medium">Phone</th>
-                  <th className="px-3 py-2 font-medium">Salary</th>
+                  <SortHeader column="salary" label="Salary" params={params} />
                   <th className="px-3 py-2 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {staff.map((row) => (
+                {sorted.map((row) => (
                   <tr
                     key={row.id}
                     className="border-b border-zinc-100 dark:border-zinc-900"
