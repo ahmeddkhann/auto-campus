@@ -39,6 +39,7 @@ export const WITHOUT_TOOL: Record<string, string> = {
   "papers.generatePaper": "Already uses the AI, and takes a file.",
   "papers.findWeakTopics": "Reads only. get_weak_topics offers the same.",
   "accounts.createAccount": "A helper of createTeacher and createAdmin.",
+  "accounts.setAccountActive": "The AI must not change who can sign in.",
 };
 
 export function findTool(name: string) {

@@ -17,7 +17,7 @@ export async function listAdmins(search?: string) {
   const admin = createSupabaseAdmin();
   let query = admin
     .from("profiles")
-    .select("id, full_name, email, phone, avatar_url, created_at")
+    .select("*")
     .eq("role", "admin")
     .order("created_at", { ascending: false });
 

@@ -39,7 +39,15 @@ function school(replies: (AiReply | { status: number } | ((request: AiRequest) =
     test_marks: [{ id: uuid(30), student_id: ALI, obtained_marks: 17, tests: { title: "Fractions", total_marks: 20, test_date: "2026-12-01", subjects: { name: "Maths" } } }],
     exam_marks: [], whatsapp_messages: [], site_settings: [{ id: uuid(6), school_name: "Test School" }], classes: [],
     ...(changes as Record<string, Record<string, unknown>[]>),
-  }, { other: ai.other, unique: { whatsapp_messages: ["message_id"], integration_keys: ["name"] } });
+  }, {
+    other: ai.other,
+    unique: { whatsapp_messages: ["message_id"], integration_keys: ["name"] },
+    rpc: {
+      delete_student: ({ p_student }: { p_student: string }, tables) => {
+        tables.students = tables.students.filter((row) => row.id !== p_student);
+      },
+    },
+  });
   return { ...ai, db };
 }
 

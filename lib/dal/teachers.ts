@@ -21,7 +21,7 @@ export async function listTeachers({
       qualification,
       salary,
       created_at,
-      profiles!inner(id, full_name, email, phone),
+      profiles!inner(*),
       teacher_sections(section_id, sections(id, name, class_id, classes(id, name))),
       teacher_subjects(subject_id, section_id, subjects(id, name, code))
     `

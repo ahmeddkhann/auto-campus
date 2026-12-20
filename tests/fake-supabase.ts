@@ -197,7 +197,8 @@ export function fakeSupabase(
       try {
         return json(work(body as never, tables) ?? null);
       } catch (error) {
-        return json({ message: (error as Error).message, code: "P0001" }, 400);
+        const { message, code = "P0001" } = error as Failure;
+        return json({ message, code }, 400);
       }
     }
     if (url.pathname.startsWith("/rest/v1/")) return rest(request, url, body);

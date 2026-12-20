@@ -165,20 +165,30 @@ test("a teacher account is removed again when it cannot be finished", async () =
   assert.equal(calls.mails.length, 0);
 });
 
-test("a teacher who still has records keeps their profile and login", async () => {
-  const db = fakeSupabase(
-    { teachers: [{ id: ROW, profile_id: TEACHER.userId }], profiles: [{ id: TEACHER.userId }] },
-    {
-      failWhen: (r) =>
-        r.method === "DELETE" && r.path.startsWith("/rest/v1/teachers?")
-          ? { message: "violates foreign key constraint", code: "23503" }
-          : undefined,
-    }
-  );
-  const result = await teachers.deleteTeacher(ADMIN, { id: ROW });
-  assert.match(result.ok ? "" : result.error, /other records are connected to it/);
-  assert.equal(db.tables.profiles.length, 1);
-  assert.ok(!db.requests.some((r) => r.path.startsWith("/auth/")));
+test("a refused delete changes nothing else", async () => {
+  const refuse = () => {
+    throw Object.assign(new Error("violates foreign key constraint"), { code: "23503" });
+  };
+  const db = fakeSupabase({}, { rpc: { delete_teacher: refuse, delete_student: refuse } });
+  for (const service of [teachers.deleteTeacher, students.deleteStudent]) {
+    const result = await service(ADMIN, { id: ROW });
+    assert.match(result.ok ? "" : result.error, /other records are connected to it/);
+  }
+  // Only the two database functions were called: no separate deletes, no login.
+  assert.deepEqual(db.requests.map((r) => r.path), [
+    "/rest/v1/rpc/delete_teacher", "/rest/v1/rpc/delete_student",
+  ]);
+});
+
+test("a deleted teacher loses the login too", async () => {
+  const db = fakeSupabase({}, { rpc: { delete_teacher: () => TEACHER.userId } });
+  assert.ok((await teachers.deleteTeacher(ADMIN, { id: ROW })).ok);
+  assert.deepEqual(db.requests.at(-1)?.method, "DELETE");
+  assert.ok(db.requests.at(-1)?.path.endsWith(`/admin/users/${TEACHER.userId}`));
+
+  const none = fakeSupabase({}, { rpc: { delete_teacher: () => null } });
+  assert.equal((await teachers.deleteTeacher(ADMIN, { id: ROW })).ok, false);
+  assert.equal(none.requests.length, 1);
 });
 
 test("people change only their own profile", async () => {

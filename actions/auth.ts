@@ -31,11 +31,15 @@ import {
   getPendingAuth,
   setPendingAuthCookie,
 } from "@/lib/auth/session";
+import { isSwitchedOff } from "@/lib/auth/access";
 import { roleHome, type UserRole } from "@/lib/auth/jwt";
 import type { ActionState } from "@/lib/utils/action-state";
 import { plainError } from "@/lib/utils/plain-messages";
 
 export type AuthState = ActionState;
+
+const SWITCHED_OFF =
+  "This account is switched off. Please ask the school office.";
 
 function isUserRole(value: unknown): value is UserRole {
   return value === "admin" || value === "teacher" || value === "student";
@@ -79,6 +83,7 @@ export async function login(
     password,
   });
 
+  if (authError?.code === "user_banned") return { error: SWITCHED_OFF };
   if (authError || !data.user) {
     return { error: "The email or password is not right. Please try again." };
   }
@@ -87,13 +92,18 @@ export async function login(
   const admin = createSupabaseAdmin();
   const { data: profile, error: profileError } = await admin
     .from("profiles")
-    .select("role")
+    .select("*")
     .eq("id", data.user.id)
     .maybeSingle();
 
   if (profileError || !profile || !isUserRole(profile.role)) {
     await supabase.auth.signOut();
     return { error: "This account cannot sign in here. Please ask the school office." };
+  }
+
+  if (isSwitchedOff(profile)) {
+    await supabase.auth.signOut();
+    return { error: SWITCHED_OFF };
   }
 
   const emailLower = data.user.email?.toLowerCase() ?? email.toLowerCase();

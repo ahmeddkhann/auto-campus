@@ -26,6 +26,8 @@ export function redirect(path) {
 
 // next/headers
 export const cookies = async () => ({
+  getAll: () =>
+    Object.entries(calls.cookies).map(([name, value]) => ({ name, value })),
   get: (name) =>
     name in calls.cookies ? { name, value: calls.cookies[name] } : undefined,
   set: (name, value) => {

@@ -650,6 +650,10 @@ Redirect to role-based dashboard
 - **Verification**: Compare hashed code, check expiry, mark as used
 - **Rate Limiting**: Max 3 OTP requests per email per 15 minutes
 
+### 5.2a Switching People Off
+
+`setAccountActive` (`lib/services/accounts.ts`) sets `profiles.is_active` and bans the login in Supabase Auth, or neither. A session lasts 7 days, so `proxy.ts` (`mayUseApp`) and `lib/dal/auth.ts` check the profile on every request; a person who is switched off or deleted is sent to the login page. Nobody can switch off themselves, so one admin always remains. Only the server may write `profiles` (`supabase_migration/switch_off_people.sql`).
+
 ### 5.3 Authorization (Row-Level Security)
 
 Supabase RLS policies will enforce:

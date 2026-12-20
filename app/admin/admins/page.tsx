@@ -1,5 +1,7 @@
+import { AccountSwitch, OffBadge } from "@/app/admin/account-switch";
 import { cardClassName } from "@/components/ui/field";
 import { PageActions } from "@/components/ui/page-actions";
+import { verifySession } from "@/lib/dal/auth";
 import { listAdmins } from "@/lib/dal/users";
 
 export const instant = false;
@@ -10,14 +12,17 @@ export default async function AdminAdminsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const params = await searchParams;
-  const admins = await listAdmins(params.q);
+  const [admins, { profile: me }] = await Promise.all([
+    listAdmins(params.q),
+    verifySession(),
+  ]);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-zinc-500">
-          View other administrators. You can create new admins; editing or
-          deleting other admins is not allowed.
+          Everyone who can manage the school here. Switch off an admin who
+          should no longer sign in.
         </p>
         <PageActions href="/admin/admins/new" label="Add admin" />
       </div>
@@ -49,6 +54,7 @@ export default async function AdminAdminsPage({
                   <th className="px-3 py-2 font-medium">Email</th>
                   <th className="px-3 py-2 font-medium">Phone</th>
                   <th className="px-3 py-2 font-medium">Created</th>
+                  <th className="px-3 py-2 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -57,13 +63,26 @@ export default async function AdminAdminsPage({
                     key={admin.id}
                     className="border-b border-zinc-100 dark:border-zinc-900"
                   >
-                    <td className="px-3 py-3 font-medium">{admin.full_name}</td>
+                    <td className="px-3 py-3 font-medium">
+                      {admin.full_name}
+                      <OffBadge person={admin} />
+                    </td>
                     <td className="px-3 py-3">{admin.email}</td>
                     <td className="px-3 py-3">{admin.phone || "—"}</td>
                     <td className="px-3 py-3">
                       {admin.created_at
                         ? new Date(admin.created_at).toLocaleDateString()
                         : "—"}
+                    </td>
+                    <td className="px-3 py-3">
+                      {admin.id === me?.id ? (
+                        <span className="text-zinc-500">This is you</span>
+                      ) : (
+                        <AccountSwitch
+                          person={admin}
+                          detail="They are signed out and cannot sign in. Everything they did stays saved."
+                        />
+                      )}
                     </td>
                   </tr>
                 ))}

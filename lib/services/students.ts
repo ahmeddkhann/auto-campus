@@ -109,11 +109,11 @@ export async function deleteStudent(actor: Actor, input: { id: unknown }) {
   const id = rowId(input);
   if (!id) return fail("Student not found.");
 
-  const pages = ["/admin/students"];
-  const admin = createSupabaseAdmin();
-  await admin.from("student_subjects").delete().eq("student_id", id);
-  const { error } = await admin.from("students").delete().eq("id", id);
-  if (error) return fail(plainError(error), pages);
+  // One step in the database: when it is refused, no subject is lost.
+  const { error } = await createSupabaseAdmin().rpc("delete_student", {
+    p_student: id,
+  });
+  if (error) return fail(plainError(error));
 
-  return done("Student deleted.", pages);
+  return done("Student deleted.", ["/admin/students"]);
 }

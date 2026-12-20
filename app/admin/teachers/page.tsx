@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AccountSwitch, OffBadge } from "@/app/admin/account-switch";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteTeacher } from "@/actions/teachers";
 import {
@@ -130,6 +131,7 @@ export default async function AdminTeachersPage({
                     >
                       <td className="px-3 py-3 font-medium">
                         {profile?.full_name}
+                        {profile ? <OffBadge person={profile} /> : null}
                       </td>
                       <td className="px-3 py-3">{profile?.email}</td>
                       <td className="px-3 py-3">{teacher.employee_id}</td>
@@ -144,11 +146,17 @@ export default async function AdminTeachersPage({
                           >
                             Edit
                           </Link>
+                          {profile ? (
+                            <AccountSwitch
+                              person={profile}
+                              detail="They are signed out and cannot sign in. Their classes, marks and records stay, and they still appear in the attendance and salary lists."
+                            />
+                          ) : null}
                           <ConfirmButton
                             action={deleteTeacher}
                             fields={{ id: teacher.id }}
                             question={`Delete ${profile?.full_name ?? "this teacher"}?`}
-                            detail="Their login is deleted too. This cannot be undone."
+                            detail="Their login is deleted too. This cannot be undone. If they only left the school, switch them off instead."
                           />
                         </div>
                       </td>

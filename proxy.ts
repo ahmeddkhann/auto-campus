@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { mayUseApp } from "@/lib/auth/access";
 import {
   SESSION_COOKIE,
   roleHome,
@@ -55,6 +56,13 @@ export async function proxy(request: NextRequest) {
 
     if (session.role !== protectedRoute.role) {
       return NextResponse.redirect(new URL(roleHome(session.role), request.url));
+    }
+
+    if (!(await mayUseApp(session.sub))) {
+      const response = NextResponse.redirect(new URL("/login", request.url));
+      // With the cookie, the login page would send them straight back here.
+      response.cookies.delete(SESSION_COOKIE);
+      return response;
     }
   }
 

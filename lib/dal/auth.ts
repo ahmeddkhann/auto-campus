@@ -1,12 +1,14 @@
 import "server-only";
 
+import { isSwitchedOff } from "@/lib/auth/access";
 import { getSession } from "@/lib/auth/session";
 import { getTeacherIdByProfile } from "@/lib/dal/teachers";
 import type { Actor } from "@/lib/services/core";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
 /**
- * Verifies the signed session cookie and loads the matching profile.
+ * Verifies the signed session cookie and loads the matching profile. Somebody
+ * who is switched off has no profile here.
  */
 export async function verifySession() {
   const session = await getSession();
@@ -22,7 +24,7 @@ export async function verifySession() {
     .eq("id", session.sub)
     .maybeSingle();
 
-  if (error || !profile) {
+  if (error || !profile || isSwitchedOff(profile)) {
     return { user: session, profile: null };
   }
 
@@ -38,9 +40,9 @@ export async function getUser() {
 }
 
 export async function requireAdmin() {
-  const session = await getSession();
+  const { user: session, profile } = await verifySession();
 
-  if (!session || session.role !== "admin") {
+  if (!profile || session.role !== "admin") {
     const err = new Error("Admin access required");
     err.name = "ForbiddenError";
     throw err;
@@ -50,9 +52,9 @@ export async function requireAdmin() {
 }
 
 export async function requireTeacher() {
-  const session = await getSession();
+  const { user: session, profile } = await verifySession();
 
-  if (!session || session.role !== "teacher") {
+  if (!profile || session.role !== "teacher") {
     const err = new Error("Teacher access required");
     err.name = "ForbiddenError";
     throw err;
@@ -77,6 +79,6 @@ export async function teacherActor(): Promise<Actor> {
  * Gets the `teachers.id` for the currently authenticated user.
  */
 export async function getTeacherIdForAuth(): Promise<string | null> {
-  const session = await getSession();
-  return session ? getTeacherIdByProfile(session.sub) : null;
+  const { profile } = await verifySession();
+  return profile ? getTeacherIdByProfile(profile.id) : null;
 }

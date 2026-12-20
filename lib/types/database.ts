@@ -818,6 +818,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active: boolean
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -829,6 +830,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active?: boolean
           phone?: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -839,6 +841,7 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          is_active?: boolean
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -1930,6 +1933,8 @@ export type Database = {
         Args: { p_run: string }
         Returns: Database["public"]["Tables"]["school_documents"]["Row"][]
       }
+      delete_student: { Args: { p_student: string }; Returns: undefined }
+      delete_teacher: { Args: { p_teacher: string }; Returns: string | null }
       finish_school_document: {
         Args: { p_document: string; p_run: string }
         Returns: undefined

@@ -107,26 +107,22 @@ export async function deleteTeacher(actor: Actor, input: { id: unknown }) {
   if (!id) return fail("Teacher not found.");
 
   const admin = createSupabaseAdmin();
-  const { data: teacher } = await admin
-    .from("teachers")
-    .select("id, profile_id")
-    .eq("id", id)
-    .maybeSingle();
-  if (!teacher) return fail("Teacher not found.");
+  // One step in the database: when it is refused, no assignment is lost.
+  const { data: login, error } = await admin.rpc("delete_teacher", {
+    p_teacher: id,
+  });
+  if (error) return fail(plainError(error));
+  if (!login) return fail("Teacher not found.");
 
   const pages = ["/admin/teachers"];
-  await admin.from("section_head_teachers").delete().eq("teacher_id", teacher.id);
-  await admin.from("teacher_subjects").delete().eq("teacher_id", teacher.id);
-  await admin.from("teacher_sections").delete().eq("teacher_id", teacher.id);
-
-  // The profile and login cannot go while the teacher row still points at them.
-  const { error } = await admin.from("teachers").delete().eq("id", teacher.id);
-  if (error) return fail(plainError(error), pages);
-  await admin.from("profiles").delete().eq("id", teacher.profile_id);
-  const { error: loginError } = await admin.auth.admin.deleteUser(
-    teacher.profile_id
-  );
-  if (loginError) return fail(plainError(loginError), pages);
+  const { error: loginError } = await admin.auth.admin.deleteUser(login);
+  if (loginError) {
+    console.error("Could not delete the login:", loginError.message);
+    return fail(
+      "The teacher was deleted and can no longer sign in, but their email address could not be freed for a new account.",
+      pages
+    );
+  }
 
   return done("Teacher deleted.", pages);
 }

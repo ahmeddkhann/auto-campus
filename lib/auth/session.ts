@@ -73,34 +73,10 @@ export async function getSession(): Promise<SessionData | null> {
   return session;
 }
 
-export async function verifySession() {
-  return getSession();
-}
-
 export async function destroySession() {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
   cookieStore.delete(PENDING_AUTH_COOKIE);
-}
-
-export async function requireAdmin() {
-  const session = await getSession();
-
-  if (!session || session.role !== "admin") {
-    throw new Error("Only an admin can do this.");
-  }
-
-  return session;
-}
-
-export async function requireTeacher() {
-  const session = await getSession();
-
-  if (!session || session.role !== "teacher") {
-    throw new Error("Only a teacher can do this.");
-  }
-
-  return session;
 }
 
 export type { UserRole };
