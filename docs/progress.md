@@ -26,6 +26,7 @@
 
 ### Dec 20, 2026
 - ✅ All database files are now one: `supabase_migration/migrations.sql`. It is safe to run again and adds only what is missing. The older names below are part of it
+- ✅ Made-up data for trying the app: `supabase_migration/dummy_data.sql` adds it and `remove_dummy_data.sql` takes it out. Both were tested on a local copy of the database, not on the live project.
 - ⏳ Checked on the live project: the parts for fee reminders (`student_fees.reminded_at`) and for switching people off and deleting (`profiles.is_active`, `delete_teacher`, `delete_student`) are missing. Running `migrations.sql` once adds them
 - ✅ Phase 9: "Ask AI" in the teacher panel, on whenever the school uses AI. It looks things up in the teacher's own classes, prepares changes for Confirm and writes papers ([`phase9_plan.md`](./phase9_plan.md)). Needs `supabase_migration/phase9_teacher_chat.sql`
 - ✅ Teacher → My documents: a teacher's own PDFs (20 MB each teacher), used only in that teacher's chat

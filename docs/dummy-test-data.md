@@ -1,5 +1,7 @@
 # Auto Campus — Dummy Test Data
 
+> **Quicker way:** run [`dummy_data.sql`](../supabase_migration/dummy_data.sql) in the Supabase SQL editor. It fills the whole school at once, and [`remove_dummy_data.sql`](../supabase_migration/remove_dummy_data.sql) takes it all out again. The tables below are for typing things in by hand.
+
 Copy values from these tables into the admin forms to exercise the app. IDs (`section_id`, `vehicle_id`, `class_id`) are chosen in the UI by label after you create the matching records.
 
 **Shared teacher password:** `TestPass123`  
