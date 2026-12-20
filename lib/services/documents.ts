@@ -21,18 +21,37 @@ import {
   changeDocumentSchema,
   documentQuestionSchema,
   newDocumentSchema,
+  ownDocumentSchema,
   replaceDocumentSchema,
 } from "@/validations/documents";
 
 // None of these is offered to the AI: only a person decides what it may tell.
 
 const PAGE = ["/admin/ai/documents"];
+const pagesOf = (actor: Actor) => (actor.role === "admin" ? PAGE : ["/teacher/documents"]);
 const NOT_FOUND = "This document is no longer there. Please open the page again.";
 
 /** Checked, because the id also becomes part of a filter. */
 const documentId = ({ id }: { id: unknown }) => z.uuid().safeParse(id).data ?? null;
 
 const table = () => createSupabaseAdmin().from("school_documents");
+
+/** An admin manages the documents of the school, a teacher only their own. */
+const manages = (actor: Actor, row: { audience: string; created_by: string | null }) =>
+  actor.role === "admin"
+    ? row.audience !== "teacher"
+    : row.audience === "teacher" && row.created_by === actor.userId;
+
+/** The document, or null when it is gone or somebody else's. */
+async function findManaged(actor: Actor, id: string) {
+  const { data, error } = await table()
+    .select("id, title, audience, created_by, status, size_bytes")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw error;
+  return data && manages(actor, data) ? data : null;
+}
 
 async function reserve(
   actor: Actor,
@@ -47,8 +66,16 @@ async function reserve(
     ...(values.replaces && { p_replaces: values.replaces }),
   });
   if (error?.message === "no_space") {
+    if (actor.role === "teacher") {
+      return fail("The school has no more room for documents of teachers. Please ask an admin.");
+    }
     return fail(
       "There is not enough room. All documents together can be 200 MB. Please remove one you no longer need."
+    );
+  }
+  if (error?.message === "no_own_space") {
+    return fail(
+      "There is not enough room. Your documents together can be 20 MB. Please remove one you no longer need."
     );
   }
   if (error?.message === "already_replacing") {
@@ -66,6 +93,11 @@ async function reserve(
 
 /** Reserves the space and returns where the browser sends the file. */
 export async function startDocument(actor: Actor, input: unknown) {
+  if (actor.role === "teacher") {
+    const own = ownDocumentSchema.safeParse(input);
+    if (!own.success) return invalid(own.error, "Invalid document.");
+    return reserve(actor, { ...own.data, audience: "teacher" });
+  }
   requireRole(actor, "admin");
   const parsed = newDocumentSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid document.");
@@ -78,35 +110,22 @@ export async function startNewVersion(actor: Actor, input: unknown) {
   const parsed = replaceDocumentSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid document.");
   const { id, ...file } = parsed.data;
-  const { data: old, error } = await table()
-    .select("id, title, audience")
-    .eq("id", id)
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (error) return fail(plainError(error));
+  const old = await findManaged(actor, id);
   if (!old) return fail(NOT_FOUND);
   return reserve(actor, { ...file, title: old.title, audience: old.audience, replaces: id });
 }
 
 /** Checks the file that arrived. From then on it waits to be read. */
 export async function finishUpload(actor: Actor, input: { id: unknown }) {
-  requireRole(actor, "admin");
   const id = documentId(input);
-  if (!id) return fail(NOT_FOUND);
-  const { data: document, error } = await table()
-    .select("id, size_bytes")
-    .eq("id", id)
-    .eq("status", "uploading")
-    .is("deleted_at", null)
-    .maybeSingle();
-  if (error) return fail(plainError(error));
-  if (!document) return fail(NOT_FOUND);
+  const document = id && (await findManaged(actor, id));
+  if (!document || document.status !== "uploading") return fail(NOT_FOUND);
 
   /** The space is free again at once. */
   const refuse = async (message: string) => {
     await table().update({ deleted_at: new Date().toISOString() }).eq("id", id);
     await cleanUpDocuments();
-    return fail(message, PAGE);
+    return fail(message, pagesOf(actor));
   };
 
   let file: Uint8Array;
@@ -124,21 +143,20 @@ export async function finishUpload(actor: Actor, input: { id: unknown }) {
   }
   const file_hash = fingerprint(file);
   const { data: same, error: sameError } = await table()
-    .select("title")
+    .select("title, audience, created_by")
     .eq("file_hash", file_hash)
     .is("deleted_at", null)
-    .neq("id", id)
-    .limit(1);
+    .neq("id", id);
   if (sameError) return fail(plainError(sameError));
-  if (same.length > 0) {
-    return refuse(`This file is already here, as “${same[0].title}”.`);
-  }
+  // That somebody else has the same file is not for this person to know.
+  const known = same.find((row) => manages(actor, row));
+  if (known) return refuse(`This file is already here, as “${known.title}”.`);
 
   const { error: saveError } = await table()
     .update({ status: "waiting", file_hash })
     .eq("id", id);
   if (saveError) return fail(plainError(saveError));
-  return done("The file has arrived. It is being read now.", PAGE);
+  return done("The file has arrived. It is being read now.", pagesOf(actor));
 }
 
 /** Changes the title and who may get answers from it. Nothing is read again. */
@@ -147,6 +165,7 @@ export async function changeDocument(actor: Actor, input: unknown) {
   const parsed = changeDocumentSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid document.");
   const { id, title, audience } = parsed.data;
+  if (!(await findManaged(actor, id))) return fail(NOT_FOUND);
   // Also a new version on its way, or it would bring the old choice back.
   const { data, error } = await table()
     .update({ title, audience })
@@ -165,9 +184,8 @@ export async function changeDocument(actor: Actor, input: unknown) {
 
 /** Starts a failed document again, from where it stopped. */
 export async function retryDocument(actor: Actor, input: { id: unknown }) {
-  requireRole(actor, "admin");
   const id = documentId(input);
-  if (!id) return fail(NOT_FOUND);
+  if (!id || !(await findManaged(actor, id))) return fail(NOT_FOUND);
   const { data, error } = await table()
     .update({ status: "waiting", error: null, attempts: 0, next_try_at: new Date().toISOString() })
     .eq("id", id)
@@ -175,14 +193,13 @@ export async function retryDocument(actor: Actor, input: { id: unknown }) {
     .is("deleted_at", null)
     .select("id");
   if (error) return fail(plainError(error));
-  return data.length > 0 ? done("Trying again now.", PAGE) : fail(NOT_FOUND);
+  return data.length > 0 ? done("Trying again now.", pagesOf(actor)) : fail(NOT_FOUND);
 }
 
 /** The AI stops using it at once. The file is deleted right after. */
 export async function removeDocument(actor: Actor, input: { id: unknown }) {
-  requireRole(actor, "admin");
   const id = documentId(input);
-  if (!id) return fail(NOT_FOUND);
+  if (!id || !(await findManaged(actor, id))) return fail(NOT_FOUND);
   const { data, error } = await table()
     .update({ deleted_at: new Date().toISOString() })
     .or(`id.eq.${id},replaces.eq.${id}`)
@@ -191,7 +208,7 @@ export async function removeDocument(actor: Actor, input: { id: unknown }) {
   if (error) return fail(plainError(error));
   if (data.length === 0) return fail(NOT_FOUND);
   await cleanUpDocuments();
-  return done("The document is removed.", PAGE);
+  return done("The document is removed.", pagesOf(actor));
 }
 
 /** The switch “Answer from school documents”. */

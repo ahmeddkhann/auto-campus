@@ -10,8 +10,9 @@ import { callTool } from "@/lib/ai/tools/call";
 import type { Caller } from "@/lib/ai/tools/types";
 import { runWebhookTool } from "@/lib/ai/webhook-tools";
 import { SESSION_COOKIE, signSession } from "@/lib/auth/jwt";
+import { listDocuments, listOwnDocuments } from "@/lib/dal/documents";
 import { linesOf, type TextItem } from "@/lib/documents/lines";
-import { processDocuments } from "@/lib/documents/process";
+import { cleanUpDocuments, processDocuments } from "@/lib/documents/process";
 import { readPdf } from "@/lib/documents/read-pdf";
 import { fingerprint, splitText } from "@/lib/documents/split";
 import type { Actor } from "@/lib/services/core";
@@ -61,13 +62,15 @@ const row = (id: string, extra: Row = {}): Row => ({
 
 /**
  * The database functions in short. The real ones are in
- * supabase_migration/phase8_documents.sql.
+ * supabase_migration/phase8_documents.sql and phase9_teacher_chat.sql.
  */
 const rpc = {
   reserve_school_document(args: Row, tables: Record<string, Row[]>) {
     const used = tables.school_documents.reduce((sum, item) => sum + Number(item.size_bytes), 0);
     if (used + Number(args.p_size) > 200 * 1024 * 1024) throw new Error("no_space");
-    tables.school_documents.push(row(NEW, { title: args.p_title, audience: args.p_audience, size_bytes: args.p_size, replaces: args.p_replaces ?? null, status: "uploading" }));
+    const own = tables.school_documents.filter((item) => item.audience === "teacher" && item.created_by === args.p_created_by);
+    if (args.p_audience === "teacher" && own.reduce((sum, item) => sum + Number(item.size_bytes), 0) + Number(args.p_size) > 20 * 1024 * 1024) throw new Error("no_own_space");
+    tables.school_documents.push(row(NEW, { title: args.p_title, audience: args.p_audience, size_bytes: args.p_size, created_by: args.p_created_by, replaces: args.p_replaces ?? null, status: "uploading" }));
     return NEW;
   },
   claim_school_document({ p_run }: Row, { school_documents }: Record<string, Row[]>) {
@@ -95,10 +98,10 @@ const rpc = {
     Object.assign(found, { status: "ready", run_id: null, replaces: null, ready_at: "2026-12-20T00:00:00Z" });
     if (old) old.deleted_at = new Date().toISOString();
   },
-  search_school_documents({ p_audiences }: { p_audiences: string[] }, tables: Record<string, Row[]>) {
+  search_school_documents({ p_audiences, p_owner }: { p_audiences: string[]; p_owner?: string }, tables: Record<string, Row[]>) {
     return tables.document_pieces.flatMap((piece) => {
       const item = tables.school_documents.find(({ id }) => id === piece.document_id);
-      return item && item.status === "ready" && !item.deleted_at && p_audiences.includes(String(item.audience))
+      return item && item.status === "ready" && !item.deleted_at && (item.audience === "teacher" ? item.created_by === p_owner : p_audiences.includes(String(item.audience)))
         ? [{ piece_id: piece.id, document_id: item.id, title: item.title, ready_at: item.ready_at, content: piece.content, similarity: 0.9 }]
         : [];
     });
@@ -286,15 +289,74 @@ test("an upload is checked when it arrives", async () => {
   }
 });
 
-test("only an admin manages documents", async () => {
+test("only an admin manages the school's documents", async () => {
   school();
   const teacher: Actor = { role: "teacher", userId: uuid(2) };
   for (const work of [
-    documents.startDocument, documents.startNewVersion, documents.finishUpload, documents.changeDocument,
-    documents.retryDocument, documents.removeDocument, documents.tryQuestion, documents.switchDocuments,
+    documents.startNewVersion, documents.changeDocument, documents.tryQuestion, documents.switchDocuments,
   ]) {
     await assert.rejects(work(teacher, { id: OLD, on: true } as never), /Only an admin/);
   }
+});
+
+test("a teacher manages and uses only their own documents", async () => {
+  const [ME, OTHER]: Actor[] = [2, 3].map((n) => ({ role: "teacher", userId: uuid(n) }));
+  const ready = (id: string, title: string, audience: string, created_by: string) => row(id, { title, audience, created_by, status: "ready" });
+  const [MINE, THEIRS] = [50, 51].map(uuid);
+  const rows = [ready(OLD, "Fee policy", "public", ADMIN.userId), ready(SECRET, "Staff rules", "admin", ADMIN.userId), ready(MINE, "My notes", "teacher", ME.userId), ready(THEIRS, "Their notes", "teacher", OTHER.userId)];
+  const pieces = rows.map(({ id, title }, n) => ({ id: n + 1, document_id: id, content: `Text of ${title}`, embedding: "[1]" }));
+  const { db } = school({ rows, pieces });
+  const titles = async (caller: Caller) => {
+    const result = await callTool(caller, "search_school_documents", { questions: ["notes"] });
+    assert.ok(result.ok);
+    return (result.data as { parts: { document: string }[] }).parts.map((part) => part.document);
+  };
+  assert.deepEqual(await titles(ME), ["Fee policy", "My notes"]);
+  assert.deepEqual(await titles(OTHER), ["Fee policy", "Their notes"]);
+  assert.deepEqual(await titles(ADMIN), ["Fee policy", "Staff rules"]);
+  assert.deepEqual(await titles({ role: "visitor" }), ["Fee policy"]);
+
+  assert.deepEqual((await listOwnDocuments(ME.userId)).map(({ title }) => title), ["My notes"]);
+  const all = await listDocuments();
+  assert.deepEqual(all.documents.map(({ title }) => title).sort(), ["Fee policy", "Staff rules"]);
+  assert.equal(all.space.teachers, 10_000);
+
+  // Nobody reaches what is not theirs, the admin included.
+  for (const [actor, id] of [[ME, OLD], [ME, SECRET], [ME, THEIRS], [ADMIN, MINE]] as const) {
+    for (const work of [documents.removeDocument, documents.retryDocument, documents.finishUpload]) {
+      const refused = await work(actor, { id });
+      assert.match(!refused.ok ? refused.error : "", /no longer there/);
+    }
+  }
+  assert.ok(!(await documents.changeDocument(ADMIN, { id: MINE, title: "Open to all", audience: "public" })).ok);
+  assert.ok(!(await documents.startNewVersion(ADMIN, { id: MINE, fileName: "a.pdf", size: 10 })).ok);
+  assert.ok(db.tables.school_documents.every((item) => !item.deleted_at && item.audience !== "open"));
+  assert.ok((await documents.removeDocument(ME, { id: MINE })).ok);
+  assert.deepEqual(await titles(ME), ["Fee policy"]);
+});
+
+test("a teacher's upload is only for them, whatever they send", async () => {
+  const ME: Actor = { role: "teacher", userId: uuid(2) };
+  const same = row(OLD, { title: "Admin's copy", status: "ready", file_hash: fingerprint(PAGE) });
+  const { db } = school({ rows: [same], files: { [`school-documents/${NEW}.pdf`]: PAGE } });
+  const input = { title: "Notes", audience: "public", fileName: "notes.pdf", size: PAGE.length };
+  const started = await documents.startDocument(ME, input);
+  assert.ok(started.ok);
+  assert.deepEqual([db.tables.school_documents[1].audience, db.tables.school_documents[1].created_by], ["teacher", ME.userId]);
+  // The admin has the same file, which is not for the teacher to know.
+  const finished = await documents.finishUpload(ME, { id: started.data.id });
+  assert.ok(finished.ok);
+  assert.deepEqual(finished.changed, ["/teacher/documents"]);
+  await processDocuments(1000);
+  assert.equal(db.tables.school_documents[1].status, "ready");
+
+  const full = await documents.startDocument(ME, { ...input, size: 20 * 1024 * 1024 });
+  assert.match(!full.ok ? full.error : "", /Your documents together can be 20 MB/);
+
+  // When the teacher is deleted, their documents go too.
+  db.tables.school_documents[1].created_by = null;
+  await cleanUpDocuments();
+  assert.deepEqual(db.tables.school_documents.map(({ id }) => id), [OLD]);
 });
 
 test("a removed document is out of reach even while its file cannot be deleted", async (t) => {
@@ -383,8 +445,6 @@ test("when the search is down, the AI is told not to guess", async (t) => {
 test("strangers cannot start the work", async () => {
   const { db } = school();
   assert.equal((await processRoute()).status, 403);
-  await signIn("teacher");
-  assert.equal((await processRoute()).status, 403);
 
   const check = (header?: string) => dailyCheck(new Request("http://localhost/api/cron/documents", { headers: header ? { authorization: header } : {} }));
   delete process.env.CRON_SECRET;
@@ -396,6 +456,8 @@ test("strangers cannot start the work", async () => {
   db.tables.school_documents.push(row(SECRET, { status: "uploading", created_at: "2026-01-01T00:00:00Z" }));
   assert.equal((await check("Bearer a-long-secret-for-tests")).status, 200);
   assert.deepEqual(db.tables.school_documents.map(({ id, status }) => [id, status]), [[OLD, "ready"]], "a lost upload is cleaned up");
-  await signIn("admin");
-  assert.deepEqual(await (await processRoute()).json(), { worked: false });
+  for (const role of ["admin", "teacher"] as const) {
+    await signIn(role);
+    assert.deepEqual(await (await processRoute()).json(), { worked: false });
+  }
 });

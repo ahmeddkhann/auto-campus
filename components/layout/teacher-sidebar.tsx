@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   FileText,
+  FolderOpen,
   GraduationCap,
   LayoutDashboard,
   School,
@@ -49,6 +50,12 @@ function buildNavItems(showAttendanceNav: boolean): NavItem[] {
       label: "Papers",
       icon: FileText,
       matchPrefix: "/teacher/papers",
+    },
+    {
+      href: "/teacher/documents",
+      label: "My documents",
+      icon: FolderOpen,
+      exact: true,
     },
     {
       href: "/teacher/exams",

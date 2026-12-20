@@ -18,6 +18,8 @@ const file = {
 };
 
 export const newDocumentSchema = z.object({ title, audience, ...file });
+/** A teacher has no choice to make: the document is always only for them. */
+export const ownDocumentSchema = newDocumentSchema.omit({ audience: true });
 export const replaceDocumentSchema = z.object({ id: z.uuid(), ...file });
 export const changeDocumentSchema = z.object({ id: z.uuid(), title, audience });
 export const documentQuestionSchema = z.object({

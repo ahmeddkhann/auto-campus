@@ -1,15 +1,16 @@
 import { connection } from "next/server";
 
+import { AddDocument } from "@/components/documents/add-document";
+import { DocumentCard } from "@/components/documents/document-card";
+import { KeepWorking } from "@/components/documents/keep-working";
+import { Space } from "@/components/documents/space";
 import { FormAlert } from "@/components/ui/form-alert";
 import { cardClassName } from "@/components/ui/field";
 import { getAiSettings } from "@/lib/dal/ai";
 import { listDocuments } from "@/lib/dal/documents";
 import { megabytes } from "@/lib/documents/limits";
 
-import { AddDocument } from "./add-document";
-import { DocumentCard } from "./document-card";
 import { DocumentsSwitch } from "./documents-switch";
-import { KeepWorking } from "./keep-working";
 import { TryQuestion } from "./try-question";
 
 export const instant = false;
@@ -64,6 +65,12 @@ export default async function DocumentsPage() {
             text={`${space.pieces.toLocaleString("en")} of ${space.maxPieces.toLocaleString("en")}`}
           />
         </dl>
+        {space.teachers > 0 ? (
+          <p className="mt-2 text-xs text-zinc-500">
+            Teachers&apos; own documents use {megabytes(space.teachers)} of this
+            space. Only the teacher who added one gets answers from it.
+          </p>
+        ) : null}
         {documents.length === 0 ? (
           <p className="mt-5 text-sm text-zinc-500">
             There are no documents yet. Add the first one above.
@@ -78,34 +85,6 @@ export default async function DocumentsPage() {
       </section>
 
       {documents.some(({ status }) => status === "ready") ? <TryQuestion /> : null}
-    </div>
-  );
-}
-
-function Space({
-  label,
-  text,
-  used,
-  most,
-}: {
-  label: string;
-  text: string;
-  used: number;
-  most: number;
-}) {
-  const percent = Math.min(100, (used / most) * 100);
-  return (
-    <div className="text-sm">
-      <div className="flex justify-between gap-3">
-        <dt className="text-zinc-500">{label}</dt>
-        <dd className="font-medium">{text}</dd>
-      </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
-        <div
-          className={`h-full rounded-full ${percent > 90 ? "bg-amber-500" : "bg-blue-600"}`}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
     </div>
   );
 }

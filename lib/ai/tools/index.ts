@@ -30,7 +30,7 @@ export const WITHOUT_TOOL: Record<string, string> = {
   "documents.startNewVersion": "Takes a file. Only a person decides what the AI may tell.",
   "documents.finishUpload": "Part of the upload.",
   "documents.changeDocument": "Only a person decides who may get answers from a document.",
-  "documents.retryDocument": "Part of the Documents page.",
+  "documents.retryDocument": "Part of the Documents pages.",
   "documents.removeDocument": "Only a person decides what the AI may tell.",
   "documents.switchDocuments": "The AI must not change its own settings.",
   "documents.tryQuestion": "search_school_documents does the same.",

@@ -612,8 +612,8 @@ export const LOOKUP_TOOLS: ReadTool[] = [
     name: DOCUMENT_TOOL,
     group: "documents",
     description:
-      "Searches the documents the school uploaded, such as fee rules, transport, uniform, holidays and other rules. Returns the parts that fit best. They can still be about something else, so read them before you answer.",
-    roles: ["admin", "parent", "visitor", "automation"],
+      "Searches the documents the school uploaded, and for a teacher also their own documents, such as fee rules, transport, uniform, holidays and other rules. Returns the parts that fit best. They can still be about something else, so read them before you answer.",
+    roles: ["admin", "teacher", "parent", "visitor", "automation"],
     input: z.object({
       questions: z
         .array(z.string().trim().min(2).max(300))
@@ -630,7 +630,8 @@ export const LOOKUP_TOOLS: ReadTool[] = [
       // Only who is asking decides this. Nothing in a message can change it.
       const found = await searchDocuments(
         questions,
-        audiencesFor(caller.role)
+        audiencesFor(caller.role),
+        caller.role === "teacher" ? caller.userId : undefined
       ).catch((error) => {
         console.error("Searching documents for a chat failed:", error);
         return null;

@@ -10,7 +10,13 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 const COLUMNS =
   "id, title, audience, status, file_name, size_bytes, pieces_total, pieces_done, note, error, replaces, created_at, ready_at, deleted_at";
 
-/** All documents, with a new version inside the one it will replace. */
+const view = <T extends { audience: string; status: string }>(row: T) => ({
+  ...row,
+  audience: row.audience as Audience,
+  pending: row.status === "waiting" || row.status === "reading",
+});
+
+/** The documents of the school, with a new version inside the one it will replace. */
 export async function listDocuments() {
   const { data, error } = await createSupabaseAdmin()
     .from("school_documents")
@@ -18,12 +24,10 @@ export async function listDocuments() {
     .order("created_at", { ascending: false });
   if (error) throw error;
 
-  const shown = data.filter((row) => !row.deleted_at && row.status !== "uploading");
-  const view = (row: (typeof data)[number]) => ({
-    ...row,
-    audience: row.audience as Audience,
-    pending: row.status === "waiting" || row.status === "reading",
-  });
+  // Teachers' own documents only count for the space. Nobody else sees them.
+  const shown = data.filter(
+    (row) => !row.deleted_at && row.status !== "uploading" && row.audience !== "teacher"
+  );
   const documents = shown
     .filter((row) => !row.replaces)
     .map((row) => {
@@ -40,6 +44,9 @@ export async function listDocuments() {
       maxBytes: DOCUMENTS_TOTAL_BYTES,
       pieces: sum("pieces_total"),
       maxPieces: DOCUMENTS_MAX_PIECES,
+      teachers: data
+        .filter((row) => row.audience === "teacher")
+        .reduce((total, row) => total + row.size_bytes, 0),
     },
   };
 }
@@ -59,7 +66,7 @@ export async function listOwnDocuments(profileId: string) {
     .neq("status", "uploading")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data;
+  return data.map(view);
 }
 
 export async function getOwnDocument(profileId: string, id: string) {

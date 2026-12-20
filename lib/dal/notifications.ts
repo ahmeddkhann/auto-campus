@@ -66,6 +66,7 @@ export function listAdminNotifications() {
         .from("school_documents")
         .select("*", only)
         .eq("status", "failed")
+        .neq("audience", "teacher")
         .is("deleted_at", null),
       "documents",
       "/admin/ai/documents",
@@ -125,6 +126,21 @@ async function testsToDo(teacherId: string) {
   });
 }
 
-export function listTeacherNotifications(teacherId: string) {
-  return collect([attendanceToMark(teacherId), testsToDo(teacherId)]);
+export function listTeacherNotifications(teacherId: string, profileId: string) {
+  return collect([
+    attendanceToMark(teacherId),
+    testsToDo(teacherId),
+    waiting(
+      createSupabaseAdmin()
+        .from("school_documents")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "failed")
+        .eq("audience", "teacher")
+        .eq("created_by", profileId)
+        .is("deleted_at", null),
+      "documents",
+      "/teacher/documents",
+      (n) => `${some(n, "document", "documents")} of yours could not be read`
+    ),
+  ]);
 }

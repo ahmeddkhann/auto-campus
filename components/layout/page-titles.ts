@@ -62,6 +62,7 @@ export function teacherTitle(pathname: string) {
   if (pathname.startsWith("/teacher/papers/new")) return "New paper";
   if (pathname.startsWith("/teacher/papers/")) return "Paper";
   if (pathname.startsWith("/teacher/papers")) return "Papers";
+  if (pathname.startsWith("/teacher/documents")) return "My documents";
   if (pathname.startsWith("/teacher/exams/new")) return "Create exam";
   if (pathname.startsWith("/teacher/exams/")) return "Exam marks";
   if (pathname.startsWith("/teacher/exams")) return "Exams";

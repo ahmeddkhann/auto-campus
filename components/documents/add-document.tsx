@@ -14,13 +14,18 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { AudienceFields } from "./audience-fields";
 import { useUpload } from "./use-upload";
 
+const OWN_ADVICE = [
+  ["Good to upload", "Book chapters, your notes, the syllabus, worksheets, lesson plans"],
+  ["Do not upload", "Passwords, medical details, or students' personal details"],
+];
 const ADVICE = [
   ["Good as Public", "Fee policy, transport routes and times, uniform, holidays, school rules"],
   ["Good as Admin only", "Staff rules, leave policy, how to handle late fees"],
   ["Do not upload", "Passwords, medical details, or one student's fees and marks"],
 ];
 
-export function AddDocument() {
+/** With `own`, for a teacher: the document is only for the person who adds it. */
+export function AddDocument({ own = false }: { own?: boolean }) {
   const { state, step, upload } = useUpload();
   // A new number empties the form after a finished upload.
   const [round, setRound] = useState(0);
@@ -31,7 +36,7 @@ export function AddDocument() {
         Add a document
       </h2>
       <dl className="mt-3 space-y-1 rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-900">
-        {ADVICE.map(([label, text]) => (
+        {(own ? OWN_ADVICE : ADVICE).map(([label, text]) => (
           <div key={label} className="sm:flex sm:gap-3">
             <dt className="shrink-0 font-medium sm:w-40">{label}</dt>
             <dd className="text-zinc-600 dark:text-zinc-400">{text}</dd>
@@ -48,7 +53,7 @@ export function AddDocument() {
           const isSaved = await upload(file, () =>
             startDocument({
               title: String(data.get("title")),
-              audience: String(data.get("audience")),
+              ...(!own && { audience: String(data.get("audience")) }),
               fileName: file.name,
               size: file.size,
             })
@@ -67,7 +72,7 @@ export function AddDocument() {
               required
               minLength={2}
               maxLength={120}
-              placeholder="Fee policy 2026-27"
+              placeholder={own ? "Maths book, chapter 3" : "Fee policy 2026-27"}
               className={fieldClassName}
             />
           </div>
@@ -90,7 +95,7 @@ export function AddDocument() {
             </p>
           </div>
         </div>
-        <AudienceFields />
+        {own ? null : <AudienceFields />}
         <FormAlert error={state?.error} success={state?.success} />
         <button type="submit" disabled={step !== null} className={buttonPrimaryClassName}>
           {step ?? "Upload"}

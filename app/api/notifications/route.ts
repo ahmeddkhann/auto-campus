@@ -17,7 +17,7 @@ export async function GET() {
     if (!teacherId) {
       return Response.json({ error: "Not allowed." }, { status: 403 });
     }
-    return Response.json(await listTeacherNotifications(teacherId));
+    return Response.json(await listTeacherNotifications(teacherId, profile!.id));
   } catch (error) {
     console.error("Reading the notifications failed:", error);
     return Response.json({ error: "Something went wrong." }, { status: 500 });

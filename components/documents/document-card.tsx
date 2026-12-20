@@ -86,7 +86,14 @@ function Progress({ version }: { version: Version }) {
   );
 }
 
-export function DocumentCard({ document }: { document: DocumentRow }) {
+/** With `own`, for a teacher: the same card without the choices of an admin. */
+export function DocumentCard({
+  document,
+  own = false,
+}: {
+  document: DocumentRow;
+  own?: boolean;
+}) {
   const { next } = document;
   const status = STATUS[document.status];
   const isPublic = document.audience === "public";
@@ -102,14 +109,16 @@ export function DocumentCard({ document }: { document: DocumentRow }) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Badge
-            label={AUDIENCE_LABELS[document.audience]}
-            className={
-              isPublic
-                ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
-                : "bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
-            }
-          />
+          {own ? null : (
+            <Badge
+              label={AUDIENCE_LABELS[document.audience]}
+              className={
+                isPublic
+                  ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                  : "bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+              }
+            />
+          )}
           <Badge {...status} />
         </div>
       </div>
@@ -142,8 +151,8 @@ export function DocumentCard({ document }: { document: DocumentRow }) {
       ) : null}
 
       <div className="mt-3 flex flex-wrap gap-3">
-        <EditButton document={document} />
-        {next ? null : <ReplaceButton id={document.id} />}
+        {own ? null : <EditButton document={document} />}
+        {own || next ? null : <ReplaceButton id={document.id} />}
         <ConfirmButton
           action={removeDocument}
           fields={{ id: document.id }}

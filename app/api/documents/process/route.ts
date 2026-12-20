@@ -6,13 +6,14 @@ export const maxDuration = 120;
 const WORK_MS = 15_000;
 
 /**
- * Called by the Documents page while something is waiting. The login check does
- * not cover /api, so the admin is checked here.
+ * Called by both Documents pages while something is waiting. It works on whatever
+ * is next and tells nothing about it. The login check does not cover /api, so the
+ * person is checked here.
  */
 export async function POST() {
   try {
     const { user, profile } = await verifySession();
-    if (!profile || user.role !== "admin") {
+    if (!profile || (user.role !== "admin" && user.role !== "teacher")) {
       return Response.json({ error: "Not allowed." }, { status: 403 });
     }
     return Response.json({ worked: await processDocuments(WORK_MS) });

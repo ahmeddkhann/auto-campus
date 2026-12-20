@@ -94,7 +94,7 @@ test("each role sees only its own tools", async () => {
     assert.ok(toolsFor(role).every((tool) => tool.kind === "read"));
   }
   const shared = names("teacher").filter((name) => names("admin").includes(name));
-  assert.deepEqual(shared, ["update_my_profile"]);
+  assert.deepEqual(shared, ["search_school_documents", "update_my_profile"]);
 
   // Using a tool of another role looks the same as a tool that does not exist.
   const db = school();

@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { DOCUMENTS_MAX_PIECES } from "@/lib/documents/limits";
+import { DOCUMENTS_MAX_PIECES, OWN_MAX_PIECES } from "@/lib/documents/limits";
 import { DocumentProblem } from "@/lib/documents/problem";
 import { readPdf } from "@/lib/documents/read-pdf";
 import { splitText } from "@/lib/documents/split";
@@ -32,6 +32,11 @@ async function saveText(document: Document, run: string) {
     p_note: note as string, // The generated types do not know it may be null.
   });
   if (isCode(error, "too_many_pieces")) {
+    if (document.audience === "teacher") {
+      throw new DocumentProblem(
+        `There is no room for this much text. Your documents together can have ${OWN_MAX_PIECES} pieces, about 200 pages. Please remove one you no longer need, or upload one chapter at a time.`
+      );
+    }
     throw new DocumentProblem(
       `There is no room for this much text. All documents together can have ${DOCUMENTS_MAX_PIECES.toLocaleString("en")} pieces. Please remove a document first, or upload a shorter one.`
     );
@@ -138,21 +143,24 @@ export async function processDocuments(milliseconds: number) {
 }
 
 /**
- * Deletes what was removed and uploads that never arrived. The row goes last:
+ * Deletes what was removed, uploads that never arrived, and the documents of
+ * teachers who are no longer in the app. The row goes last:
  * while the file cannot be deleted, the next clean-up tries again.
  */
 export async function cleanUpDocuments() {
   const supabase = createSupabaseAdmin();
   const old = new Date(Date.now() - UPLOAD_HOURS * 60 * 60 * 1000).toISOString();
-  const [removed, lost] = await Promise.all([
+  const [removed, lost, left] = await Promise.all([
     supabase.from("school_documents").select("id").not("deleted_at", "is", null),
     supabase.from("school_documents").select("id").eq("status", "uploading").lt("created_at", old),
+    supabase.from("school_documents").select("id").eq("audience", "teacher").is("created_by", null),
   ]);
-  for (const { id } of [...(removed.data ?? []), ...(lost.data ?? [])]) {
+  const found = [removed, lost, left].flatMap(({ data }) => data ?? []);
+  for (const id of new Set(found.map((row) => row.id))) {
     if (!(await removeDocumentFile(id))) continue;
     const { error } = await supabase.from("school_documents").delete().eq("id", id);
     if (error) console.error("Deleting a document failed:", error.message);
   }
-  const error = removed.error ?? lost.error;
+  const error = removed.error ?? lost.error ?? left.error;
   if (error) console.error("Finding removed documents failed:", error.message);
 }

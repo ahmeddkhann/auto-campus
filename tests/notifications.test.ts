@@ -32,7 +32,10 @@ test("an admin hears what waits for an admin, and nothing that is done", async (
       { id: uuid(32), status: "proposed", source: "admin_chat", expires_at: later },
       { id: uuid(33), status: "done", source: "webhook", expires_at: later },
     ],
-    school_documents: [{ id: uuid(40), status: "failed", deleted_at: null }, { id: uuid(41), status: "failed", deleted_at: later }],
+    school_documents: [
+      { id: uuid(40), status: "failed", audience: "admin", deleted_at: null }, { id: uuid(41), status: "failed", audience: "admin", deleted_at: later },
+      { id: uuid(42), status: "failed", audience: "teacher", created_by: SARA, deleted_at: null },
+    ],
   });
   assert.deepEqual(texts((await ask(ADMIN, "admin")).list), [
     "2 admissions are waiting for your answer",
@@ -67,9 +70,10 @@ test("a teacher hears about their own tests and attendance", async (t) => {
       { id: uuid(60), section_id: SECTION, teacher_id: TEACHER_ID, type: "permanent", expires_at: null, sections: { name: "A", classes: { name: "Class 5" } } },
     ],
     student_attendance: [{ id: uuid(70), section_id: SECTION, date: "2026-12-15" }],
+    school_documents: [SARA, uuid(99)].map((created_by, n) => ({ id: uuid(80 + n), status: "failed", audience: "teacher", created_by, deleted_at: null })),
   };
   fakeSupabase(seed);
-  const tests = ["“Forgotten” has no marks yet", "“Now” is today", "“Next” is tomorrow"];
+  const tests = ["“Forgotten” has no marks yet", "“Now” is today", "“Next” is tomorrow", "1 document of yours could not be read"];
   assert.deepEqual(texts((await ask(SARA, "teacher")).list), [
     "Today's attendance of Class 5 – A is not marked", ...tests,
   ]);

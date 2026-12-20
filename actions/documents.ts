@@ -1,6 +1,6 @@
 "use server";
 
-import { adminActor } from "@/lib/dal/auth";
+import { adminActor, staffActor } from "@/lib/dal/auth";
 import * as documents from "@/lib/services/documents";
 import type { ServiceResult } from "@/lib/services/core";
 import type { ActionState } from "@/lib/utils/action-state";
@@ -15,11 +15,12 @@ function withData<T>(
 
 export async function startDocument(input: {
   title: string;
-  audience: string;
+  /** Left out by a teacher, whose documents are only for them. */
+  audience?: string;
   fileName: string;
   size: number;
 }) {
-  return withData(await documents.startDocument(await adminActor(), input));
+  return withData(await documents.startDocument(await staffActor(), input));
 }
 
 export async function startNewVersion(input: { id: string; fileName: string; size: number }) {
@@ -27,7 +28,7 @@ export async function startNewVersion(input: { id: string; fileName: string; siz
 }
 
 export async function finishUpload(id: string): Promise<ActionState> {
-  return finishForm(await documents.finishUpload(await adminActor(), { id }));
+  return finishForm(await documents.finishUpload(await staffActor(), { id }));
 }
 
 export async function changeDocument(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -41,12 +42,12 @@ export async function changeDocument(_prev: ActionState, formData: FormData): Pr
 }
 
 export async function retryDocument(id: string): Promise<ActionState> {
-  return finishForm(await documents.retryDocument(await adminActor(), { id }));
+  return finishForm(await documents.retryDocument(await staffActor(), { id }));
 }
 
 export async function removeDocument(_prev: ActionState, formData: FormData): Promise<ActionState> {
   return finishForm(
-    await documents.removeDocument(await adminActor(), { id: formData.get("id") })
+    await documents.removeDocument(await staffActor(), { id: formData.get("id") })
   );
 }
 
