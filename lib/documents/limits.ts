@@ -1,6 +1,6 @@
 /**
  * Limits for documents. The totals and the numbers of pieces are also in
- * `supabase_migration/phase9_teacher_chat.sql`, which enforces them.
+ * `supabase_migration/migrations.sql`, which enforces them.
  */
 const MB = 1024 * 1024;
 export const DOCUMENT_MAX_BYTES = 20 * MB;

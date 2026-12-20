@@ -149,7 +149,7 @@ Limits were checked on Dec 20, 2026.
 
 ## Database changes
 
-One new file, `supabase_migration/phase8_documents.sql`, for you to review and run. It only adds things.
+One new file, `supabase_migration/migrations.sql`, for you to review and run. It only adds things.
 
 | Change | Used for |
 | --- | --- |

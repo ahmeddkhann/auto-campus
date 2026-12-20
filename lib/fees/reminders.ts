@@ -69,7 +69,7 @@ export async function planReminders({
     if ((error as { code?: string }).code === "42703") {
       return {
         error:
-          "Fee reminders are not set up yet. Please ask the person who manages this website to run phase7_fee_reminders.sql.",
+          "Fee reminders are not set up yet. Please ask the person who manages this website to run supabase_migration/migrations.sql.",
       };
     }
     throw error;

@@ -25,6 +25,8 @@
 ## Changelog
 
 ### Dec 20, 2026
+- ✅ All database files are now one: `supabase_migration/migrations.sql`. It is safe to run again and adds only what is missing. The older names below are part of it
+- ⏳ Checked on the live project: the parts for fee reminders (`student_fees.reminded_at`) and for switching people off and deleting (`profiles.is_active`, `delete_teacher`, `delete_student`) are missing. Running `migrations.sql` once adds them
 - ✅ Phase 9: "Ask AI" in the teacher panel, on whenever the school uses AI. It looks things up in the teacher's own classes, prepares changes for Confirm and writes papers ([`phase9_plan.md`](./phase9_plan.md)). Needs `supabase_migration/phase9_teacher_chat.sql`
 - ✅ Teacher → My documents: a teacher's own PDFs (20 MB each teacher), used only in that teacher's chat
 - ✅ Fixed: marks of a test or exam could be saved for a student of another section, by somebody who knew the student's internal id
@@ -35,7 +37,6 @@
 - ✅ Deleting a teacher or student is one step in the database: when it is refused, no subject or section link is lost
 - ✅ Admin dashboard: waiting admissions, recent activity and quick actions
 - ✅ Teachers and other admins can be switched off and on again without deleting them. They are stopped at once, also in an open page. Not offered to the AI
-- ✅ `supabase_migration/switch_off_people.sql` run on the live project (needed for deleting and switching off)
 - ✅ Admission form: documents go straight from the browser to the storage, up to 10 MB each (was 5 MB, and more than 4.5 MB in total would fail on Vercel). Files of forms never sent are deleted after a day. `supabase_migration/close_admission_folder.sql` removes the old rule that let anyone add files without the form
 - ✅ Website images: 4 MB at most (was 5 MB), because Vercel refuses requests above 4.5 MB
 - ✅ Phase 8: Admin → AI → Documents. PDFs marked Public or Admin only, read by a free model inside the app, searched by the parent chat, WhatsApp and the admin chat; only changed pieces are processed; retries and a daily check ([`phase8_plan.md`](./phase8_plan.md)). Needs `supabase_migration/phase8_documents.sql` and `CRON_SECRET`
@@ -348,8 +349,9 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 - [x] Reading, vectors, retries and the daily check
 - [x] Answers in the chats, by kind of document
 - [x] Direct upload for teachers' study material
-- [ ] Run `supabase_migration/phase8_documents.sql` and set `CRON_SECRET`
-- [x] Run `supabase_migration/switch_off_people.sql`
+- [x] Database part run on the live project
+- [ ] Run `supabase_migration/migrations.sql` once (switching people off, deleting, fee reminders)
+- [ ] Set `CRON_SECRET`
 - [ ] Try it on Vercel and with real documents in English and Urdu
 
 ---
@@ -360,7 +362,7 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 - [x] Every id checked before a preview; attendance lookups; writing a paper
 - [x] My documents
 - [x] The chat in the teacher panel
-- [ ] Run `supabase_migration/phase9_teacher_chat.sql` before the new version goes live
+- [x] Database part run on the live project
 - [ ] Try it with a real AI provider
 
 ---

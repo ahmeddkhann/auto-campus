@@ -139,7 +139,7 @@ The models live in one file. Adding or replacing one is a one-line change there.
 
 ### What you need to provide
 
-- ~~The migration run in Supabase before step 2~~ (done): [`phase7_ai.sql`](../supabase_migration/phase7_ai.sql).
+- ~~The migration run in Supabase before step 2~~ (done): now part of [`migrations.sql`](../supabase_migration/migrations.sql).
 - `AI_KEYS_SECRET` on the server, at least 32 random characters. Create one with `openssl rand -base64 32`.
 - An account with credit and a monthly spending limit at each provider you want to use. One is enough to start; testing all 15 models needs all five.
 - For WhatsApp: a WhatsApp Business number set up with Meta, an n8n instance, and our site on a public HTTPS address.
@@ -238,7 +238,7 @@ Each step works on its own and gets its own commit or commits.
 - Add the class filter to fee generation, the guardian contact fields and the fee reminder email.
 - Reminders go out in batches with a limit per run. The result is saved per parent, so a retry never emails anyone twice. Students without a confirmed guardian email are listed as skipped.
 - **Done when:** all four examples in `AI_Features.md` work, and a double click or an expired preview changes nothing.
-- **Result:** "Ask AI" in the corner of every admin page, only while the admin chat is switched on. The AI sees labels instead of names, and loads its tools one area at a time. Fee generation has a class filter. The guardian's email and phone are on the student's page, and a changed one has to be confirmed again. Finance → Fee reminders sends the same reminders by hand: one email per parent, at most 50 parents per run, and at most once a week for the same fee. This needs one more SQL file: `supabase_migration/phase7_fee_reminders.sql`.
+- **Result:** "Ask AI" in the corner of every admin page, only while the admin chat is switched on. The AI sees labels instead of names, and loads its tools one area at a time. Fee generation has a class filter. The guardian's email and phone are on the student's page, and a changed one has to be confirmed again. Finance → Fee reminders sends the same reminders by hand: one email per parent, at most 50 parents per run, and at most once a week for the same fee. This needs one more SQL file: `supabase_migration/migrations.sql`.
 
 ### Step 8: Parent chat on the website (feature 3) ✅
 
@@ -264,7 +264,7 @@ Each step works on its own and gets its own commit or commits.
 - Screens checked at 390px, 768px and 1440px, in light and dark mode.
 - Run the migration on the live project with your approval, then switch features on one at a time.
 - Update `progress.md`, `plan.md` and `technical_report.md`.
-- **Result:** All automated tests, the type check, lint and the production build pass. The Phase 7 pages were viewed with made-up data at the three widths in both modes. **Still open:** the main migration is on the live project, but `supabase_migration/phase7_fee_reminders.sql` has to be run, and no real AI provider has been tried yet.
+- **Result:** All automated tests, the type check, lint and the production build pass. The Phase 7 pages were viewed with made-up data at the three widths in both modes. **Still open:** the main migration is on the live project, but `supabase_migration/migrations.sql` has to be run, and no real AI provider has been tried yet.
 
 ## Left out on purpose
 

@@ -652,7 +652,7 @@ Redirect to role-based dashboard
 
 ### 5.2a Switching People Off
 
-`setAccountActive` (`lib/services/accounts.ts`) sets `profiles.is_active` and bans the login in Supabase Auth, or neither. A session lasts 7 days, so `proxy.ts` (`mayUseApp`) and `lib/dal/auth.ts` check the profile on every request; a person who is switched off or deleted is sent to the login page. Nobody can switch off themselves, so one admin always remains. Only the server may write `profiles` (`supabase_migration/switch_off_people.sql`).
+`setAccountActive` (`lib/services/accounts.ts`) sets `profiles.is_active` and bans the login in Supabase Auth, or neither. A session lasts 7 days, so `proxy.ts` (`mayUseApp`) and `lib/dal/auth.ts` check the profile on every request; a person who is switched off or deleted is sent to the login page. Nobody can switch off themselves, so one admin always remains. Only the server may write `profiles` (`supabase_migration/migrations.sql`).
 
 ### 5.2b Notifications
 
@@ -1179,7 +1179,7 @@ Images and documents are stored in Supabase Storage buckets, **not** in database
 | `avatars`        | DELETE          | Authenticated (own) or Admin | Own folder or any (admin)                  |
 | `school-assets`  | SELECT          | Public (via public URL)      | N/A — public bucket                        |
 | `school-assets`  | INSERT/UPDATE/DELETE | Admin only              | Any file in bucket                         |
-| `documents`      | INSERT          | Anon + Authenticated (nobody after `close_admission_folder.sql`) | Must be under `admissions/*` |
+| `documents`      | INSERT          | Anon + Authenticated (nobody after `supabase_migration/migrations.sql`) | Must be under `admissions/*` |
 | `documents`      | SELECT          | Admin only                   | Any file in bucket                         |
 | `documents`      | DELETE          | Admin only                   | Any file in bucket                         |
 
@@ -1198,7 +1198,7 @@ documents/admissions/{admission_id}/{n}.{ext}
 
 > **Website images** (`lib/storage/site-images.ts`) are uploaded on the server as well, to `school-assets/{logo|hero|section}/{uuid}.{ext}` (JPG, PNG or WebP; logo 2 MB, others 4 MB, because Vercel refuses requests above 4.5 MB; content checked). The public URL is stored. Images no longer used are deleted after saving.
 
-> **Admission documents go straight from the browser to the storage**, because Vercel refuses requests above 4.5 MB (max 3 files, 10 MB each). `startAdmissionUpload` checks the form and what the browser says about the files, and gives one signed upload address per file in `admissions/waiting/`. After the upload, `submitAdmission` gets only the paths. It moves each file to `admissions/{admission_id}/{n}.{ext}`, so the upload address cannot change it any more, then checks its real size and first bytes, and saves `{ path, name, type, size }` objects in `admissions.documents`. When anything is refused, the files are deleted. A visitor with 30 waiting files from the last hour has to wait, and the daily check (`/api/cron/documents`) deletes waiting files older than 24 hours. Admins view documents through 1-hour signed URLs. The anon INSERT policy on `documents/admissions/*` is not used; `supabase_migration/close_admission_folder.sql` removes it.
+> **Admission documents go straight from the browser to the storage**, because Vercel refuses requests above 4.5 MB (max 3 files, 10 MB each). `startAdmissionUpload` checks the form and what the browser says about the files, and gives one signed upload address per file in `admissions/waiting/`. After the upload, `submitAdmission` gets only the paths. It moves each file to `admissions/{admission_id}/{n}.{ext}`, so the upload address cannot change it any more, then checks its real size and first bytes, and saves `{ path, name, type, size }` objects in `admissions.documents`. When anything is refused, the files are deleted. A visitor with 30 waiting files from the last hour has to wait, and the daily check (`/api/cron/documents`) deletes waiting files older than 24 hours. Admins view documents through 1-hour signed URLs. The anon INSERT policy on `documents/admissions/*` is not used; `supabase_migration/migrations.sql` removes it.
 
 ```typescript
 // Upload avatar (browser client)

@@ -62,7 +62,7 @@ const row = (id: string, extra: Row = {}): Row => ({
 
 /**
  * The database functions in short. The real ones are in
- * supabase_migration/phase8_documents.sql and phase9_teacher_chat.sql.
+ * supabase_migration/migrations.sql.
  */
 const rpc = {
   reserve_school_document(args: Row, tables: Record<string, Row[]>) {

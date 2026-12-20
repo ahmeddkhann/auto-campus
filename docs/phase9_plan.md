@@ -75,7 +75,7 @@ Ask AI (teacher panel) ─► /api/teacher-chat ─► teacher's tools ─► lo
 
 ## Database change
 
-One file, `supabase_migration/phase9_teacher_chat.sql`, for you to run. It deletes nothing, and running it twice does no harm.
+One file, `supabase_migration/migrations.sql`, for you to run. It deletes nothing, and running it twice does no harm.
 
 | Change | Used for |
 | --- | --- |

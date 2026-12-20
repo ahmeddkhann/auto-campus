@@ -1,6 +1,6 @@
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
-/** Missing until `switch_off_people.sql` has been run. Everyone is on then. */
+/** Missing until `supabase_migration/migrations.sql` has been run. Everyone is on then. */
 export function isSwitchedOff(profile: { is_active?: boolean }) {
   return profile.is_active === false;
 }

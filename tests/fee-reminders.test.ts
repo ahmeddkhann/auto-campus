@@ -129,7 +129,7 @@ test("a run has a limit, and a missing column is explained", async () => {
 
   school([], ({ path }) => (path.includes("student_fees") ? { message: "no column", code: "42703" } : undefined));
   const missing = await planReminders();
-  assert.ok("error" in missing && missing.error.includes("phase7_fee_reminders.sql"));
+  assert.ok("error" in missing && missing.error.includes("migrations.sql"));
 });
 
 test("the tool emails exactly the parents in the preview", async () => {
