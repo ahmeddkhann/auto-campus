@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react";
 
 import { logout } from "@/actions/auth";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { Avatar } from "@/components/ui/avatar";
 
 export function AdminHeader({
@@ -34,6 +35,7 @@ export function AdminHeader({
       </div>
 
       <div className="flex items-center gap-3">
+        <NotificationBell />
         <Avatar name={userName} src={avatarUrl} />
         <p className="hidden text-sm text-zinc-600 dark:text-zinc-300 sm:block">
           {userName}

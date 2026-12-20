@@ -654,6 +654,10 @@ Redirect to role-based dashboard
 
 `setAccountActive` (`lib/services/accounts.ts`) sets `profiles.is_active` and bans the login in Supabase Auth, or neither. A session lasts 7 days, so `proxy.ts` (`mayUseApp`) and `lib/dal/auth.ts` check the profile on every request; a person who is switched off or deleted is sent to the login page. Nobody can switch off themselves, so one admin always remains. Only the server may write `profiles` (`supabase_migration/switch_off_people.sql`).
 
+### 5.2b Notifications
+
+`/api/notifications` works out what is waiting each time it is asked (`lib/dal/notifications.ts`); there is no table and no "read" mark. The bell asks on every page, after a save and when the window gets the focus again. Days follow the time in Pakistan, and attendance is not asked for on Saturday and Sunday.
+
 ### 5.3 Authorization (Row-Level Security)
 
 Supabase RLS policies will enforce:

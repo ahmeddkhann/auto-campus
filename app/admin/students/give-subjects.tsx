@@ -54,78 +54,78 @@ export function GiveSubjects({
 
   return (
     <Ticked value={{ ticked, tick }}>
-    <div className="space-y-4">
-      <form
-        id={FORM}
-        {...formProps}
-        onReset={() => setChosen([])}
-        className="space-y-3"
-      >
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="h-4 w-4"
-              checked={ids.length > 0 && ticked.length === ids.length}
-              onChange={(event) => setChosen(event.target.checked ? ids : [])}
-            />
-            Choose all {ids.length}
-          </label>
-          <span className="text-zinc-500">
-            {ticked.length ? `${ticked.length} chosen` : "Tick students to change their subjects."}
-          </span>
-        </div>
-        <FormAlert error={state?.error} success={state?.success} />
-        {ticked.length ? (
-          <fieldset className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-            <legend className="px-1 text-sm font-medium">Subjects</legend>
-            {subjects.length ? (
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {subjects.map((subject) => (
-                  <label
-                    key={subject.id}
-                    className="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800"
-                  >
-                    <input type="checkbox" name="subject_ids" value={subject.id} />
-                    {subject.name}
-                    {subject.code ? ` (${subject.code})` : ""}
-                  </label>
-                ))}
-              </div>
-            ) : (
+      <div className="space-y-4">
+        <form
+          id={FORM}
+          {...formProps}
+          onReset={() => setChosen([])}
+          className="space-y-3"
+        >
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                className="h-4 w-4"
+                checked={ids.length > 0 && ticked.length === ids.length}
+                onChange={(event) => setChosen(event.target.checked ? ids : [])}
+              />
+              Choose all {ids.length}
+            </label>
+            <span className="text-zinc-500">
+              {ticked.length ? `${ticked.length} chosen` : "Tick students to change their subjects."}
+            </span>
+          </div>
+          <FormAlert error={state?.error} success={state?.success} />
+          {ticked.length ? (
+            <fieldset className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+              <legend className="px-1 text-sm font-medium">Subjects</legend>
+              {subjects.length ? (
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {subjects.map((subject) => (
+                    <label
+                      key={subject.id}
+                      className="flex items-center gap-2 rounded-lg border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800"
+                    >
+                      <input type="checkbox" name="subject_ids" value={subject.id} />
+                      {subject.name}
+                      {subject.code ? ` (${subject.code})` : ""}
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  There are no subjects yet. Please add them under Courses first.
+                </p>
+              )}
               <p className="text-sm text-zinc-500">
-                There are no subjects yet. Please add them under Courses first.
+                Their other subjects stay as they are. Moving a student to another
+                section gives them the subjects of that section instead.
               </p>
-            )}
-            <p className="text-sm text-zinc-500">
-              Their other subjects stay as they are. Moving a student to another
-              section gives them the subjects of that section instead.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="submit"
-                name="change"
-                value="give"
-                disabled={pending}
-                className={buttonPrimaryClassName}
-              >
-                {pending ? "Saving..." : "Give subjects"}
-              </button>
-              <button
-                type="submit"
-                name="change"
-                value="take"
-                disabled={pending}
-                className={buttonSecondaryClassName}
-              >
-                Take away
-              </button>
-            </div>
-          </fieldset>
-        ) : null}
-      </form>
-      {children}
-    </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  name="change"
+                  value="give"
+                  disabled={pending}
+                  className={buttonPrimaryClassName}
+                >
+                  {pending ? "Saving..." : "Give subjects"}
+                </button>
+                <button
+                  type="submit"
+                  name="change"
+                  value="take"
+                  disabled={pending}
+                  className={buttonSecondaryClassName}
+                >
+                  Take away
+                </button>
+              </div>
+            </fieldset>
+          ) : null}
+        </form>
+        {children}
+      </div>
     </Ticked>
   );
 }

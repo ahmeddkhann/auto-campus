@@ -24,10 +24,14 @@
 ## Changelog
 
 ### Dec 20, 2026
+- ✅ Students list: tick students and give them subjects, or take them away. Subjects given by hand now stay when the student is edited or the section's subjects are saved; moving to another section replaces them
+- ✅ Lists of students, teachers, admins, support staff and admissions are sorted by clicking a column
+- ✅ Breadcrumbs above every page, and pop-up messages after saving and deleting
+- ✅ Notifications bell: waiting admissions, AI requests and unreadable documents for admins; tests and today's attendance for teachers. Nothing is stored
 - ✅ Deleting a teacher or student is one step in the database: when it is refused, no subject or section link is lost
 - ✅ Admin dashboard: waiting admissions, recent activity and quick actions
 - ✅ Teachers and other admins can be switched off and on again without deleting them. They are stopped at once, also in an open page. Not offered to the AI
-- ⏳ All of this needs `supabase_migration/switch_off_people.sql`. Until it has been run, deleting teachers and students and switching people off are refused
+- ✅ `supabase_migration/switch_off_people.sql` run on the live project (needed for deleting and switching off)
 - ✅ Admission form: documents go straight from the browser to the storage, up to 10 MB each (was 5 MB, and more than 4.5 MB in total would fail on Vercel). Files of forms never sent are deleted after a day. `supabase_migration/close_admission_folder.sql` removes the old rule that let anyone add files without the form
 - ✅ Website images: 4 MB at most (was 5 MB), because Vercel refuses requests above 4.5 MB
 - ✅ Phase 8: Admin → AI → Documents. PDFs marked Public or Admin only, read by a free model inside the app, searched by the parent chat, WhatsApp and the admin chat; only changed pieces are processed; retries and a daily check ([`phase8_plan.md`](./phase8_plan.md)). Needs `supabase_migration/phase8_documents.sql` and `CRON_SECRET`
@@ -341,16 +345,8 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 - [x] Answers in the chats, by kind of document
 - [x] Direct upload for teachers' study material
 - [ ] Run `supabase_migration/phase8_documents.sql` and set `CRON_SECRET`
-- [ ] Run `supabase_migration/switch_off_people.sql`
+- [x] Run `supabase_migration/switch_off_people.sql`
 - [ ] Try it on Vercel and with real documents in English and Urdu
-
----
-
-## Planned but not built
-
-- Giving subjects to chosen students at once (students get them from their section)
-- Sorting tables by clicking a column
-- Breadcrumbs, pop-up messages and a notifications area
 
 ---
 

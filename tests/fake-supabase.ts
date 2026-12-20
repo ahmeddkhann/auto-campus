@@ -87,6 +87,8 @@ export function fakeSupabase(
               return passes(row[part.slice(0, dot)], part.slice(dot + 1));
             })
           : ["select", "order", "limit", "offset", "columns", "on_conflict"].includes(column) ||
+            // The limit of joined rows, which a seeded row carries itself.
+            column.endsWith(".limit") ||
             passes(row[column], rule)
     );
   }

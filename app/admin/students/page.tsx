@@ -98,73 +98,73 @@ export default async function AdminStudentsPage({
             ids={students.map((student) => student.id)}
             subjects={subjects}
           >
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
-                <tr>
-                  <th className="w-8 px-3 py-2">
-                    <span className="sr-only">Choose</span>
-                  </th>
-                  <SortHeader column="name" label="Name" params={params} />
-                  <SortHeader column="roll" label="Roll" params={params} />
-                  <SortHeader column="email" label="Email" params={params} />
-                  <SortHeader column="class" label="Class / Section" params={params} />
-                  <SortHeader column="status" label="Status" params={params} />
-                  <th className="px-3 py-2 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((student) => {
-                  const section = Array.isArray(student.sections)
-                    ? student.sections[0]
-                    : student.sections;
-                  const classRow = section
-                    ? Array.isArray(section.classes)
-                      ? section.classes[0]
-                      : section.classes
-                    : null;
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-left text-sm">
+                <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
+                  <tr>
+                    <th className="w-8 px-3 py-2">
+                      <span className="sr-only">Choose</span>
+                    </th>
+                    <SortHeader column="name" label="Name" params={params} />
+                    <SortHeader column="roll" label="Roll" params={params} />
+                    <SortHeader column="email" label="Email" params={params} />
+                    <SortHeader column="class" label="Class / Section" params={params} />
+                    <SortHeader column="status" label="Status" params={params} />
+                    <th className="px-3 py-2 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((student) => {
+                    const section = Array.isArray(student.sections)
+                      ? student.sections[0]
+                      : student.sections;
+                    const classRow = section
+                      ? Array.isArray(section.classes)
+                        ? section.classes[0]
+                        : section.classes
+                      : null;
 
-                  return (
-                    <tr
-                      key={student.id}
-                      className="border-b border-zinc-100 dark:border-zinc-900"
-                    >
-                      <td className="px-3 py-3">
-                        <StudentBox id={student.id} name={student.full_name} />
-                      </td>
-                      <td className="px-3 py-3 font-medium">
-                        {student.full_name}
-                      </td>
-                      <td className="px-3 py-3">{student.roll_number}</td>
-                      <td className="px-3 py-3">{student.email || "—"}</td>
-                      <td className="px-3 py-3">
-                        {classRow
-                          ? `${classRow.name}-${section?.name}`
-                          : section?.name || "—"}
-                      </td>
-                      <td className="px-3 py-3 capitalize">{student.status}</td>
-                      <td className="px-3 py-3">
-                        <div className="flex gap-2">
-                          <Link
-                            href={`/admin/students/${student.id}`}
-                            className={buttonSecondaryClassName}
-                          >
-                            View / Edit
-                          </Link>
-                          <ConfirmButton
-                            action={deleteStudent}
-                            fields={{ id: student.id }}
-                            question={`Delete ${student.full_name}?`}
-                            detail="This cannot be undone. If the student only left the school, press Edit and set the status to Inactive instead."
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                    return (
+                      <tr
+                        key={student.id}
+                        className="border-b border-zinc-100 dark:border-zinc-900"
+                      >
+                        <td className="px-3 py-3">
+                          <StudentBox id={student.id} name={student.full_name} />
+                        </td>
+                        <td className="px-3 py-3 font-medium">
+                          {student.full_name}
+                        </td>
+                        <td className="px-3 py-3">{student.roll_number}</td>
+                        <td className="px-3 py-3">{student.email || "—"}</td>
+                        <td className="px-3 py-3">
+                          {classRow
+                            ? `${classRow.name}-${section?.name}`
+                            : section?.name || "—"}
+                        </td>
+                        <td className="px-3 py-3 capitalize">{student.status}</td>
+                        <td className="px-3 py-3">
+                          <div className="flex gap-2">
+                            <Link
+                              href={`/admin/students/${student.id}`}
+                              className={buttonSecondaryClassName}
+                            >
+                              View / Edit
+                            </Link>
+                            <ConfirmButton
+                              action={deleteStudent}
+                              fields={{ id: student.id }}
+                              question={`Delete ${student.full_name}?`}
+                              detail="This cannot be undone. If the student only left the school, press Edit and set the status to Inactive instead."
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </GiveSubjects>
         )}
       </div>

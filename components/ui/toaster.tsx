@@ -6,12 +6,13 @@ import { useEffect, useState } from "react";
 
 import { NOTICE_COOKIE } from "@/lib/utils/notice";
 
-const EVENT = "autocampus-toast";
+/** Also tells the notifications that something was saved. */
+export const TOAST_EVENT = "autocampus-toast";
 const MOST = 3;
 
 /** Shows a short message in the corner, on pages that have a `Toaster`. */
 export function toast(message: string) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: message }));
+  window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: message }));
 }
 
 /** Takes the message that was saved before the app went to another page. */
@@ -42,8 +43,8 @@ export function Toaster() {
       // Long messages stay longer.
       setTimeout(() => remove(id), Math.max(5000, text.length * 80));
     };
-    window.addEventListener(EVENT, show);
-    return () => window.removeEventListener(EVENT, show);
+    window.addEventListener(TOAST_EVENT, show);
+    return () => window.removeEventListener(TOAST_EVENT, show);
   }, []);
 
   useEffect(() => {
