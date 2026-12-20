@@ -21,6 +21,7 @@ const REFERENCES: Record<string, RecordKind> = {
   test_id: "test",
   exam_id: "exam",
   paper_id: "paper",
+  document_id: "document",
 };
 
 const LABELS: Record<string, string> = {

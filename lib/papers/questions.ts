@@ -64,6 +64,8 @@ export const generatePaperSchema = z
     section_id: z.uuid("Select a section"),
     subject_id: z.uuid("Select a subject"),
     source: z.enum(["topic", "weak_students", "document"]),
+    /** One of the teacher's own documents, instead of a new file. */
+    document_id: z.uuid().optional(),
     topic: z.string().trim().max(300),
     difficulty: z.enum(DIFFICULTIES),
     mix: z.object({ mcq: part, short: part, long: part }),

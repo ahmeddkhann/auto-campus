@@ -6,6 +6,7 @@ import { PROVIDERS } from "@/lib/ai/catalogue";
 import { explainAiError, openAi } from "@/lib/ai/open";
 import { loadRecord, textAt } from "@/lib/ai/tools/records";
 import { getAiSettings } from "@/lib/dal/ai";
+import { getDocumentText, getOwnDocument } from "@/lib/dal/documents";
 import { getPaper, listSubjectMarks } from "@/lib/dal/papers";
 import {
   generatePaperSchema,
@@ -71,10 +72,28 @@ export async function findWeakTopics(
   });
 }
 
+type Material = { error: string } | { content: UserContent & object };
+
+function textMaterial(text: string): Material {
+  if (!text) return { error: "The file is empty." };
+  if (text.length > MAX_TEXT) {
+    return { error: "The text is too long. Please use one chapter at a time." };
+  }
+  return { content: [{ type: "text", text: `<study_material>\n${text}\n</study_material>` }] };
+}
+
+/** The same for one of the teacher's own documents, which was read before. */
+async function readOwnDocument(actor: Actor, id: string): Promise<Material> {
+  const document = await getOwnDocument(actor.userId, id);
+  if (!document) return { error: "Document not found." };
+  if (document.status !== "ready") {
+    return { error: "This document is not ready yet. Please look under My documents." };
+  }
+  return textMaterial(await getDocumentText(id));
+}
+
 /** Says what is wrong with the file, or turns it into input for the AI. */
-async function readMaterial(
-  path: string
-): Promise<{ error: string } | { content: UserContent & object }> {
+async function readMaterial(path: string): Promise<Material> {
   const file = await downloadMaterial(path);
   if (!file) return { error: "The file did not arrive. Please try again." };
   if (file.size === 0) return { error: "The file is empty." };
@@ -85,14 +104,7 @@ async function readMaterial(
     return { error: "The file's content does not match its type." };
   }
 
-  if (!type.needs) {
-    const text = (await file.text()).trim();
-    if (!text) return { error: "The file is empty." };
-    if (text.length > MAX_TEXT) {
-      return { error: "The text is too long. Please use one chapter at a time." };
-    }
-    return { content: [{ type: "text", text: `<study_material>\n${text}\n</study_material>` }] };
-  }
+  if (!type.needs) return textMaterial((await file.text()).trim());
 
   const { provider, level } = await getAiSettings();
   if (provider && !PROVIDERS[provider].models[level].reads.includes(type.needs)) {
@@ -139,7 +151,8 @@ async function isNewMaterial(teacherId: string, path: string) {
 
 /**
  * Writes a paper with AI and saves it for the teacher to check and change.
- * `path` is the study material, sent to the address from `startMaterial`.
+ * The study material is one of the teacher's own documents, or the file at
+ * `path`, sent to the address from `startMaterial`.
  */
 export async function generatePaper(actor: Actor, input: unknown, path: string | null = null) {
   const teacherId = await teacherIdOf(actor);
@@ -165,12 +178,17 @@ async function writeAndSave(
 ) {
   const parsed = generatePaperSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error, "Invalid paper.");
-  const { section_id, subject_id, source, topic, difficulty, mix } = parsed.data;
+  const { section_id, subject_id, source, document_id, topic, difficulty, mix } = parsed.data;
   const problem = await assignmentProblem(teacherId, section_id, subject_id);
   if (problem) return fail(problem);
 
-  if (source === "document" && !path) return fail("Choose a file first.");
-  const material = source === "document" ? await readMaterial(path!) : null;
+  if (source === "document" && !path && !document_id) return fail("Choose a file first.");
+  const material =
+    source !== "document"
+      ? null
+      : path
+        ? await readMaterial(path)
+        : await readOwnDocument(actor, document_id!);
   if (material && "error" in material) return fail(material.error);
 
   const [section, subject] = await Promise.all([

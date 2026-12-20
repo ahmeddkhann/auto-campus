@@ -6,6 +6,7 @@ import { done, fail, invalid, type Actor } from "@/lib/services/core";
 import {
   NO_TEACHER,
   assignmentProblem,
+  studentsProblem,
   teacherIdOf,
 } from "@/lib/services/teacher";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
@@ -69,6 +70,11 @@ export async function saveExamMarks(
       );
     }
   }
+  const problem = await studentsProblem(
+    exam.section_id,
+    parsed.data.entries.map((entry) => entry.student_id)
+  );
+  if (problem) return fail(problem);
 
   const admin = createSupabaseAdmin();
   for (const entry of parsed.data.entries) {

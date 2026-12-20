@@ -5,6 +5,7 @@ import { done, fail, invalid, type Actor } from "@/lib/services/core";
 import {
   NO_TEACHER,
   assignmentProblem,
+  studentsProblem,
   teacherIdOf,
 } from "@/lib/services/teacher";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
@@ -94,6 +95,11 @@ export async function saveTestMarks(
   if (parsed.data.entries.some((entry) => entry.obtained_marks > total)) {
     return fail(`Obtained marks cannot exceed total marks (${total}).`);
   }
+  const problem = await studentsProblem(
+    test.section_id,
+    parsed.data.entries.map((entry) => entry.student_id)
+  );
+  if (problem) return fail(problem);
 
   const admin = createSupabaseAdmin();
   for (const entry of parsed.data.entries) {

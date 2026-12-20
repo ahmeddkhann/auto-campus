@@ -44,3 +44,37 @@ export async function listDocuments() {
   };
 }
 export type DocumentRow = Awaited<ReturnType<typeof listDocuments>>["documents"][number];
+
+const own = (profileId: string) =>
+  createSupabaseAdmin()
+    .from("school_documents")
+    .select(COLUMNS)
+    .eq("audience", "teacher")
+    .eq("created_by", profileId)
+    .is("deleted_at", null);
+
+/** The documents of one teacher, newest first. Nobody else gets these. */
+export async function listOwnDocuments(profileId: string) {
+  const { data, error } = await own(profileId)
+    .neq("status", "uploading")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function getOwnDocument(profileId: string, id: string) {
+  const { data, error } = await own(profileId).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** The text of a document, as it was read from the file. */
+export async function getDocumentText(id: string) {
+  const { data, error } = await createSupabaseAdmin()
+    .from("document_pieces")
+    .select("content")
+    .eq("document_id", id)
+    .order("position");
+  if (error) throw error;
+  return data.map(({ content }) => content).join("\n");
+}

@@ -122,6 +122,11 @@ const RECORDS = {
     label: (row: Row) =>
       `${textAt(row, "title")}, ${textAt(row, "subjects.name")}, ${sectionName(at(row, "sections") as Row)}`,
   },
+  document: {
+    table: "school_documents",
+    select: "*",
+    label: (row: Row) => textAt(row, "title"),
+  },
   paper: {
     table: "generated_papers",
     select: "*, sections(name, classes(name)), subjects(name)",

@@ -8,7 +8,7 @@ import {
   requireRole,
   type Actor,
 } from "@/lib/services/core";
-import { NO_TEACHER, teacherIdOf } from "@/lib/services/teacher";
+import { NO_TEACHER, studentsProblem, teacherIdOf } from "@/lib/services/teacher";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   bulkStudentAttendanceSchema,
@@ -70,22 +70,13 @@ export async function saveStudentAttendance(actor: Actor, input: unknown) {
     );
   }
 
-  // Ensure students belong to this section
-  const admin = createSupabaseAdmin();
-  const { data: sectionStudents, error: studentsError } = await admin
-    .from("students")
-    .select("id")
-    .eq("section_id", section_id)
-    .in(
-      "id",
-      entries.map((entry) => entry.student_id)
-    );
-  if (studentsError) return fail(plainError(studentsError));
-  const allowed = new Set((sectionStudents ?? []).map((s) => s.id));
-  if (allowed.size !== entries.length) {
-    return fail("One or more students are not in this section.");
-  }
+  const problem = await studentsProblem(
+    section_id,
+    entries.map((entry) => entry.student_id)
+  );
+  if (problem) return fail(problem);
 
+  const admin = createSupabaseAdmin();
   for (const entry of entries) {
     const { data: existing } = await admin
       .from("student_attendance")

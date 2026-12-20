@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { describeInput } from "@/lib/ai/tools/preview";
+import { outOfReach } from "@/lib/ai/tools/teacher-reach";
 import {
   amountPaid,
   labelOf,
@@ -23,7 +24,7 @@ import { listTeachersForAttendance } from "@/lib/dal/attendance";
 import { listSalaryBases, listSalaryPayments } from "@/lib/dal/salaries";
 import { planReminders } from "@/lib/fees/reminders";
 import { getSiteSettings } from "@/lib/dal/settings";
-import { listActiveStudentsInSection } from "@/lib/dal/teacher-panel";
+import { isActiveHeadOfSection, listActiveStudentsInSection } from "@/lib/dal/teacher-panel";
 import * as admissions from "@/lib/services/admissions";
 import * as attendance from "@/lib/services/attendance";
 import * as classes from "@/lib/services/classes";
@@ -41,6 +42,7 @@ import * as sections from "@/lib/services/sections";
 import * as staff from "@/lib/services/staff";
 import * as students from "@/lib/services/students";
 import * as subjects from "@/lib/services/subjects";
+import { teacherIdOf } from "@/lib/services/teacher";
 import * as teachers from "@/lib/services/teachers";
 import * as tests from "@/lib/services/tests";
 import * as vehicles from "@/lib/services/vehicles";
@@ -84,7 +86,13 @@ import {
   createTestSchema,
   updateTestSchema,
 } from "@/validations/test";
-import { updatePaperSchema } from "@/lib/papers/questions";
+import {
+  generatePaperSchema,
+  marksOfMix,
+  QUESTION_TYPES,
+  updatePaperSchema,
+  type Mix,
+} from "@/lib/papers/questions";
 import { vehicleSchema } from "@/validations/vehicle";
 
 const id = z.uuid();
@@ -123,6 +131,8 @@ function change(definition: Definition): ChangeTool {
     kind: "change",
     roles,
     async prepare(actor, given): Promise<Prepared> {
+      const problem = actor.role === "teacher" && (await outOfReach(actor, given));
+      if (problem) return { error: problem };
       const input = expand ? await expand(actor, given) : given;
       if (typeof input.error === "string") return { error: input.error };
       const described = await describeInput(input);
@@ -695,6 +705,7 @@ export const CHANGE_TOOLS: ChangeTool[] = [
     input: testFields,
   }),
   updateTestTool(),
+  createPaperTool(),
   change({
     name: "save_test_marks",
     group: "teaching",
@@ -765,8 +776,12 @@ export const CHANGE_TOOLS: ChangeTool[] = [
       everyone,
       entries: z.array(z.object({ student_id: id, ...attendanceEntry })).optional(),
     }),
-    async expand(_actor, input) {
+    async expand(actor, input) {
       const sectionId = String(input.section_id);
+      const teacherId = await teacherIdOf(actor);
+      if (!teacherId || !(await isActiveHeadOfSection(teacherId, sectionId))) {
+        return { error: "Only the head teacher of this section can mark attendance." };
+      }
       const studentIds = input.everyone
         ? (await listActiveStudentsInSection(sectionId)).map(({ id }) => id)
         : [];
@@ -1071,6 +1086,62 @@ function updateProfileTool(): ChangeTool {
     },
     run: async (actor, input) =>
       profile.updateOwnProfile(actor, { ...(await saved(actor)), ...input }),
+  };
+}
+
+const QUESTION_NAMES = { mcq: "Multiple choice", short: "Short", long: "Long" };
+
+/** The AI writes the paper after Confirm, so nothing is spent on a mistake. */
+function createPaperTool(): ChangeTool {
+  const tool = change({
+    name: "create_paper",
+    group: "teaching",
+    title: "Write a question paper",
+    description:
+      "Writes a new question paper with answers, for a section and subject the teacher teaches. `source` is topic, weak_students (practice for students who find the topic hard) or document (only from one of the teacher's own documents, with its document_id from list_my_documents). Give a topic, empty only for a whole document. `mix` is the number of questions of each type and the marks for each one; use count 0 and marks 1 for a type that is not wanted.",
+    service: papers.generatePaper,
+    roles: ["teacher"],
+    input: generatePaperSchema,
+    warning:
+      "The paper is written after you press Confirm. This can take a few minutes. Please keep this page open.",
+  });
+  return {
+    ...tool,
+    async prepare(actor, input) {
+      if ((input.source === "document") !== Boolean(input.document_id)) {
+        return { error: "Give a document_id together with the source document, and only then." };
+      }
+      const { mix, ...rest } = input as { mix: Mix };
+      const prepared = await tool.prepare(actor, without(rest, "source"));
+      if ("error" in prepared) return prepared;
+      const { details } = prepared.preview;
+      return {
+        input,
+        preview: {
+          ...prepared.preview,
+          details: [
+            ...details,
+            ...(input.source === "weak_students"
+              ? [{ label: "For", value: "Students who find this hard" }]
+              : []),
+            ...QUESTION_TYPES.filter((type) => mix[type].count > 0).map((type) => ({
+              label: QUESTION_NAMES[type],
+              value: `${mix[type].count} × ${mix[type].marks} marks`,
+            })),
+            { label: "Total marks", value: String(marksOfMix(mix)) },
+          ],
+        },
+      };
+    },
+    async run(actor, input) {
+      const result = await tool.run(actor, input);
+      return result.ok
+        ? {
+            ...result,
+            message: "The paper is ready under Papers. Please check its questions and answers before you use it.",
+          }
+        : result;
+    },
   };
 }
 

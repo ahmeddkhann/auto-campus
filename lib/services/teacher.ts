@@ -6,6 +6,7 @@ import {
 } from "@/lib/dal/teacher-panel";
 import { getTeacherIdByProfile } from "@/lib/dal/teachers";
 import { requireRole, type Actor } from "@/lib/services/core";
+import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const NO_TEACHER = "Your teacher details could not be found. Please ask the school office.";
 
@@ -34,4 +35,19 @@ export async function assignmentProblem(
         ? "Not allowed for this assignment."
         : "Not assigned to this section.";
   }
+}
+
+/** Why these students may not be changed together, or null if they may. */
+export async function studentsProblem(sectionId: string, studentIds: string[]) {
+  const ids = [...new Set(studentIds)];
+  if (ids.length === 0) return null;
+  const { data, error } = await createSupabaseAdmin()
+    .from("students")
+    .select("id")
+    .eq("section_id", sectionId)
+    .in("id", ids);
+  if (error) throw error;
+  return data.length === ids.length
+    ? null
+    : "One or more students are not in this section.";
 }

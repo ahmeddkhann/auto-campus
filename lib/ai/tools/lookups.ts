@@ -18,6 +18,7 @@ import { listExamMarks, listExamsForTeacher, getExamForTeacher } from "@/lib/dal
 import { listFeeStructures, listStudentFees } from "@/lib/dal/fees";
 import { listFines } from "@/lib/dal/fines";
 import { listMaintenanceCosts } from "@/lib/dal/maintenance";
+import { listOwnDocuments } from "@/lib/dal/documents";
 import {
   listOwnSalaryPayments,
   listSalaryBases,
@@ -40,6 +41,7 @@ import {
 import { listStudents } from "@/lib/dal/students";
 import { listSubjects } from "@/lib/dal/subjects";
 import {
+  isActiveHeadOfSection,
   listActiveHeadSections,
   listAssignedSubjects,
   listStudentsInAssignedSections,
@@ -890,6 +892,72 @@ export const LOOKUP_TOOLS: ReadTool[] = [
         );
       }
       return notFound("Test or exam");
+    },
+  }),
+  read({
+    name: "get_my_attendance",
+    group: "teaching",
+    description: "Shows the teacher's own attendance: the totals and the latest days.",
+    roles: ["teacher"],
+    input: z.object(period),
+    async run(caller, { from, to }) {
+      const rows = await attendanceDal.listTeacherAttendanceHistory({
+        teacherId: await ownTeacherId(caller),
+        from,
+        to,
+      });
+      return {
+        ...countDays(rows),
+        days: rows.slice(0, MAX_ROWS).map(({ date, status }) => ({ date, status })),
+      };
+    },
+  }),
+  read({
+    name: "get_section_attendance",
+    group: "teaching",
+    description:
+      "Shows for each student of a section how many days they were present, absent and on leave, and which days they missed. Only for a section the teacher heads. Give the same day twice to see one day.",
+    roles: ["teacher"],
+    input: z.object({ section_id: id, ...period }),
+    async run(caller, { section_id, from, to }) {
+      if (!(await isActiveHeadOfSection(await ownTeacherId(caller), section_id))) {
+        return { error: "Only the head teacher of this section can see its attendance." };
+      }
+      const rows = await attendanceDal.listStudentAttendanceHistory({
+        sectionId: section_id,
+        from,
+        to,
+      });
+      const byStudent = Map.groupBy(rows, (row) => row.student_id);
+      return list(
+        [...byStudent].map(([student_id, days]) => ({
+          student_id,
+          student: textAt(days[0], "students.full_name"),
+          ...countDays(days),
+          missed: days
+            .filter(({ status }) => status !== "present")
+            .slice(0, 31)
+            .map(({ date, status }) => `${date}: ${status}`),
+        }))
+      );
+    },
+  }),
+  read({
+    name: "list_my_documents",
+    group: "teaching",
+    description:
+      "Lists the documents the teacher uploaded under My documents, with their ids. Only ready ones can be used.",
+    roles: ["teacher"],
+    input: z.object({}),
+    async run(caller) {
+      if (caller.role !== "teacher") return notFound("Document");
+      return list(
+        (await listOwnDocuments(caller.userId)).map(({ id, title, status }) => ({
+          document_id: id,
+          title,
+          ready: status === "ready",
+        }))
+      );
     },
   }),
   read({
