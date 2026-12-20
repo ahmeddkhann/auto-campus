@@ -535,6 +535,12 @@ The AI answers from PDFs the admin uploads. Plan and result: [`phase8_plan.md`](
 
 ---
 
+## Phase 9: AI Chat for Teachers
+
+A signed-in teacher asks and changes things in their own classes, and uses their own documents. Plan and result: [`phase9_plan.md`](./phase9_plan.md).
+
+---
+
 ## Cross-Cutting Concerns (Throughout All Phases)
 
 ### Error Handling

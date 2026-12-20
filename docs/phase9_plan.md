@@ -1,6 +1,6 @@
 # Phase 9 Plan: AI Chat for Teachers
 
-> Created: Dec 20, 2026 · Status: ✅ Approved Dec 20, 2026. Being built
+> Created: Dec 20, 2026 · Status: ✅ Approved and built Dec 20, 2026. Still to do: run the SQL file, and try it with a real AI provider
 
 ## Goal
 
@@ -100,7 +100,13 @@ Each step gets its own commit.
 1. Run the SQL file.
 2. Try the chat with a test teacher. This needs a saved AI provider key.
 
-**Not proven until then:** how well a real AI model picks the right tool and understands Urdu. No AI provider has been tried with this app yet, so I suggest trying the admin chat first.
+## Checked
+
+- 194 automated tests. For every teacher tool that changes something, somebody else's section, student, test, exam, paper or document is refused before a preview, without showing a name.
+- The SQL file on a real Postgres outside the project: run twice, limits, and who finds which document.
+- In Chrome with made-up data and a stand-in AI: upload and reading of a PDF, an answer from it, attendance and a paper with Confirm, a phone, and a question in Urdu.
+
+**Not proven yet:** how well a real AI model picks the right tool and understands Urdu. No AI provider has been tried with this app yet, so I suggest trying the admin chat first.
 
 ## Not in this phase
 

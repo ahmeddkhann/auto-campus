@@ -16,14 +16,18 @@
 | 6     | Customizable Website     | ✅ Complete    | 100%     |
 | 7     | AI Integration           | ✅ Built, to be tried live | 100% |
 | 8     | School documents for the AI | ✅ Built, to be tried live | 100% |
+| 9     | AI chat for teachers     | ✅ Built, to be tried live | 100% |
 
-**Overall Progress**: ~95% — Phases 1 to 8 built. Remaining: trying the AI features live (provider key, WhatsApp number, n8n, school documents on Vercel).
+**Overall Progress**: ~95% — Phases 1 to 9 built. Remaining: trying the AI features live (provider key, WhatsApp number, n8n, school documents on Vercel).
 
 ---
 
 ## Changelog
 
 ### Dec 20, 2026
+- ✅ Phase 9: "Ask AI" in the teacher panel, on whenever the school uses AI. It looks things up in the teacher's own classes, prepares changes for Confirm and writes papers ([`phase9_plan.md`](./phase9_plan.md)). Needs `supabase_migration/phase9_teacher_chat.sql`
+- ✅ Teacher → My documents: a teacher's own PDFs (20 MB each teacher), used only in that teacher's chat
+- ✅ Fixed: marks of a test or exam could be saved for a student of another section, by somebody who knew the student's internal id
 - ✅ Students list: tick students and give them subjects, or take them away. Subjects given by hand now stay when the student is edited or the section's subjects are saved; moving to another section replaces them
 - ✅ Lists of students, teachers, admins, support staff and admissions are sorted by clicking a column
 - ✅ Breadcrumbs above every page, and pop-up messages after saving and deleting
@@ -347,6 +351,17 @@ Scope replaced on Dec 3, 2026 by [`AI_Features.md`](./AI_Features.md). Planned i
 - [ ] Run `supabase_migration/phase8_documents.sql` and set `CRON_SECRET`
 - [x] Run `supabase_migration/switch_off_people.sql`
 - [ ] Try it on Vercel and with real documents in English and Urdu
+
+---
+
+## Phase 9: AI Chat for Teachers
+
+- [x] Confirm and Cancel for teachers, for their own requests only
+- [x] Every id checked before a preview; attendance lookups; writing a paper
+- [x] My documents
+- [x] The chat in the teacher panel
+- [ ] Run `supabase_migration/phase9_teacher_chat.sql` before the new version goes live
+- [ ] Try it with a real AI provider
 
 ---
 

@@ -813,6 +813,8 @@ app/
 │       │   ├── page.tsx         # Mark daily student attendance (head teachers only)
 │       │   └── history/
 │       │       └── page.tsx     # View attendance history for section
+│       ├── documents/
+│       │   └── page.tsx         # My documents, for the teacher's own chat
 │       └── profile/
 │           └── page.tsx         # Teacher profile
 │
@@ -822,6 +824,7 @@ app/
 │   │   ├── verify-otp/route.ts
 │   │   └── logout/route.ts
 │   ├── admin-chat/route.ts      # Admin chat
+│   ├── teacher-chat/route.ts    # Teacher chat
 │   ├── parent-chat/route.ts     # Public website chat
 │   ├── mcp/route.ts             # MCP server for n8n
 │   ├── webhooks/
@@ -1012,19 +1015,22 @@ Manual screens ──────────────┐
                              ├─→ Shared functions (lib/services) → Database
 AI tools (lib/ai/tools, MCP) ┘
     ↑
-Admin chat · Parent chat · WhatsApp and webhooks through n8n
+Admin chat · Teacher chat · Parent chat · WhatsApp and webhooks through n8n
 ```
 
 - **One function per piece of work.** Screens and AI tools call the same one, with the same checks. A test fails when a shared function has neither a tool nor a written reason to have none.
 - **Provider**: the admin picks Claude, OpenAI, Grok, DeepSeek or OpenRouter, a model (Basic, Medium or Good) and saves the key, which is stored encrypted.
-- **Switches**: all AI, parent chat, admin chat, WhatsApp. Everything works by hand when AI is off.
+- **Switches**: all AI, parent chat, admin chat, WhatsApp. The teacher chat has none: it is on while AI is on. Everything works by hand when AI is off.
 - **Changes**: a tool only prepares a change. It runs once, after a person presses Confirm within 15 minutes (24 hours when n8n asked, and the admin is emailed), and is logged in `ai_actions`.
 - **Personal details**: the AI gets labels such as "Student 1"; the app puts the names back.
+- **Teachers**: `lib/ai/tools/teacher-reach.ts` checks every id in a change before a preview is made, and the shared function checks again when it runs. A teacher confirms only their own requests. Both staff chats use `lib/ai/staff-chat.ts`.
+- **Documents**: parents and visitors get answers from Public ones, admins from all of the school, a teacher from Public ones and their own (`school_documents.audience = 'teacher'`, owner in `created_by`).
 - **Parents**: proven by a code to the confirmed guardian email (website) or by the confirmed guardian phone (WhatsApp). The server decides which student is visible, never the AI.
 
 | Address | Used by | Protected by |
 | ------- | ------- | ------------ |
 | `/api/admin-chat` | Admin chat | Admin session |
+| `/api/teacher-chat` | Teacher chat | Teacher session |
 | `/api/parent-chat` | Website chat | Daily limits; a parent session for a child's records |
 | `/api/webhooks/whatsapp` | n8n, see [`n8n/setup.md`](./n8n/setup.md) | n8n key |
 | `/api/webhooks/tools` | n8n, approved tools only | n8n key |
