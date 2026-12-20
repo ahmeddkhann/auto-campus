@@ -3,7 +3,10 @@ import "server-only";
 import type { z } from "zod";
 
 import { sendStudentEnrollmentEmail } from "@/lib/auth/mail";
-import { syncStudentSubjectsFromSection } from "@/lib/dal/sections";
+import {
+  changeStudentSubjects,
+  syncStudentSubjectsFromSection,
+} from "@/lib/dal/sections";
 import { getSchoolName } from "@/lib/dal/settings";
 import {
   done,
@@ -16,6 +19,7 @@ import {
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import {
   createStudentSchema,
+  studentSubjectsSchema,
   updateStudentSchema,
 } from "@/validations/student";
 import { plainError } from "@/lib/utils/plain-messages";
@@ -60,7 +64,7 @@ export async function createStudent(actor: Actor, input: unknown) {
   } catch (syncError) {
     console.error(syncError);
     return fail(
-      "Student was created but class subjects could not be applied. Edit the student or update section subjects."
+      "The student was added, but not their subjects. Tick the student in the list and press Give subjects."
     );
   }
 
@@ -85,7 +89,16 @@ export async function updateStudent(actor: Actor, input: unknown) {
   if (!parsed.success) return invalid(parsed.error, "Invalid student data.");
 
   const { id, section_id } = parsed.data;
-  const { error } = await createSupabaseAdmin()
+  const admin = createSupabaseAdmin();
+  const { data: old, error: findError } = await admin
+    .from("students")
+    .select("section_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (findError) return fail(plainError(findError));
+  if (!old) return fail("Student not found.");
+
+  const { error } = await admin
     .from("students")
     .update({
       ...toStudentRow(parsed.data),
@@ -94,14 +107,45 @@ export async function updateStudent(actor: Actor, input: unknown) {
     .eq("id", id);
   if (error) return fail(plainError(error));
 
-  try {
-    await syncStudentSubjectsFromSection(id, section_id);
-  } catch (syncError) {
-    console.error(syncError);
-    return fail("Could not sync student subjects from the section.");
+  const pages = ["/admin/students", `/admin/students/${id}`];
+  // In the same section they keep their subjects, also those given by hand.
+  if (old.section_id !== section_id) {
+    try {
+      await syncStudentSubjectsFromSection(id, section_id);
+    } catch (syncError) {
+      console.error(syncError);
+      return fail(
+        "The student was moved, but not their subjects. Tick the student in the list and press Give subjects.",
+        pages
+      );
+    }
   }
 
-  return done("Student updated.", ["/admin/students", `/admin/students/${id}`]);
+  return done("Student updated.", pages);
+}
+
+/** Gives subjects to several students at once, or takes them away. */
+export async function changeSubjectsOfStudents(actor: Actor, input: unknown) {
+  requireRole(actor, "admin");
+  const parsed = studentSubjectsSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error, "Invalid subjects.");
+
+  const { student_ids, subject_ids, change } = parsed.data;
+  const pages = ["/admin/students", { layout: "/admin/students/[id]" }];
+  try {
+    await changeStudentSubjects(
+      student_ids,
+      change === "give" ? { add: subject_ids } : { remove: subject_ids }
+    );
+  } catch (error) {
+    return fail(plainError(error as Error), pages);
+  }
+
+  const who = student_ids.length === 1 ? "1 student" : `${student_ids.length} students`;
+  return done(
+    change === "give" ? `Subjects given to ${who}.` : `Subjects taken from ${who}.`,
+    pages
+  );
 }
 
 export async function deleteStudent(actor: Actor, input: { id: unknown }) {

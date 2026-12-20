@@ -72,7 +72,11 @@ import { processSalariesSchema } from "@/validations/salary";
 import { grantScholarshipSchema } from "@/validations/scholarship";
 import * as sectionRules from "@/validations/section";
 import { principalSchema, supportStaffSchema } from "@/validations/staff";
-import { createStudentSchema, guardianContactSchema } from "@/validations/student";
+import {
+  createStudentSchema,
+  guardianContactSchema,
+  studentSubjectsSchema,
+} from "@/validations/student";
 import { subjectSchema } from "@/validations/subject";
 import { createTeacherSchema, updateTeacherSchema } from "@/validations/teacher";
 import {
@@ -268,6 +272,18 @@ export const CHANGE_TOOLS: ChangeTool[] = [
       "date_of_birth", "gender", "address", "phone", "section_id", "status",
       "vehicle_id"
     ),
+  }),
+  change({
+    name: "change_subjects_of_students",
+    group: "people",
+    title: "Change the subjects of students",
+    description:
+      "Gives subjects to the listed students, or takes them away. Their other subjects stay. For a whole section, use set_section_subjects.",
+    service: students.changeSubjectsOfStudents,
+    input: studentSubjectsSchema.extend({
+      student_ids: z.array(id).min(1).max(100),
+      subject_ids: z.array(id).min(1),
+    }),
   }),
   act({
     name: "delete_student",

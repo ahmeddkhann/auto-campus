@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GiveSubjects, StudentBox } from "@/app/admin/students/give-subjects";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { deleteStudent } from "@/actions/students";
 import {
@@ -82,10 +83,17 @@ export default async function AdminStudentsPage({
         {students.length === 0 ? (
           <p className="text-sm text-zinc-500">No students found.</p>
         ) : (
+          <GiveSubjects
+            ids={students.map((student) => student.id)}
+            subjects={subjects}
+          >
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
                 <tr>
+                  <th className="w-8 px-3 py-2">
+                    <span className="sr-only">Choose</span>
+                  </th>
                   <th className="px-3 py-2 font-medium">Name</th>
                   <th className="px-3 py-2 font-medium">Roll</th>
                   <th className="px-3 py-2 font-medium">Email</th>
@@ -110,6 +118,9 @@ export default async function AdminStudentsPage({
                       key={student.id}
                       className="border-b border-zinc-100 dark:border-zinc-900"
                     >
+                      <td className="px-3 py-3">
+                        <StudentBox id={student.id} name={student.full_name} />
+                      </td>
                       <td className="px-3 py-3 font-medium">
                         {student.full_name}
                       </td>
@@ -143,6 +154,7 @@ export default async function AdminStudentsPage({
               </tbody>
             </table>
           </div>
+          </GiveSubjects>
         )}
       </div>
     </div>

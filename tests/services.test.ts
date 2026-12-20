@@ -233,6 +233,39 @@ test("removing a subject from a section removes it from teachers and students", 
   assert.deepEqual(db.tables.student_subjects.map((row) => row.subject_id), [OTHER_SUBJECT]);
 });
 
+test("subjects given by hand stay until the student changes section", async () => {
+  const db = fakeSupabase({
+    section_subjects: [
+      { id: uuid(30), section_id: SECTION, subject_id: SUBJECT },
+      { id: uuid(31), section_id: OTHER_SECTION, subject_id: SUBJECT },
+    ],
+    students: [{ id: STUDENT, section_id: SECTION }, { id: STUDENT_2, section_id: SECTION }],
+    student_subjects: [{ id: uuid(32), student_id: STUDENT, subject_id: SUBJECT }],
+  });
+  const has = (id: string) =>
+    db.tables.student_subjects.filter((row) => row.student_id === id).map((row) => row.subject_id).sort();
+  const give = (change: string, subject_ids: string[], student_ids = [STUDENT, STUDENT_2, STUDENT]) =>
+    students.changeSubjectsOfStudents(ADMIN, { student_ids, subject_ids, change });
+
+  // Twice: nobody gets a subject two times.
+  for (let n = 0; n < 2; n += 1) assert.ok((await give("give", [SUBJECT, OTHER_SUBJECT])).ok);
+  assert.deepEqual([has(STUDENT), has(STUDENT_2)], Array(2).fill([SUBJECT, OTHER_SUBJECT].sort()));
+  assert.ok((await give("take", [SUBJECT], [STUDENT_2])).ok);
+  assert.deepEqual(has(STUDENT_2), [OTHER_SUBJECT]);
+  for (const bad of [give("give", []), give("give", [SUBJECT], []), give("drop", [SUBJECT])]) {
+    assert.equal((await bad).ok, false);
+  }
+
+  // Editing the student, or saving the section, leaves them alone.
+  assert.ok((await students.updateStudent(ADMIN, { ...newStudent, id: STUDENT })).ok);
+  assert.ok((await sections.updateSectionSubjects(ADMIN, { section_id: SECTION, subject_ids: [SUBJECT] })).ok);
+  assert.deepEqual(has(STUDENT), [SUBJECT, OTHER_SUBJECT].sort());
+  assert.deepEqual(has(STUDENT_2), [OTHER_SUBJECT]);
+
+  assert.ok((await students.updateStudent(ADMIN, { ...newStudent, id: STUDENT, section_id: OTHER_SECTION })).ok);
+  assert.deepEqual(has(STUDENT), [SUBJECT]);
+});
+
 // Money --------------------------------------------------------------------------------
 
 test("fees: scholarship off tuition only, and a second run adds nothing", async () => {

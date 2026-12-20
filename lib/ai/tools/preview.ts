@@ -10,6 +10,7 @@ import {
 /** Input fields that hold the id of something with a name. */
 const REFERENCES: Record<string, RecordKind> = {
   student_id: "student",
+  student_ids: "student",
   teacher_id: "teacher",
   class_id: "class",
   section_id: "section",
@@ -23,6 +24,7 @@ const REFERENCES: Record<string, RecordKind> = {
 };
 
 const LABELS: Record<string, string> = {
+  student_ids: "Students",
   subject_ids: "Subjects",
   student_fee_id: "Fee",
   fee_type: "Fee type",

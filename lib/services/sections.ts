@@ -1,6 +1,10 @@
 import "server-only";
 
-import { syncAllStudentsInSection } from "@/lib/dal/sections";
+import {
+  changeStudentSubjects,
+  getSectionSubjectIds,
+  listStudentIdsInSection,
+} from "@/lib/dal/sections";
 import {
   done,
   fail,
@@ -36,13 +40,36 @@ export async function updateSectionSubjects(actor: Actor, input: unknown) {
 
   const { section_id, subject_ids } = parsed.data;
   const admin = createSupabaseAdmin();
-  await admin.from("section_subjects").delete().eq("section_id", section_id);
 
-  if (subject_ids.length) {
+  // Only what changed, so a student keeps the subjects they got on their own.
+  // The section is saved last: after a failure, saving again does the rest.
+  let added: string[];
+  let removed: string[];
+  try {
+    const old = await getSectionSubjectIds(section_id);
+    added = [...new Set(subject_ids)].filter((id) => !old.includes(id));
+    removed = old.filter((id) => !subject_ids.includes(id));
+    await changeStudentSubjects(await listStudentIdsInSection(section_id), {
+      add: added,
+      remove: removed,
+    });
+  } catch (error) {
+    return fail(plainError(error as Error), sectionPages(section_id));
+  }
+
+  if (removed.length) {
     const { error } = await admin
       .from("section_subjects")
-      .insert(subject_ids.map((subject_id) => ({ section_id, subject_id })));
-    if (error) return fail(plainError(error));
+      .delete()
+      .eq("section_id", section_id)
+      .in("subject_id", removed);
+    if (error) return fail(plainError(error), sectionPages(section_id));
+  }
+  if (added.length) {
+    const { error } = await admin
+      .from("section_subjects")
+      .insert(added.map((subject_id) => ({ section_id, subject_id })));
+    if (error) return fail(plainError(error), sectionPages(section_id));
   }
 
   // Drop teacher_subject rows for subjects no longer offered in this section.
@@ -60,17 +87,8 @@ export async function updateSectionSubjects(actor: Actor, input: unknown) {
     await admin.from("teacher_subjects").delete().in("id", staleIds);
   }
 
-  try {
-    await syncAllStudentsInSection(section_id);
-  } catch (error) {
-    console.error(error);
-    return fail(
-      "Subjects saved, but student enrollments could not be fully refreshed."
-    );
-  }
-
   return done(
-    "Section subjects updated. Students were re-enrolled.",
+    "Subjects saved, for the section and its students.",
     sectionPages(section_id)
   );
 }

@@ -50,6 +50,19 @@ export async function updateStudent(
   );
 }
 
+export async function changeSubjectsOfStudents(
+  _prev: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  return finishForm(
+    await students.changeSubjectsOfStudents(await adminActor(), {
+      student_ids: formData.getAll("student_ids"),
+      subject_ids: formData.getAll("subject_ids"),
+      change: formData.get("change"),
+    })
+  );
+}
+
 export async function deleteStudent(
   _prev: ActionState,
   formData: FormData

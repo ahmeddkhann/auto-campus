@@ -21,6 +21,19 @@ export const updateStudentSchema = createStudentSchema.extend({
   id: z.string().uuid(),
 });
 
+const several = (what: string) =>
+  z
+    .array(z.uuid())
+    .min(1, `Please tick at least one ${what}.`)
+    .max(1000)
+    .transform((ids) => [...new Set(ids)]);
+
+export const studentSubjectsSchema = z.object({
+  student_ids: several("student"),
+  subject_ids: several("subject"),
+  change: z.enum(["give", "take"]),
+});
+
 /** Accepts spaces, dashes and a leading 00, and keeps +923001234567. */
 const internationalPhone = z
   .string()
